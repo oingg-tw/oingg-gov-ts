@@ -16,14 +16,19 @@ const parseFredRows = (csv: string, seriesId: string): [string, number][] => {
     throw new Error(`FRED ${seriesId} CSV 表頭不符（收到「${lines[0]}」），格式可能已變更。`);
   }
 
+  // 每次匯入都整批刪除重建，所以格式不對的列和空序列都要丟錯：安靜跳過的話，被截斷或只有表頭的檔會把那一段歷史刪掉。
   const rows: [string, number][] = [];
   for (const line of lines.slice(1)) {
-    const [date, rawValue] = line.split(',');
-    if (!date || rawValue === undefined) continue;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    const [date, rawValue, ...extra] = line.split(',');
+    if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || rawValue === undefined || extra.length > 0) {
+      throw new Error(`FRED ${seriesId} 有一列格式不對（「${line}」），檔案可能被截斷或格式已變更。`);
+    }
     const value = parseSourceNumber(rawValue, ['.'], `FRED ${seriesId} ${date}`);
     if (value === null) continue; // "." 是 FRED 的缺值標記
     rows.push([date, value]);
+  }
+  if (rows.length === 0) {
+    throw new Error(`FRED ${seriesId} 沒有解析出任何觀測值，來源可能回了空結果。`);
   }
   return rows;
 };
