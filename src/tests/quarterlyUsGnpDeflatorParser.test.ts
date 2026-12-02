@@ -28,4 +28,15 @@ describe('parseQuarterlyUsGnpDeflator', () => {
   it('throws when a date is not the first day of a quarter (frequency changed)', () => {
     expect(() => parseQuarterlyUsGnpDeflator('observation_date,GNPDEF\n2026-02-01,1\n')).toThrow(/非季首日/);
   });
+
+  // 每次都整批刪除重建，空結果或截斷的檔若算成功，表就會被寫空或少掉後面幾季
+  it('throws on a header-only response instead of emptying the table', () => {
+    expect(() => parseQuarterlyUsGnpDeflator('observation_date,GNPDEF\n')).toThrow(/沒有解析出任何觀測值/);
+    expect(() => parseQuarterlyUsGnpDeflator('observation_date,GNPDEF\n2026-01-01,.\n')).toThrow(/沒有解析出任何觀測值/);
+  });
+
+  it('throws on a malformed line (truncated download) instead of skipping it', () => {
+    expect(() => parseQuarterlyUsGnpDeflator('observation_date,GNPDEF\n2026-01-01,133.1\n2026-04-0')).toThrow(/格式不對/);
+    expect(() => parseQuarterlyUsGnpDeflator('observation_date,GNPDEF\n2026-01-01,133.1,9\n')).toThrow(/格式不對/);
+  });
 });
