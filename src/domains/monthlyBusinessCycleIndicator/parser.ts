@@ -2,8 +2,7 @@ import type { MonthlyBusinessCycleIndicatorPoint } from '@/domains/monthlyBusine
 import { parseSourceNumber } from '@/shared/parseSourceValue';
 
 // 已用真實檔案核對過（2026-09-02）：UTF-8 with BOM，表頭欄位帶雙引號，資料列不帶引號、也沒有內含
-// 逗號的欄位，直接用逗號分割就夠，不需要處理引號轉義（跟 fia/client.ts 的營業稅籍登記 CSV 不同，
-// 那份地址/名稱欄位常帶逗號才需要專門的 CSV parser）。
+// 逗號的欄位，直接用逗號分割就夠，不需要處理引號轉義。
 const HEADER = 'Date,領先指標綜合指數,領先指標不含趨勢指數,同時指標綜合指數,同時指標不含趨勢指數,落後指標綜合指數,落後指標不含趨勢指數,景氣對策信號綜合分數,景氣對策信號';
 
 // "-" 是國發會這份檔案的缺值標記（實測發現在 1980 年代初期資料裡出現，景氣對策信號綜合分數/燈號

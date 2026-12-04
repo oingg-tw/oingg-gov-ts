@@ -2,9 +2,9 @@ import 'dotenv/config';
 import { defineConfig, env } from 'prisma/config';
 
 // CLI-only config (generate / migrate / studio). Runtime PrismaClient in
-// src/adapters/prisma/index.ts sets up its own @prisma/adapter-pg adapter with DATABASE_URL —
-// migrate needs the direct (non-pooled) connection instead, see NEON.md for why. Replaces the old
-// prisma.config.js (broken, pre-Prisma-7 shape) and the deprecated package.json "prisma" block.
+// src/adapters/prisma/index.ts sets up its own @prisma/adapter-pg adapter with DATABASE_URL (the
+// Neon pooler). Migrate needs the direct (non-pooled) DIRECT_URL instead: it holds a session-level
+// advisory lock, which the pooler's transaction mode does not keep.
 export default defineConfig({
   schema: 'prisma/schema.prisma',
   // seed 已移除（2026-10-07）：唯一的 seed 是 tax_industry_classification 的靜態代碼字典，

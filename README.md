@@ -1,14 +1,15 @@
 # oingg-gov-ts
 
-Ingests data from Taiwan government sources (the Central Bank's Statistical
-Database API, the Ministry of Finance, and others as they come up) into
-Postgres, in the same style as its sibling
+Ingests official statistics (the Central Bank's Statistical Database API,
+DGBAS, NDC, SITCA, and others as they come up) into Postgres, in the same
+style as its sibling
 [oingg-mops-ts](https://github.com/oingg-tw/oingg-mops-ts). Scope isn't
-limited to any one agency — any Taiwan government data source is fair game.
+limited to any one agency — any Taiwan government data source is fair game,
+and so are official statistics agencies abroad.
 
-19 ingest domains are live, all of them scheduled, drawing on 8 sources
-(CBC, DGBAS, NDC, the Ministry of Finance, the Ministry of Labor, SITCA,
-plus FRED and the ECB for US and euro-area series). Interactive docs at
+18 ingest domains are live, all of them scheduled, drawing on 6 sources
+(CBC, DGBAS, NDC, SITCA, plus FRED and the ECB for US and euro-area
+series). Interactive docs at
 `/api-docs`. New domains get added one at a time, from whichever agency has
 the data; `docs/資料來源合規對照表.md` records each source's licence and the
 attribution it obliges.
@@ -52,25 +53,32 @@ src/
   index.ts              # app bootstrap (middleware, routes, error handler, server start)
   routes.ts             # mounts every ingest domain under /api/ingest; that is the only mount point
   adapters/
-    prisma/              # single shared PrismaClient instance
-    swagger/              # swagger-jsdoc setup, reads @swagger comments from domains/**
+    prisma/               # single shared PrismaClient; stamps revision and raw_objects on ingestion_runs
+    swagger/              # OpenAPI registry (zod-to-openapi); each route.ts registers its own path
+    gcs/                  # object storage for the bronze layer
     cbc/                  # fetchCbcItem(itemCode) — the one place that talks to the CBC API
-    <agency>/              # one folder per external data source, added as needed
+    <agency>/             # one folder per external data source: dgbas, ndc, sitca, fred, ecb
   shared/
-    config.ts            # env-derived config
+    bronze.ts             # stores every upstream response before parsing; replays stored ones
+    bronzeRun.ts          # opens the bronze context for one ingest request
+    middleware.ts         # TASK_SECRET check
+    rateLimiter.ts        # per-dataset rate limit and in-flight lock
+    upsertRows.ts         # same-key overwrite (insert new keys, update changed rows)
+    ingestDatasets.ts     # job path → dataset (export view name), for bronze labels and replays
+    postDeployCompare.ts  # natural keys for scripts/postDeployCompare.ts
+    config.ts             # env-derived config
     errorHandler.ts       # last-resort express error handler
     serverInfo.ts         # startup timing, exposed on GET /
   domains/
     system/root.ts        # health check (GET /)
-    <domain>/              # one folder per data category, added as needed:
-      route.ts              #   Express router + @swagger docs
-      controller.ts          #   HTTP layer: parse request, call service, shape response
-      service.ts              #   orchestrates: check DB → fetch from source → parse → persist
-      parser.ts                #   raw source data -> typed rows (ingest-type domains only)
-      ingest.ts (optional)      #   DB upsert logic, if it's more than a one-liner in service.ts
-      types.ts                  #   domain-specific types
+    <domain>/             # one folder per dataset:
+      route.ts              #   Express router + OpenAPI registration
+      controller.ts         #   HTTP layer: parse request, call service, shape response (a few domains do this in route.ts)
+      service.ts            #   fetch from source → parse → persist, and record the run in ingestion_runs
+      parser.ts             #   raw source data -> typed rows
+      types.ts              #   domain-specific types
 prisma/
-  schema.prisma          # models for ingested/reference data — see the comment block in each model
+  schema.prisma          # models for ingested data — see the comment block in each model
 ```
 
 ## Adding a new domain
@@ -244,7 +252,7 @@ Run. Replays still work locally because they only read stored objects.
 The format:
 
 - Path: `<host>/<endpoint path>/<Taipei date>/<HHmmssSSS>_<first 12 hex of sha256>.<ext>`.
-  The query string stays out of the path, so the six CBC datasets share
+  The query string stays out of the path, so the seven CBC datasets share
   `cpx.cbc.gov.tw/API/DataAPI/Get/`. Percent-encoded path characters are decoded,
   except wildcards and control characters.
 - Metadata: `source_url` (full URL), `method`, `http_status`, `fetched_at` (ISO 8601,
@@ -369,9 +377,10 @@ Why the old config survived at all: the load was thinner than the schedule read.
 time only two jobs ran daily, and the rest were aligned to release dates spread across the
 month.
 
-Since 2026-10-30 the thirteen small CBC/DGBAS/NDC/FRED/ECB jobs run between 03:02 and
-05:22, at least five minutes apart, so they share a warm instance in sequence rather than
-in parallel. They ran every day at first and have skipped Sundays since 2026-11-14. The
+Since 2026-10-30 the small CBC/DGBAS/NDC/FRED/ECB jobs run between 03:02 and 05:22, at
+least five minutes apart, so they share a warm instance in sequence rather than in
+parallel; there have been fifteen of them since 2026-11-23. They ran every day at first
+and have skipped Sundays since 2026-11-22. The
 Saturday run stays so that a release from Friday evening is visible over the weekend;
 no Sunday run had ever brought a newer data date, and these sources keep their full
 history. A month-aligned job that hit a late file or a failed fetch waited a whole month
@@ -379,8 +388,9 @@ for its next try; see the header of `scripts/scheduler.config.ts`. The exception
 2026-11-12 is the business-cycle reference dates: NDC adds a turning point once every few
 years, so that job runs on the 1st of each month. Most runs write
 nothing: since 2026-11-17 the write is an upsert that touches only new keys and rows whose
-values changed (`src/shared/upsertRows.ts`). The heaviest of them, unemployment rate at ~12,000 rows, is
-below the ~30,000 rows of the 2026-09-25 test above.
+values changed (`src/shared/upsertRows.ts`). The heaviest of them is now CPI: since
+2026-11-23 it also parses all 81 items, about 48,000 rows a run, which is more than the
+~30,000 rows of the 2026-09-25 test above. Its peak memory has not been measured.
 
 `concurrency` is still Cloud Run's default of 80. In practice it is always 1 — jobs are
 minutes apart and each ingest route holds a per-dataset in-flight lock — but that is
@@ -390,7 +400,7 @@ tuning the pg pool size, which is currently not worth doing (see
 
 ## 待辦
 
-### 進行中（2026-11-25 整理）
+### 進行中（2026-12-04 整理）
 
 使用者 11-24 要各 agent 整理待辦，11-25 要各 session 直接跟他回報（管理站轉達）。日期是台北時間。有日期的提醒只活在政府資料後台那個 Claude session 裡，session 斷了就照這張表手動做。細節記在那個 session 的記憶。
 
@@ -418,4 +428,4 @@ tuning the pg pool size, which is currently not worth doing (see
 
 **做完但還沒回報**
 
-- 沒有。11-24、11-25 做完的都回報給管理站和相關的 session 了。
+- 沒有。做完的都回報給管理站和相關的 session 了。

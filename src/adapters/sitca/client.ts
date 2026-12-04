@@ -11,7 +11,7 @@ import { fetchUpstream, lastModifiedOf } from '@/shared/bronze';
 // 看出來的坑，其他要接 SITCA 資料的人會踩到同一個問題。
 //
 // 兩份 CSV（境內基金基本資料、每日淨值）都已用真實檔案核對過：UTF-8 with BOM、無欄位內含逗號、
-// 無雙引號跳脫需求，用簡單的 split(',') 就夠，不需要像 fia/client.ts 那樣處理引號跳脫。
+// 無雙引號跳脫需求，用簡單的 split(',') 就夠，不需要處理引號跳脫的 CSV parser。
 
 export interface SitcaCsvFetchResult {
   content: string;

@@ -36,7 +36,7 @@ import { bronzeRun } from '@/shared/bronzeRun';
 //   「非製造業」定義不一致）。使用者裁定整組刪除。要重建的話 git 歷史在 7490e4d 之前。
 // - 2026-11-13 拿掉勞動部仲介三支（labor-broker-license、labor-broker-evaluation、labor-broker-tax-registration，
 //   連同勞動部和財政部稅籍檔的 adapter）。9/22 收進來是留給數據中台串接，但一直沒有服務讀；11-12 先停排程，
-//   使用者 11-13 裁定刪除。三個 export view 和底層表跑穩後另外 DROP。要重建的話看 17f93cb。
+//   使用者 11-13 裁定刪除。三個 export view 和底層表 11-16 由 migration 20261116010000 刪掉。要重建的話看 17f93cb。
 //
 // ingestRouter 整層掛了 requireTaskSecret + ingestRateLimit（跟 oingg-mops-ts 的做法一致：掛在
 // router 層級一次涵蓋全部現有跟未來的 /api/ingest/*，不用每個 route.ts 各自標註）——這幾個端點會

@@ -34,8 +34,8 @@ import { keepUpstream, type UpstreamResponse } from '@/shared/bronze';
 // 根憑證，但瀏覽器/作業系統的信任清單一般也是直接把它當根憑證信任（不再往上追）——這裡採同樣做法。
 // ca 陣列用 `...tls.rootCertificates` 展開 Node 內建清單再加這兩張，是「疊加」不是「取代」，不影響
 // 這個 adapter 打其他 https 網址時的驗證行為；也只在這個 adapter 內生效，不影響其他 adapter
-// （GCIS/CBC/FIA/NDC/SITCA）對外請求的憑證驗證，那幾個網域自己的憑證鏈都正常送出完整鏈（2026-09-14
-// 用 openssl s_client 全部逐一驗證過 verify return code: 0）。
+// 對外請求的憑證驗證。CBC、NDC、SITCA 的網域自己都正常送出完整憑證鏈（2026-09-14 用 openssl s_client
+// 逐一驗證過 verify return code: 0；FRED、ECB 之後才加，用 Node 內建清單就驗得過）。
 
 // 來源：https://sslserver.twca.com.tw/cacert/secure_sha2_2023G3.crt（TWCA Secure SSL
 // Certification Authority，簽發 ws.dgbas.gov.tw 葉憑證的中繼 CA）
