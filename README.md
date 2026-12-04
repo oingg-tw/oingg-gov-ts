@@ -413,7 +413,7 @@ tuning the pg pool size, which is currently not worth doing (see
 |---|---|---|---|---|---|
 | `monthly_cpi_item.item_code` 改 NOT NULL | 11-24 上 PRD、補齊了，欄位仍允許 null，因為退版回 00066-c5r 的舊版不寫這欄 | 新版穩定、不會再退到 00066-c5r 之後，寫 migration | 沒排 | 自己 | — |
 | ECB 回 504 時那筆匯入的 `raw_objects` | PRD 還沒碰到 | 碰到時看 `ingestion_runs` 有沒有記到失敗回應的檔 | 事件發生時 | 上游 | — |
-| 部署紀錄用的 `GITHUB_READ_TOKEN` 回 401 | 12-02 部署（00068-ln2）的 record-deploy 問 GitHub compare 被拒，只數到這一次的 commit。這次 4 個都不是破壞性，帳本沒差 | 權杖在 oingg-business，等主人換新權杖、加 Secret 版本。換好之前，破壞性的 commit 單獨推一次 main | 沒排 | 業務中台或使用者（已請管理站轉達） | — |
+| 部署紀錄用的 `GITHUB_READ_TOKEN` 換好了，等下次部署核 | 12-02、12-03 兩次部署（00068-ln2、00069-62h）的 record-deploy 問 GitHub compare 回 401，只數到這一次的 commit；兩次都沒有破壞性的 commit，帳本沒差。12-04 使用者加了 Secret 第 3 版，管理站驗過 10 個 repo 都回 200 | 下次部署看 record-deploy 數到的 commit 數對不對，對了就刪掉這列，不對就告訴管理站 | 下次部署 | 自己 | — |
 | 真的殖利率曲線（櫃買的指標公債殖利率） | 央行 EG43M01en 除了十年期以外都是稀疏的發行利率，網站不畫曲線 | 網頁前端要去問櫃買，等它們決定要不要 gov 收 | 沒排 | 網頁前端、櫃買 | — |
 
 **做完但還沒回報**
