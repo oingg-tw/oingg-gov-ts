@@ -1,5 +1,5 @@
 import { OUTBOUND_USER_AGENT } from '@/shared/config';
-import { fetchUpstream } from '@/shared/bronze';
+import { fetchUpstream, lastModifiedOf } from '@/shared/bronze';
 
 // 投信投顧公會(SITCA)在 data.gov.tw 登記的開放資料集，實際檔案掛在 sitca.org.tw，固定路徑 CSV
 // 直連，無查詢式 API。跟其他 service（例如 oingg-sitca-ts）的分工是：登記在 data.gov.tw 平台的
@@ -28,9 +28,5 @@ export const fetchSitcaCsv = async (url: string): Promise<SitcaCsvFetchResult> =
     throw new Error(`SITCA CSV 下載失敗：HTTP ${response.status}（url=${url}）`);
   }
   const content = response.body.toString('utf8').replace(/^﻿/, ''); // 去掉 BOM，避免第一欄位名稱比對失敗
-
-  const lastModifiedHeader = response.headers.get('last-modified');
-  const lastModified = lastModifiedHeader ? new Date(lastModifiedHeader) : null;
-
-  return { content, lastModified: lastModified && !Number.isNaN(lastModified.getTime()) ? lastModified : null };
+  return { content, lastModified: lastModifiedOf(response) };
 };
