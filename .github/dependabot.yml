@@ -38,13 +38,9 @@ updates:
           - "prisma"
           - "@prisma/client"
           - "@prisma/adapter-pg"
-      # 原本是 vitest 跟 @vitest/coverage-v8 同版一組；coverage 2026-12-04 拿掉了。這組先留著：拿掉的話
-      # Dependabot 會把還開著的 #18（vitest 5）關掉重開，等 #18 有結論再刪。
-      vitest:
-        patterns:
-          - "vitest"
       # 其餘套件的 minor／patch 合成一個 PR，major 各自一個 PR（要人看 breaking change）。
-      # Dependabot 把套件分到「第一個符合的組」，所以這組放最後，上面三組連動的套件不會被拆進來。
+      # Dependabot 把套件分到「第一個符合的組」，所以這組放最後，上面兩組連動的套件不會被拆進來。
+      # vitest 原本自成一組，是為了跟 @vitest/coverage-v8 同版；coverage 2026-12-04 拿掉了，vitest 回到這組。
       minor-and-patch:
         patterns:
           - "*"
