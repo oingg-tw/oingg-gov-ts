@@ -20,6 +20,13 @@ export interface UpstreamResponse {
   body: Buffer<ArrayBuffer>;
 }
 
+// 上游的 Last-Modified（來源那邊更新檔案的時間，記進 ingestion_runs.source_last_modified）；沒有或解析不了就是 null。
+export const lastModifiedOf = (response: UpstreamResponse): Date | null => {
+  const raw = response.headers.get('last-modified');
+  const at = raw ? new Date(raw) : null;
+  return at && !Number.isNaN(at.getTime()) ? at : null;
+};
+
 interface RawRun {
   dataset: string; // ingestion_runs.dataset；寫入失敗的 log 帶這個當指標標籤
   objects: string[]; // gs://<bucket>/<name>

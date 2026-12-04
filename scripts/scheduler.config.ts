@@ -47,7 +47,6 @@ export interface SchedulerJobConfig {
   name: string;
   path: string;
   schedule: string;
-  attemptDeadline?: string; // 不填用 defaults.attemptDeadline
 }
 
 export const schedulerConfig = {

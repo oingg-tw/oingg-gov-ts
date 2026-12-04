@@ -1,5 +1,5 @@
 import { OUTBOUND_USER_AGENT } from '@/shared/config';
-import { fetchUpstream } from '@/shared/bronze';
+import { fetchUpstream, lastModifiedOf } from '@/shared/bronze';
 
 // ECB Data Portal 的 SDMX REST API（data-api.ecb.europa.eu），免帳號免 API key，官方對外文件化的
 // 正式端點——不是網頁爬蟲路徑。gov-ts 第二個非台灣來源，定位跟 FRED 一樣是「官方統計來源」。
@@ -31,10 +31,5 @@ export const fetchEcbSeriesCsv = async (seriesPath: string): Promise<EcbCsvFetch
   if (!response.ok) {
     throw new Error(`ECB Data Portal 下載失敗：HTTP ${response.status}（series=${seriesPath}）`);
   }
-  const content = response.body.toString('utf8');
-
-  const lastModifiedHeader = response.headers.get('last-modified');
-  const lastModified = lastModifiedHeader ? new Date(lastModifiedHeader) : null;
-
-  return { content, lastModified: lastModified && !Number.isNaN(lastModified.getTime()) ? lastModified : null };
+  return { content: response.body.toString('utf8'), lastModified: lastModifiedOf(response) };
 };

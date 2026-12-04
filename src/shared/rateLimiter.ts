@@ -4,9 +4,8 @@ import { Request, Response, NextFunction } from 'ultimate-express';
  * 保護 ingest 端點不被過度觸發。
  *
  * 這裡要擋的不是「陌生人打進來」（那是 requireTaskSecret 的工作，必須掛在這個 middleware 之前），
- * 而是「就算密鑰外洩、或排程本身異常狂打，也不會讓這台服務跟著無限次去打 GCIS/CBC/財政部」——
- * 那才是真正會導致這些外部資料源把我們的伺服器 IP 鎖起來、或把 GCIS 節流額度用光的路徑。
- * company-industry-classification 那個端點還會下載 322MB 的檔案，重複觸發的成本更高。
+ * 而是「就算密鑰外洩、或排程本身異常狂打，也不會讓這台服務跟著無限次去打 CBC/主計總處/國發會/SITCA/FRED/ECB」——
+ * 那才是真正會導致這些外部資料源把我們的伺服器 IP 鎖起來的路徑。
  *
  * 用請求路徑當 key，讓每個 dataset 各自獨立限流，不會因為一個 dataset 在跑就卡住其他的。
  * 用記憶體實作就夠：這個服務單一 instance 執行（cloudbuild.yaml 的 --max-instances=1 保證）、沒有跨 instance 共享狀態的需求，也不需要為了這個

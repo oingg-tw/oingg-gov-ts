@@ -1,5 +1,6 @@
 import { OUTBOUND_USER_AGENT } from '@/shared/config';
-import { fetchUpstream } from '@/shared/bronze';
+import { fetchUpstream, lastModifiedOf } from '@/shared/bronze';
+import { parseSourceNumber } from '@/shared/parseSourceValue';
 
 // FRED（美國聖路易聯邦準備銀行的經濟資料庫）的序列 CSV 直連。這是 gov-ts 第一個非台灣來源
 // （2026-09-22，使用者裁定放 gov-ts，定位從「台灣政府開放資料」擴大成「官方統計來源」）。
@@ -27,10 +28,30 @@ export const fetchFredSeriesCsv = async (seriesId: string): Promise<FredCsvFetch
   if (!response.ok) {
     throw new Error(`FRED CSV 下載失敗：HTTP ${response.status}（series=${seriesId}）`);
   }
-  const content = response.body.toString('utf8');
+  return { content: response.body.toString('utf8'), lastModified: lastModifiedOf(response) };
+};
 
-  const lastModifiedHeader = response.headers.get('last-modified');
-  const lastModified = lastModifiedHeader ? new Date(lastModifiedHeader) : null;
+// 逐列解析成 [YYYY-MM-DD, 值]，"." 缺值跳過。用到的兩支每次匯入都整批刪除重建，所以表頭不符、格式不對的列和空結果
+// 都丟錯：安靜跳過的話，被截斷或只有表頭的檔會把表寫空。checkDate 在解析值之前檢查每一列的日期，不合就由它丟錯。
+export const parseFredCsv = (csv: string, seriesId: string, checkDate?: (date: string) => void): [string, number][] => {
+  const lines = csv.replace(/^﻿/, '').split(/\r?\n/).filter((l) => l.trim() !== '');
+  if (lines[0] !== `observation_date,${seriesId}`) {
+    throw new Error(`FRED ${seriesId} CSV 表頭不符（收到「${lines[0]}」），格式可能已變更。`);
+  }
 
-  return { content, lastModified: lastModified && !Number.isNaN(lastModified.getTime()) ? lastModified : null };
+  const rows: [string, number][] = [];
+  for (const line of lines.slice(1)) {
+    const [date, rawValue, ...extra] = line.split(',');
+    if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || rawValue === undefined || extra.length > 0) {
+      throw new Error(`FRED ${seriesId} 有一列格式不對（「${line}」），檔案可能被截斷或格式已變更。`);
+    }
+    checkDate?.(date);
+    const value = parseSourceNumber(rawValue, ['.'], `FRED ${seriesId} ${date}`);
+    if (value === null) continue; // "." 是 FRED 的缺值標記
+    rows.push([date, value]);
+  }
+  if (rows.length === 0) {
+    throw new Error(`FRED ${seriesId} 沒有解析出任何觀測值，來源可能回了空結果。`);
+  }
+  return rows;
 };
