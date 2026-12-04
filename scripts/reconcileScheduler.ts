@@ -4,7 +4,7 @@
  * 不符的 job，或建立設定裡有、但 Cloud Scheduler 上還沒有的 job。
  *
  * 抄自 oingg-twse-ts/scripts/reconcileScheduler.ts，差異：
- * - 多比對/套用 attemptDeadline，可逐 job 覆寫（原本給 long-running 的稅籍檔 job，2026-11-13 刪掉後沒有 job 用）
+ * - 多比對/套用 attemptDeadline（全部 job 用同一個 defaults.attemptDeadline）
  * - 執行前先擋 serviceUrl/serviceAccount 還是 placeholder 的情況
  * - Task secret 名稱從 config 讀（gov-task-secret），不寫死
  *
@@ -86,8 +86,6 @@ function getTaskSecret(): string {
   return cachedTaskSecret;
 }
 
-const expectedAttemptDeadline = (job: SchedulerJobConfig): string => job.attemptDeadline ?? schedulerConfig.defaults.attemptDeadline;
-
 function buildUpdateArgs(job: SchedulerJobConfig, isCreate: boolean): string[] {
   const uri = `${schedulerConfig.serviceUrl}${job.path}`;
   const args = [
@@ -103,7 +101,7 @@ function buildUpdateArgs(job: SchedulerJobConfig, isCreate: boolean): string[] {
     `--max-retry-attempts=${schedulerConfig.defaults.maxRetryAttempts}`,
     `--min-backoff=${schedulerConfig.defaults.minBackoff}`,
     `--max-backoff=${schedulerConfig.defaults.maxBackoff}`,
-    `--attempt-deadline=${expectedAttemptDeadline(job)}`,
+    `--attempt-deadline=${schedulerConfig.defaults.attemptDeadline}`,
     `--uri=${uri}`,
   ];
   if (isCreate) {
@@ -209,7 +207,7 @@ function main() {
       existing.schedule !== job.schedule ||
       existing.timeZone !== schedulerConfig.defaults.timeZone ||
       existing.uri !== expectedUri ||
-      existing.attemptDeadline !== expectedAttemptDeadline(job)
+      existing.attemptDeadline !== schedulerConfig.defaults.attemptDeadline
     ) {
       toUpdate.push(job);
       continue;
@@ -237,8 +235,8 @@ function main() {
       }
       const expectedUri = `${schedulerConfig.serviceUrl}${job.path}`;
       if (existing.uri !== expectedUri) console.log(`      uri: ${existing.uri}  ->  ${expectedUri}`);
-      if (existing.attemptDeadline !== expectedAttemptDeadline(job)) {
-        console.log(`      attemptDeadline: ${existing.attemptDeadline || '(default)'}  ->  ${expectedAttemptDeadline(job)}`);
+      if (existing.attemptDeadline !== schedulerConfig.defaults.attemptDeadline) {
+        console.log(`      attemptDeadline: ${existing.attemptDeadline || '(default)'}  ->  ${schedulerConfig.defaults.attemptDeadline}`);
       }
     }
   }
