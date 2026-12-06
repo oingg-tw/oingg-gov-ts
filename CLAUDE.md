@@ -36,7 +36,7 @@ PRD 上線（使用者 2026-11-11 定的）：
   - 手動重跑 tools/record-deploy.mjs：平常部署由 Cloud Build 的 record-deploy 步驟自動登記（使用者 2026-11-18 定的），那一步失敗才要重跑
   - 改 IAM 和組織政策
   使用者帳號過期時，請使用者跑 gcloud auth login，或把指令交給使用者跑。
-- 金鑰每 90 天換一次。第一把 2026-11-17 建，key id 827cc05f 開頭，2027-02-15 前要換。換法：
+- 金鑰不排定期更換（使用者 2026-12-07 定的：「本機不要這樣換，這樣只是消耗我人工而已」），疑似外洩時才換。第一把 2026-11-17 建，key id 827cc05f 開頭。換法：
   1. 用使用者帳號在 oingg-gov 暫時解除組織政策 iam.managed.disableServiceAccountKeyCreation（gcloud org-policies set-policy，enforce: false）。
   2. 建新金鑰。例外約 1 分鐘才生效，前幾次會被擋，被擋時留下的空檔要刪。
   3. gcloud org-policies delete 恢復政策，再用 --effective 確認回到 enforce: true。
@@ -46,7 +46,7 @@ Neon 金鑰（使用者 2026-11-17 定的）：session 用只限 oingg-gov 專�
 - 金鑰在 %USERPROFILE%\.neon-keys\oingg-gov.key。任何 session 都不直接讀、不印、不複製這個檔，只讓腳本讀；腳本只經 NEON_API_KEY 環境變數交給 neon。金鑰不寫進 .claude/settings.local.json，也不放在指令參數裡。
 - 它碰不到別的專案，也不能建專案或建金鑰；但 oingg-gov 裡的東西都能改、能刪，包括 PRD 分支，所以要跟資料庫密碼一樣看待。
 - 組織層級的事改用使用者自己的 neon 登入（直接打 neon）：建專案、組織設定、別的專案、帳單、建或撤銷金鑰。
-- 每 90 天換一次，跟 gcloud 金鑰一起，2027-02-15 前要換。第一把 2026-11-17 建，id 3548410。換法：
+- 跟 gcloud 金鑰一樣不排定期更換，疑似外洩時才換（使用者 2026-12-07 定的）。第一把 2026-11-17 建，id 3548410。換法：
   1. 把舊檔改名成 oingg-gov.key.old。
   2. 用使用者的 neon 登入跑 `neon api-keys create --name gov-ts-local --project-id late-glade-32772387 --output json`，輸出直接接給小程式寫進 oingg-gov.key，不印（寫法見管理站 repo docs/本機憑證.md 最後一節）。
   3. 用腳本跑一次 branches list，確認新金鑰能用。
