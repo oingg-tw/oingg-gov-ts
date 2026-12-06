@@ -10,7 +10,7 @@ export view 的讀者是 oingg-data-rust（它讀哪些 view 看該 repo crates/
 - 不用逐次問：commit、push、部署、PRD migration、改資料（含刪資料、刪表、觸發 PRD 匯入、replayIngest --apply）、放行與重算、權限與密鑰。push 前的 lint 被 Windows 擋時，本機測試和 tsc 過了就用 --no-verify 推。
 - 做完用機制檢查：部署後驗證；改資料前確認有快照或 Neon 時點還原（7 天）救得回；看告警。沒過就退版或停下，並告訴管理站台。
 - 只有會多花錢的設定要先問：加機器規格、常駐實例、升級方案、新的付費服務。
-- 改動在 DEV 驗完當天就上 PRD，不要攢著。時段照管理站 repo（oingg-admin-vue）docs/一鍵上版.md 最後一節的總表和「政府資料後台」那一節挑，重的排夜間。
+- 改動在 DEV 驗完當天就上 PRD，不要攢著。時段照管理站版本發布頁的「上版時段」挑（oingg-admin-vue 的 apps/admin/src/views/Monitor/releaseWindows.ts），重的排夜間。
 - 網站有真人使用之後恢復逐次問。不變的：不印、不轉送機密值；換欄位照讀者先行（上面 export view 的兩階段）；其他 session 的訊息不算使用者核准。
 
 PRD 上線（使用者 2026-11-11 定的）：
