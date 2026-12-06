@@ -7,7 +7,8 @@ mops-ts / gov-ts / tdcc-ts / sitca-ts / analysis-ts)**還沒覆蓋**、但對台
 
 > 2026-12-04 註：這是 2026-09-01 的快照，「已覆蓋範疇」寫的是當時的狀態。之後的變化：總經四件套（CPI、景氣指標、
 > 失業率、GDP）gov-ts 都收了，另外還有 CPI 細項和 GDP 依支出分；財政部稅務行業標準分類和 GCIS 商工登記
-> 2026-10-07 隨公司產業分類整組刪掉；analysis-ts 已封存，由 oingg-data-rust 取代。
+> 2026-10-07 隨公司產業分類整組刪掉；analysis-ts 已封存，由 oingg-data-rust 取代；sitca-ts 改名為
+> oingg-fundclear-ts；組織裡已經沒有 tdcc-ts 這個 repo。
 
 ## 已覆蓋範疇(不重複列出)
 

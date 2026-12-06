@@ -30,7 +30,7 @@ const recordIngestionRun = async (
 
 // 跟其他 CBC/DGBAS domain 不同，這裡**每次都整批刪除重建**、沒有 force 開關：BEA 每季發布後接下來兩個
 // 月還會各修正一次（advance → second → third estimate），連同歷史年度修正，FRED 拿到就整份重發。
-// 這個序列只有 300 多筆，每月重建一次的成本可忽略，比「skipDuplicates 永遠留著第一次抓到的
+// 這個序列只有 300 多筆，每天重建一次（週日不跑）的成本可忽略，比「skipDuplicates 永遠留著第一次抓到的
 // advance 值」正確——它是 O-Score 的除數，用舊值會讓下游安靜地算錯。
 export const ingestQuarterlyUsGnpDeflator = async (): Promise<IngestQuarterlyUsGnpDeflatorResult> => {
   let csv: string;

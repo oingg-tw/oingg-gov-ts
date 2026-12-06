@@ -151,7 +151,7 @@ exchange sectors and stopped reading it. Rebuild history is in git before
 ## Cloud Scheduler
 
 Ingest endpoints are triggered by Cloud Scheduler jobs, managed as code the
-same way oingg-twse-ts / oingg-sitca-ts do it: `scripts/scheduler.config.ts`
+same way oingg-twse-ts / oingg-fundclear-ts (formerly oingg-sitca-ts) do it: `scripts/scheduler.config.ts`
 is the single source of truth (job name / path / cron), and
 `scripts/reconcileScheduler.ts` diffs it against what's actually on Cloud
 Scheduler and applies the difference.
@@ -161,8 +161,9 @@ pnpm scheduler:check    # dry run — report drift, warn about same-minute colli
 pnpm scheduler:apply    # create missing jobs / update mismatched ones
 ```
 
-Both need `gcloud auth login` and the active gcloud project set to gov-ts's
-project. Jobs found on Cloud Scheduler but not in the config are only warned
+Both need a gcloud login. The script passes `--project=oingg-gov` itself, so the
+active project doesn't matter. `check` works with the gov-local-ops service account;
+`apply` needs a user account (see CLAUDE.md). Jobs found on Cloud Scheduler but not in the config are only warned
 about, never deleted. Rationale for the chosen time window and per-job
 frequency lives in the config file's header comment.
 
@@ -171,7 +172,7 @@ frequency lives in the config file's header comment.
 `export.ingestion_runs` cannot tell you a job failed. It is written when an ingest
 completes, and Cloud Scheduler retries failures (`maxRetryAttempts=3`) — so a first
 attempt that OOMs, followed by a retry that succeeds in a fresh container, leaves only
-a `success` row. oingg-sitca-ts OOMed daily for five days in September 2026 with a
+a `success` row. oingg-sitca-ts (now oingg-fundclear-ts) OOMed daily for five days in September 2026 with a
 table that looked clean throughout.
 
 A failed first attempt shows up in two places: Cloud Run's 5xx request count, and
