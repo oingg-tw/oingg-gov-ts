@@ -175,49 +175,79 @@ attempt that OOMs, followed by a retry that succeeds in a fresh container, leave
 a `success` row. oingg-sitca-ts (now oingg-fundclear-ts) OOMed daily for five days in September 2026 with a
 table that looked clean throughout.
 
-A failed first attempt shows up in two places: Cloud Run's 5xx request count, and
-Cloud Scheduler's own `AttemptFinished` log, which is `ERROR` for every attempt that
-did not get a 2xx. Every `/api/ingest/*` route is reachable only by Cloud Scheduler
-with an OIDC token, so any 5xx means a scheduled job failed — but a request turned away
-with a 4xx never 5xxs: a 401 when the `x-task-secret` header and `TASK_SECRET`
-disagree, a 403 when `gov-scheduler-invoker` loses `run.invoker`, a 429 from the rate
-limiter (one `us-policy-rate` retry on 2026-10-21).
+A failed attempt shows up in two places: Cloud Run's 5xx request count, and Cloud
+Scheduler's own `AttemptFinished` log, which is `ERROR` for every attempt that did not
+get a 2xx. Every `/api/ingest/*` route is reachable only by Cloud Scheduler with an OIDC
+token, so any 5xx means a scheduled job failed — but a request turned away with a 4xx
+never 5xxs: a 401 when the `x-task-secret` header and `TASK_SECRET` disagree, a 403 when
+`gov-scheduler-invoker` loses `run.invoker`, a 429 from the rate limiter (one
+`us-policy-rate` retry on 2026-10-21).
 
-Three policies, all notifying `ian.chu@oingg.com` — the account this project deploys
-under, and the address already in `OUTBOUND_USER_AGENT`:
+Two rules the user set for alert emails:
 
-- `scripts/alert-policy-ingest-failures.json` — `gov-ts ingest 5xx (Cloud Scheduler job
-  failure)`, the Cloud Run 5xx count. Applied 2026-09-25.
-- `scripts/alert-policy-scheduler-attempt-failures.json` — any Cloud Scheduler attempt
-  that ends in an error, 4xx included. A 5xx sends both emails. Applied 2026-11-09.
+- A failure that an automatic retry may still fix sends no email until every retry has
+  failed (2026-10-06, restated for every service on 2026-12-08). This covers Cloud
+  Scheduler's retries and any retry in the code.
+- The email alone must be enough to find the root cause (2026-12-08). The subject names
+  the job and status. The first line says what failed. The body says how urgent it is,
+  links to the exact logs, lists what each error means and says how to re-run and
+  confirm. Notes on why a threshold is what it is stay in this README. No secrets,
+  tokens or personal email addresses go in the documentation.
+
+Four policies; the three that email use the project's email channel:
+
+- `scripts/alert-policy-scheduler-attempt-failures.json` — `gov-ts scheduler job failed
+  all 4 attempts`. It counts failed attempts per `job_id` in the `scheduler_attempts`
+  log metric (any status but 200, no response included). It fires when more than 3 fall
+  within 30 minutes: the first attempt and all 3 retries.
+  - The threshold is `maxRetryAttempts` in `scripts/scheduler.config.ts`, so change
+    both together.
+  - The window covers a run whose four attempts all time out, about 12.5 minutes from
+    the first `AttemptFinished` to the last.
+  - It was a per-attempt log-match alert from 2026-11-09 until 2026-12-08.
+- `scripts/alert-policy-ingest-failures.json` — `gov-ts ingest 5xx (console only, no
+  email)`, the Cloud Run 5xx count by revision and status code.
+  - The metric cannot tell which job failed or whether a retry recovered, so under the
+    first rule it has no notification channel.
+  - It stays as a record of every 5xx. That record is how a first attempt that keeps
+    failing behind a successful retry still shows up.
+  - Applied 2026-09-25; the email was removed on 2026-12-08.
 - `scripts/alert-policy-fund-daily-nav-absent.json` — `fund-daily-nav-daily` has had no
-  HTTP 200 attempt in 25 hours, so a missed 22:02 run alerts around 23:02 the next day.
-  nav.csv holds two trading days, so this is the one job where "it never ran" loses
-  data for good. It is PromQL because a metric-absence condition tops out at 23.5 hours,
-  shorter than a daily job's gap; and 25 hours because PromQL alerts on log-based
-  metrics cannot look back further than 1d1h. Applied 2026-11-09.
+  HTTP 200 attempt in 25 hours. A 22:02 run that never ran, or failed all four attempts,
+  alerts about an hour later.
+  - nav.csv holds two trading days, so this is the one job where "it never ran" loses
+    data for good.
+  - It is PromQL because a metric-absence condition tops out at 23.5 hours, shorter
+    than a daily job's gap.
+  - It is 25 hours because PromQL alerts on log-based metrics cannot look back further
+    than 1d1h.
+  - It only fires after a whole run, so the retry rule does not change it. Applied
+    2026-11-09.
+- `scripts/alert-policy-bronze-write-failures.json` — see the bronze section below. The
+  code does not retry GCS writes, so a failure is final and emails at once.
 
-The commands below recreate or update them (the `create` command takes any of the three
-files):
+Each file is the whole policy and matches the console, including `name` and
+`notificationChannels`. `policies update --policy-from-file` replaces the entire policy
+(`--fields` only accepts `disabled` and `notificationChannels`). A file without
+`notificationChannels` would therefore silently stop the emails. Apply a change with the
+user's gcloud account:
 
 ```
-# 1. Create an email notification channel (once per project)
-gcloud beta monitoring channels create --project=oingg-gov \
-  --display-name="gov-ts alerts" --type=email \
-  --channel-labels=email_address=<your-email>
-
-# 2. Note the returned channel name, then create the policy
-gcloud alpha monitoring policies create --project=oingg-gov \
-  --policy-from-file=scripts/alert-policy-ingest-failures.json \
-  --notification-channels=<channel-name-from-step-1>
-
-# Updating it later (get the policy id from `policies list`)
-gcloud alpha monitoring policies update <policy-id> --project=oingg-gov \
-  --policy-from-file=scripts/alert-policy-ingest-failures.json
+gcloud alpha monitoring policies update <name from the file> --project=oingg-gov \
+  --policy-from-file=scripts/alert-policy-<file>.json
 ```
 
-Without `--notification-channels` the policy still fires but only into the Cloud
-Monitoring console, which nobody looks at — that is the same blind spot in a new place.
+Then read the policy back and check `enabled` and `validity`. On 2026-12-08 the API
+accepted an update to the old log-match condition, the recompile then failed, and the
+policy was left disabled until the previous file was applied again.
+
+To recreate a policy, drop `name` from the file and use `policies create`.
+
+Limits the API enforces on the documentation:
+
+- The subject is cut at 255 bytes after variables expand.
+- At most three links.
+- A link name may not exceed 63 bytes, about 20 Chinese characters.
 
 Two gaps these do **not** cover:
 
@@ -304,8 +334,8 @@ How they are kept:
 A failed store does not stop the ingest. It logs an ERROR starting with
 `[bronze-write-failed]`, which the `bronze_write_failures` log metric counts per
 `dataset` (`scripts/log-metric-bronze-write-failures.yaml`).
-`scripts/alert-policy-bronze-write-failures.json` emails the same channel as the 5xx
-alert.
+`scripts/alert-policy-bronze-write-failures.json` emails the same channel as the
+scheduler alert.
 
 Only one object was written before bronze v1, by revision 00042 for run 404. On
 2026-11-12 it was copied to its v1 name and the old copy was deleted. Its fetch time is

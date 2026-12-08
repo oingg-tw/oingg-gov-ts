@@ -1,26 +1,54 @@
 {
-  "displayName": "gov-ts scheduler attempt failed (401/403/429/timeout/5xx)",
+  "name": "projects/oingg-gov/alertPolicies/2688993712073585334",
+  "displayName": "gov-ts scheduler job failed all 4 attempts",
   "documentation": {
-    "content": "Cloud Scheduler 的某一次嘗試失敗了。Cloud Scheduler 每次嘗試結束都寫一筆 AttemptFinished log，失敗的是 ERROR 等級，成功的是 INFO。\n\n**為什麼另外要這條**：`gov-ts ingest 5xx` 那條只看 Cloud Run 的 5xx。請求根本沒進到程式、或被程式用 4xx 擋掉，Cloud Run 就沒有 5xx，那條不會響。例如：\n- 401：Cloud Scheduler 帶的 x-task-secret 跟 Cloud Run 的 TASK_SECRET 對不上（只換了其中一邊）\n- 403：gov-scheduler-invoker 被拿掉 run.invoker\n- 429：撞到 ingestRateLimit（2026-10-21 us-policy-rate 的一次重試就是 429，那一次本身不會讓 5xx 那條響）\n- DEADLINE_EXCEEDED：超過 attemptDeadline\n5xx 也會觸發這條，所以 5xx 會收到兩封信，這是預期的。\n\n**處理步驟**：\n1. 信裡的 job_id、status 就是哪支排程、什麼狀態碼；Cloud Logging 查 `resource.type=\"cloud_scheduler_job\" AND severity>=ERROR` 看 jsonPayload.status 和 debugInfo\n2. 401 先比對 Secret Manager 的 gov-task-secret 跟排程的 header（`pnpm scheduler:check`）；403 看 Cloud Run 服務的 IAM\n3. **fund_daily_nav 例外**：SITCA 的 nav.csv 只有 2 個交易日的滾動窗口，連續漏兩個營業日就是永久缺口，要當天處理。",
-    "mimeType": "text/markdown"
+    "subject": "[gov-ts] 排程 ${resource.label.job_id} 這輪 4 次都失敗",
+    "content": "**${resource.label.job_id}** 這一輪 4 次嘗試（第一次加重試 3 次，間隔約 30、60、120 秒）都失敗，這一輪的資料沒進來。每次的狀態碼和 debugInfo 看連結 1；打的是 oingg-gov-ts 的 `/api/ingest/` 加上排程名稱去掉 -daily／-weekly／-monthly。\n\n會自動重試的失敗，重試全部失敗前不寄信（使用者 2026-12-08），所以只有 4 次都失敗才收到這封；第一次失敗、重試成功的只留在 log 和「gov-ts ingest 5xx」（不寄信）。\n\n## 多急\n- `fund-daily-nav-daily`（每天 22:02）：平日那輪沒成功的話，前一個交易日約 4,000 檔只在 SITCA 這一份 nav.csv 裡，要當晚補跑（換檔時間沒實測過，隔天 22:02 前一定換掉了）。週六、週日的檔只有週五已寫入的約 36 列，沒成功也不會缺。例：2026-12-06（日）四次都 502（SITCA 連不上），12-07 成功，週五 4,503 列都在。\n- `fund-basic-info-weekly`（週二 03:27）：檔案只有當月，下週二會再抓；當月最後一個週二失敗的話，月底前要補跑。\n- 其他 16 支：來源每次給整段歷史或現況，下一輪自己補回（週日不跑的等週一，每月 1 日那支可以隨時補跑），不會永久缺。\n- 下游：數據中台（oingg-data-rust）讀 export view，基金兩支目前沒人讀。晚到的會出現在管理站 /monitor/freshness。\n\n## 依狀態分流（連結 1 看每次嘗試的 status，連結 2 看 Cloud Run 的請求和程式 log）\n- **502（INTERNAL，UNREACHABLE_5xx）**：程式向上游抓取或解析失敗。程式 log「ingest /api/ingest/… failed with HTTP 502」的 jsonPayload.body 寫原因：fetch failed 或逾時是上游連不上，通常下一輪自己好；表頭不符、格式不對是上游改了格式，要改解析。\n- **500**：程式例外、寫資料庫失敗、TASK_SECRET 設定壞了（body 寫 Server configuration error），或容器掛掉（同一分鐘有 Memory limit of … exceeded、Uncaught signal: 6）。剛部署完才開始的先退版：`gcloud run jobs execute release-rollback --region=asia-southeast1 --wait`（服務帳號可以跑）。\n- **503**：新版開機失敗或實例不夠，看連結 2 的系統 log。\n- **429**：同一支正在跑（already in progress），或 60 秒冷卻內又打。多半是前一次逾時、其實還在跑，看連結 2 那次請求最後是不是 200。\n- **DEADLINE_EXCEEDED（HTTP 是空的或 504）**：超過 attemptDeadline 180 秒，Scheduler 不等了，但 Cloud Run 那次可能還在跑、最後成功（Cloud Run 逾時是 300 秒）。看連結 2 的 status 和 latency。\n- **401**：程式擋的是 x-task-secret 跟 Secret Manager 的 gov-task-secret 對不上（只換了一邊），跑 `pnpm scheduler:check`；連結 2 只有平台那筆、沒有程式 log 的話，是 OIDC token 被 Cloud Run 擋下。\n- **403**：gov-scheduler-invoker 沒有 oingg-gov-ts 的 run.invoker，請求沒進到程式。\n\n## 修好後怎麼補、怎麼確認\n- 補跑（服務帳號 gov-local-ops 就能跑）：`gcloud scheduler jobs run ${resource.label.job_id} --location=asia-southeast1 --project=oingg-gov`\n- 上游有回應、是解析錯：修好部署後從銅層重跑，`npx tsx --env-file=<env 檔> scripts/replayIngest.ts <view 名稱> --from <日期> --to <日期>`，預設只看，加 `--apply` 才寫；打 PRD 要用使用者帳號。\n- 確認：連結 1 出現 INFO、status 200；`export.ingestion_runs` 這支最新一筆 status=success、data_date 是預期日期（dataset 欄是 view 名稱，對照在 src/shared/ingestDatasets.ts）；管理站 /monitor/jobs 和 /monitor/freshness 恢復正常。\n- 補好之後告訴管理站台，寫排程名稱和日期。\n\nCloud Run 請求 log 的時間是收到請求的時間，比 AttemptFinished 早 latency 加幾秒。門檻和視窗怎麼定，見 [README 的 Alerting](https://github.com/oingg-tw/oingg-gov-ts/blob/development/README.md#alerting)。",
+    "mimeType": "text/markdown",
+    "links": [
+      {
+        "displayName": "1. 這支排程近 2 天的每次嘗試",
+        "url": "https://console.cloud.google.com/logs/query;query=resource.type%3D%22cloud_scheduler_job%22%0Aresource.labels.job_id%3D%22${resource.label.job_id}%22%0AjsonPayload.%40type%3D%22type.googleapis.com%2Fgoogle.cloud.scheduler.logging.AttemptFinished%22;duration=P2D?project=oingg-gov"
+      },
+      {
+        "displayName": "2. Cloud Run 的失敗請求和程式錯誤",
+        "url": "https://console.cloud.google.com/logs/query;query=resource.type%3D%22cloud_run_revision%22%0Aresource.labels.service_name%3D%22oingg-gov-ts%22%0A%28%28httpRequest.requestUrl%3A%22%2Fapi%2Fingest%2F%22%20AND%20httpRequest.status%3E%3D400%29%20OR%20severity%3E%3DERROR%29;duration=P2D?project=oingg-gov"
+      },
+      {
+        "displayName": "3. 所有排程近 2 天的失敗",
+        "url": "https://console.cloud.google.com/logs/query;query=resource.type%3D%22cloud_scheduler_job%22%0Aseverity%3E%3DERROR;duration=P2D?project=oingg-gov"
+      }
+    ]
   },
   "conditions": [
     {
-      "displayName": "Cloud Scheduler attempt finished with an error",
-      "conditionMatchedLog": {
-        "filter": "resource.type=\"cloud_scheduler_job\" AND severity>=ERROR",
-        "labelExtractors": {
-          "job_id": "EXTRACT(resource.labels.job_id)",
-          "status": "EXTRACT(httpRequest.status)"
+      "displayName": "same scheduler job failed more than 3 attempts within 30 minutes",
+      "conditionThreshold": {
+        "filter": "resource.type = \"cloud_scheduler_job\" AND metric.type = \"logging.googleapis.com/user/scheduler_attempts\" AND NOT metric.label.status = \"200\"",
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 3,
+        "duration": "0s",
+        "aggregations": [
+          {
+            "alignmentPeriod": "1800s",
+            "perSeriesAligner": "ALIGN_SUM",
+            "crossSeriesReducer": "REDUCE_SUM",
+            "groupByFields": [
+              "resource.label.job_id"
+            ]
+          }
+        ],
+        "trigger": {
+          "count": 1
         }
       }
     }
   ],
   "combiner": "OR",
+  "notificationChannels": [
+    "projects/oingg-gov/notificationChannels/2945792181645420044"
+  ],
   "alertStrategy": {
-    "notificationRateLimit": {
-      "period": "3600s"
-    },
     "autoClose": "3600s"
   },
   "enabled": true

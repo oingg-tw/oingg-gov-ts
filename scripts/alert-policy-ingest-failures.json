@@ -1,8 +1,24 @@
 {
-  "displayName": "gov-ts ingest 5xx (Cloud Scheduler job failure)",
+  "name": "projects/oingg-gov/alertPolicies/16636883251121218898",
+  "displayName": "gov-ts ingest 5xx (console only, no email)",
   "documentation": {
-    "content": "oingg-gov-ts 的 /api/ingest/* 只由 Cloud Scheduler 帶 OIDC token 觸發，所以任何 5xx 都等於某支排程 job 失敗：來源端抓取失敗、資料庫寫入失敗，或 Cloud Run OOM。\n\n**為什麼一定要靠這個 metric**：export.ingestion_runs 只有在 ingest 跑完時才寫一筆，而 Cloud Scheduler 失敗會自動 retry（maxRetryAttempts=3）。第一次嘗試 OOM 死掉、retry 在新容器補跑成功，那張表就只看得到 success——第一次失敗唯一看得到的地方就是這個 5xx 計數。oingg-sitca-ts 2026-09 就是這樣連續五天每天 OOM 沒人發現，補了這個告警才抓到。\n\n**處理步驟**：\n1. Cloud Logging 查 `resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"oingg-gov-ts\" AND httpRequest.status>=500`，找出是哪一個 /api/ingest/<dataset>\n2. 看同一分鐘有沒有 `Ineffective mark-compacts`、`Uncaught signal: 6`、或 `Memory limit of ... exceeded` —— 那是 OOM，不是來源端問題\n3. 多數來源（CBC/DGBAS/NDC/FRED）每次都回傳整段歷史，漏抓一天補跑即可。**例外是 fund_daily_nav**：SITCA 的 nav.csv 只有 2 個交易日的滾動窗口，連續漏兩天以上就會有永久缺口。",
-    "mimeType": "text/markdown"
+    "subject": "[gov-ts] ingest 回 HTTP ${metric.label.response_code}（${resource.label.revision_name}）",
+    "content": "**這條不寄信**：會自動重試的失敗，重試全部失敗前不寄信（使用者 2026-12-08），5xx 指標分不出是哪一支、重試有沒有用完。4 次都失敗的由「gov-ts scheduler job failed all 4 attempts」寄信。這條留在 Cloud Monitoring，記下每一次 5xx，用來查被重試蓋掉的失敗（例如每天第一次都 OOM、重試才成功）。\n\n**oingg-gov-ts** 的 ${resource.label.revision_name} 在 5 分鐘內回了 HTTP ${metric.label.response_code}。`/api/ingest/*` 只有 Cloud Scheduler 會打；不是排程打的（手動觸發、replayIngest 打 Cloud Run）或不是 /api/ingest 的路徑，看連結 1 的 httpRequest.requestUrl。從某一版剛上線就開始的，多半是程式改壞，先退版 `gcloud run jobs execute release-rollback --region=asia-southeast1 --wait`（服務帳號可以跑）再修。\n\n## 依狀態碼分流（連結 1 看請求，連結 2 看同一版的程式和系統錯誤）\n- **502**：程式向上游抓取或解析失敗，jsonPayload.body 的 error 是原因（fetch failed 是連不上；表頭不符是上游改格式）。\n- **500**：程式例外、寫資料庫失敗、TASK_SECRET 設定壞了（Server configuration error），或容器掛掉（Memory limit of … exceeded、Uncaught signal: 6）。\n- **503**：新版開機失敗或實例不夠，看連結 2 的系統 log。\n- **504**：超過 Cloud Run 的請求逾時 300 秒。\n\n## 重試有沒有補回、怎麼補\n- 連結 3 看那支排程後面有沒有 INFO、status 200 的 AttemptFinished。\n- 補跑（服務帳號 gov-local-ops 就能跑）：`gcloud scheduler jobs run <排程名稱> --location=asia-southeast1 --project=oingg-gov`。路徑 `/api/ingest/<x>` 的排程名稱是 `<x>-daily`，只有 fund-basic-info-weekly、business-cycle-reference-date-monthly 例外。\n\n為什麼 ingestion_runs 看不出被重試蓋掉的失敗，見 [README 的 Alerting](https://github.com/oingg-tw/oingg-gov-ts/blob/development/README.md#alerting)。",
+    "mimeType": "text/markdown",
+    "links": [
+      {
+        "displayName": "1. 這一版近 2 天的 5xx 請求（看路徑）",
+        "url": "https://console.cloud.google.com/logs/query;query=resource.type%3D%22cloud_run_revision%22%0Aresource.labels.service_name%3D%22oingg-gov-ts%22%0Aresource.labels.revision_name%3D%22${resource.label.revision_name}%22%0AhttpRequest.status%3E%3D500;duration=P2D?project=oingg-gov"
+      },
+      {
+        "displayName": "2. 這一版的程式和系統錯誤（body、記憶體）",
+        "url": "https://console.cloud.google.com/logs/query;query=resource.type%3D%22cloud_run_revision%22%0Aresource.labels.service_name%3D%22oingg-gov-ts%22%0Aresource.labels.revision_name%3D%22${resource.label.revision_name}%22%0Aseverity%3E%3DERROR;duration=P2D?project=oingg-gov"
+      },
+      {
+        "displayName": "3. 所有排程近 2 天的嘗試（重試有沒有補回）",
+        "url": "https://console.cloud.google.com/logs/query;query=resource.type%3D%22cloud_scheduler_job%22%0AjsonPayload.%40type%3D%22type.googleapis.com%2Fgoogle.cloud.scheduler.logging.AttemptFinished%22;duration=P2D?project=oingg-gov"
+      }
+    ]
   },
   "conditions": [
     {
@@ -17,7 +33,11 @@
           {
             "alignmentPeriod": "300s",
             "perSeriesAligner": "ALIGN_SUM",
-            "crossSeriesReducer": "REDUCE_SUM"
+            "crossSeriesReducer": "REDUCE_SUM",
+            "groupByFields": [
+              "resource.label.revision_name",
+              "metric.label.response_code"
+            ]
           }
         ],
         "trigger": {
@@ -27,6 +47,7 @@
     }
   ],
   "combiner": "OR",
+  "notificationChannels": [],
   "alertStrategy": {
     "autoClose": "3600s"
   },

@@ -1,8 +1,24 @@
 {
+  "name": "projects/oingg-gov/alertPolicies/212662331939187090",
   "displayName": "gov-ts bronze write failed",
   "documentation": {
-    "content": "某次匯入的上游原始回應沒存進銅層（GCS oingg-gov-bronze）。照銅層 v1，寫不進 GCS 不擋匯入，資料照常寫進去了，但這次的原始回應沒留下，之後不能從銅層重跑這次匯入。\n\n**處理步驟**：\n1. Cloud Logging 查 `resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"oingg-gov-ts\" AND jsonPayload.message:\"[bronze-write-failed]\"`，看 jsonPayload.dataset、source_url、error\n2. 403：gov-ts-runtime 被拿掉 oingg-gov-bronze 的 objectCreator。沒設 BRONZE_BUCKET：看 cloudbuild.yaml 的 --set-env-vars\n3. 修好後，每次給整段歷史的來源下一次排程就會存到。SITCA 兩支的檔案只有最近 2 個交易日／當月，要當天補跑（觸發 PRD 匯入要問使用者）。",
-    "mimeType": "text/markdown"
+    "subject": "[gov-ts] 銅層寫入失敗：${metric.label.dataset}",
+    "content": "**${metric.label.dataset}** 有上游原始回應沒存進銅層（GCS oingg-gov-bronze）。照銅層 v1，寫不進 GCS 不擋匯入：資料照常寫進資料庫，但這次的原始回應沒留下，之後不能從銅層重跑這一次。\n\n程式寫 GCS 沒有自動重試，失敗就是定案，所以照常一失敗就寄（不受「重試全部失敗前不寄信」限制）。\n\n## 多急\n- 資料本身沒少，急的是原始檔：每次給整段歷史的來源，下一輪存到就補回。\n- 基金兩支（v_fund_daily_navs、v_fund_profiles）的來源只有最近 2 個交易日／當月，要當天補跑把檔存起來，不然那段的原始檔永久缺。\n\n## 依錯誤分流（連結 1 的 jsonPayload.error、source_url）\n- **403**：gov-ts-runtime 被拿掉 oingg-gov-bronze 的 objectCreator，看連結 3 誰改了 bucket 權限。\n- **沒設 BRONZE_BUCKET 或 bucket 不存在**：看 cloudbuild.yaml 的 --set-env-vars，和 Cloud Run 現在這版的環境變數。\n- **5xx、逾時**：GCS 暫時出錯，下一輪通常就好；連結 2 看同時間有沒有其他錯誤。\n\n## 修好後怎麼補、怎麼確認\n- 補跑（服務帳號 gov-local-ops 就能跑）：`gcloud scheduler jobs run <排程名稱> --location=asia-southeast1 --project=oingg-gov`。dataset 是 view 名稱，對應的排程見 src/shared/ingestDatasets.ts。重跑不會多寫資料，只是把原始回應存起來。\n- 確認：連結 1 沒有新的失敗；`export.ingestion_runs` 那支新一筆的 raw_objects 有 gs://oingg-gov-bronze/ 的檔。\n- 補好之後告訴管理站台，寫 dataset 和日期。\n\n銅層格式和「內容一樣不重存」的規則，見 [README](https://github.com/oingg-tw/oingg-gov-ts/blob/development/README.md#raw-responses-bronze-layer)。",
+    "mimeType": "text/markdown",
+    "links": [
+      {
+        "displayName": "1. 這個資料集的銅層寫入失敗 log",
+        "url": "https://console.cloud.google.com/logs/query;query=resource.type%3D%22cloud_run_revision%22%0Aresource.labels.service_name%3D%22oingg-gov-ts%22%0AjsonPayload.message%3A%22%5Bbronze-write-failed%5D%22%0AjsonPayload.dataset%3D%22${metric.label.dataset}%22;duration=P2D?project=oingg-gov"
+      },
+      {
+        "displayName": "2. 同時間 Cloud Run 的錯誤",
+        "url": "https://console.cloud.google.com/logs/query;query=resource.type%3D%22cloud_run_revision%22%0Aresource.labels.service_name%3D%22oingg-gov-ts%22%0Aseverity%3E%3DERROR;duration=P2D?project=oingg-gov"
+      },
+      {
+        "displayName": "3. 銅層 bucket 的權限變更紀錄（近 7 天）",
+        "url": "https://console.cloud.google.com/logs/query;query=logName%3D%22projects%2Foingg-gov%2Flogs%2Fcloudaudit.googleapis.com%252Factivity%22%0AprotoPayload.serviceName%3D%22storage.googleapis.com%22%0AprotoPayload.resourceName%3A%22oingg-gov-bronze%22;duration=P7D?project=oingg-gov"
+      }
+    ]
   },
   "conditions": [
     {
@@ -26,6 +42,9 @@
     }
   ],
   "combiner": "OR",
+  "notificationChannels": [
+    "projects/oingg-gov/notificationChannels/2945792181645420044"
+  ],
   "alertStrategy": {
     "autoClose": "3600s"
   },
