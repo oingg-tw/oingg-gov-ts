@@ -2,6 +2,7 @@ import prisma from '@/adapters/prisma/index';
 import { fetchFredSeriesCsv } from '@/adapters/fred/client';
 import { FRED_SERIES_ID, parseQuarterlyUsGnpDeflator } from '@/domains/quarterlyUsGnpDeflator/parser';
 import type { QuarterlyUsGnpDeflatorPoint } from '@/domains/quarterlyUsGnpDeflator/types';
+import { latestDate, quarterStart, recordIngestionRun, type RunStatus } from '@/shared/ingestionRun';
 
 export const EXPORT_DATASET = 'v_quarterly_us_gnp_deflators'; // = export view 名（詞彙表：鍵跟著 view 改名）
 
@@ -11,22 +12,8 @@ export interface IngestQuarterlyUsGnpDeflatorResult {
   error?: string;
 }
 
-const recordIngestionRun = async (
-  status: 'success' | 'failed',
-  points: QuarterlyUsGnpDeflatorPoint[],
-  sourceLastModified: Date | null
-): Promise<void> => {
-  try {
-    const latest = points.reduce<{ year: number; quarter: number } | null>((acc, p) => {
-      if (!acc || p.year > acc.year || (p.year === acc.year && p.quarter > acc.quarter)) return { year: p.year, quarter: p.quarter };
-      return acc;
-    }, null);
-    const dataDate = latest ? new Date(Date.UTC(latest.year, (latest.quarter - 1) * 3, 1)) : null;
-    await prisma.ingestionRun.create({ data: { dataset: EXPORT_DATASET, dataDate, rowCount: points.length, status, sourceLastModified } });
-  } catch (error) {
-    console.error('Failed to record export.ingestion_runs:', error);
-  }
-};
+const recordRun = (status: RunStatus, points: QuarterlyUsGnpDeflatorPoint[], sourceLastModified: Date | null) =>
+  recordIngestionRun({ dataset: EXPORT_DATASET, status, dataDate: latestDate(points.map((p) => quarterStart(p.year, p.quarter))), rowCount: points.length, sourceLastModified });
 
 // 跟其他 CBC/DGBAS domain 不同，這裡**每次都整批刪除重建**、沒有 force 開關：BEA 每季發布後接下來兩個
 // 月還會各修正一次（advance → second → third estimate），連同歷史年度修正，FRED 拿到就整份重發。
@@ -40,7 +27,7 @@ export const ingestQuarterlyUsGnpDeflator = async (): Promise<IngestQuarterlyUsG
     csv = fetched.content;
     sourceLastModified = fetched.lastModified;
   } catch (error) {
-    await recordIngestionRun('failed', [], null);
+    await recordRun('failed', [], null);
     return { success: false, totalPoints: 0, error: error instanceof Error ? error.message : String(error) };
   }
 
@@ -48,12 +35,12 @@ export const ingestQuarterlyUsGnpDeflator = async (): Promise<IngestQuarterlyUsG
   try {
     points = parseQuarterlyUsGnpDeflator(csv);
   } catch (error) {
-    await recordIngestionRun('failed', [], sourceLastModified);
+    await recordRun('failed', [], sourceLastModified);
     return { success: false, totalPoints: 0, error: error instanceof Error ? error.message : String(error) };
   }
 
   await prisma.$transaction([prisma.quarterlyUsGnpDeflator.deleteMany({}), prisma.quarterlyUsGnpDeflator.createMany({ data: points })], { timeout: 30000 });
 
-  await recordIngestionRun('success', points, sourceLastModified);
+  await recordRun('success', points, sourceLastModified);
   return { success: true, totalPoints: points.length };
 };

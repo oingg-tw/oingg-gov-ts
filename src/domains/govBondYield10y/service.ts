@@ -3,6 +3,7 @@ import { upsertRows } from '@/shared/upsertRows';
 import { fetchCbcItem } from '@/adapters/cbc';
 import { parseMonthlyCapitalMarketRates, parseMonthlyGovBondYield10y } from '@/domains/govBondYield10y/parser';
 import type { MonthlyGovBondYield10yPoint } from '@/domains/govBondYield10y/types';
+import { latestDate, monthStart, recordIngestionRun, type RunStatus } from '@/shared/ingestionRun';
 
 const ITEM_CODE = 'EG43M01en';
 export const EXPORT_DATASET = 'v_monthly_gov_bond_yields_10y'; // = export view 名（詞彙表：鍵跟著 view 改名）
@@ -16,26 +17,8 @@ export interface IngestGovBondYield10yResult {
   error?: string;
 }
 
-// export.ingestion_runs 的約定是下游只認 status='success' 的紀錄，raw 表有資料但沒對應紀錄的
-// 當作不存在（目前沒有讀者實作，見 schema.prisma 的 IngestionRun）——所以每次 ingest（不論成功或失敗）都要記一筆。這是輔助性的記帳
-// 動作，失敗不能讓主要的 ingest 結果跟著失敗，包一層 try/catch，最多 console.error。
-const recordIngestionRun = async (status: 'success' | 'failed', points: MonthlyGovBondYield10yPoint[]): Promise<void> => {
-  try {
-    // dataDate 記這批資料實際涵蓋到的最新月份，不是「現在」——points 是 CBC 端點回應的全部歷史，
-    // 取其中最新的 year/month 就是這批資料的新鮮度；失敗時沒有可信的資料月份，記 null。
-    const latest = points.reduce<{ year: number; month: number } | null>((acc, p) => {
-      if (!acc || p.year > acc.year || (p.year === acc.year && p.month > acc.month)) return { year: p.year, month: p.month };
-      return acc;
-    }, null);
-    const dataDate = latest ? new Date(Date.UTC(latest.year, latest.month - 1, 1)) : null;
-
-    await prisma.ingestionRun.create({
-      data: { dataset: EXPORT_DATASET, dataDate, rowCount: points.length, status },
-    });
-  } catch (error) {
-    console.error('Failed to record export.ingestion_runs:', error);
-  }
-};
+const recordRun = (status: RunStatus, points: MonthlyGovBondYield10yPoint[]) =>
+  recordIngestionRun({ dataset: EXPORT_DATASET, status, dataDate: latestDate(points.map((p) => monthStart(p.year, p.month))), rowCount: points.length });
 
 // CBC 這個端點本身不分頁、不需要重複請求，一次請求就拿到 1987-M5 至今整段月資料。跟
 // quarterlyGdp/monthlyUnemploymentRate 一樣用整批寫入，不是逐月 findUnique+upsert——後者在 Neon
@@ -49,7 +32,7 @@ export const ingestMonthlyGovBondYield10y = async (force = false): Promise<Inges
   try {
     raw = await fetchCbcItem(ITEM_CODE);
   } catch (error) {
-    await recordIngestionRun('failed', []);
+    await recordRun('failed', []);
     return { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: error instanceof Error ? error.message : String(error) };
   }
 
@@ -59,7 +42,7 @@ export const ingestMonthlyGovBondYield10y = async (force = false): Promise<Inges
     points = parseMonthlyGovBondYield10y(raw);
     rates = parseMonthlyCapitalMarketRates(raw);
   } catch (error) {
-    await recordIngestionRun('failed', []);
+    await recordRun('failed', []);
     return { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: error instanceof Error ? error.message : String(error) };
   }
 
@@ -86,6 +69,6 @@ export const ingestMonthlyGovBondYield10y = async (force = false): Promise<Inges
     await upsertRows('MonthlyCapitalMarketRate', ['year', 'month', 'category'], rates);
   }
 
-  await recordIngestionRun('success', points);
+  await recordRun('success', points);
   return { success: true, totalPoints: points.length, fetched, skipped, capitalMarketRatePoints: rates.length };
 };

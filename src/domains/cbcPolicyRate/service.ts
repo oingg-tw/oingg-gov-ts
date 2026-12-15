@@ -3,6 +3,7 @@ import { upsertRows } from '@/shared/upsertRows';
 import { fetchCbcItem } from '@/adapters/cbc';
 import { parseCbcPolicyRate } from '@/domains/cbcPolicyRate/parser';
 import type { CbcPolicyRatePoint } from '@/domains/cbcPolicyRate/types';
+import { latestDate, recordIngestionRun, type RunStatus } from '@/shared/ingestionRun';
 
 const ITEM_CODE = 'EG28D01en';
 export const EXPORT_DATASET = 'v_cbc_policy_rates'; // = export view 名（詞彙表：鍵跟著 view 改名）
@@ -15,19 +16,9 @@ export interface IngestCbcPolicyRateResult {
   error?: string;
 }
 
-// 記帳邏輯同 govBondYield10y/service.ts：下游約定只認 status='success' 的紀錄，每次都要記；
-// 失敗不能拖垮主要 ingest 結果。dataDate 取這批資料裡最新的生效日——這個序列的「新鮮度」就是
-// 最近一次利率調整的日期，不是今天。
-const recordIngestionRun = async (status: 'success' | 'failed', points: CbcPolicyRatePoint[]): Promise<void> => {
-  try {
-    const latest = points.reduce<Date | null>((acc, p) => (!acc || p.effectiveDate > acc ? p.effectiveDate : acc), null);
-    await prisma.ingestionRun.create({
-      data: { dataset: EXPORT_DATASET, dataDate: latest, rowCount: points.length, status },
-    });
-  } catch (error) {
-    console.error('Failed to record export.ingestion_runs:', error);
-  }
-};
+// dataDate 取最新的生效日：這個序列新到哪裡，看的是最近一次利率調整，不是今天。
+const recordRun = (status: RunStatus, points: CbcPolicyRatePoint[]) =>
+  recordIngestionRun({ dataset: EXPORT_DATASET, status, dataDate: latestDate(points.map((p) => p.effectiveDate)), rowCount: points.length });
 
 // 單次請求回傳 1989-04-01 至今全部調整事件（目前 77 列），整批寫入，寫法同 govBondYield10y。
 export const ingestCbcPolicyRate = async (force = false): Promise<IngestCbcPolicyRateResult> => {
@@ -35,7 +26,7 @@ export const ingestCbcPolicyRate = async (force = false): Promise<IngestCbcPolic
   try {
     raw = await fetchCbcItem(ITEM_CODE);
   } catch (error) {
-    await recordIngestionRun('failed', []);
+    await recordRun('failed', []);
     return { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: error instanceof Error ? error.message : String(error) };
   }
 
@@ -43,7 +34,7 @@ export const ingestCbcPolicyRate = async (force = false): Promise<IngestCbcPolic
   try {
     points = parseCbcPolicyRate(raw);
   } catch (error) {
-    await recordIngestionRun('failed', []);
+    await recordRun('failed', []);
     return { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: error instanceof Error ? error.message : String(error) };
   }
 
@@ -59,6 +50,6 @@ export const ingestCbcPolicyRate = async (force = false): Promise<IngestCbcPolic
     skipped = points.length - fetched;
   }
 
-  await recordIngestionRun('success', points);
+  await recordRun('success', points);
   return { success: true, totalPoints: points.length, fetched, skipped };
 };

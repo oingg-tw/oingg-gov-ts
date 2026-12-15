@@ -3,6 +3,7 @@ import { upsertRows } from '@/shared/upsertRows';
 import { fetchBusinessCycleIndicatorCsv } from '@/adapters/ndc/client';
 import { parseMonthlyBusinessCycleIndicator } from '@/domains/monthlyBusinessCycleIndicator/parser';
 import type { MonthlyBusinessCycleIndicatorPoint } from '@/domains/monthlyBusinessCycleIndicator/types';
+import { latestDate, monthStart, recordIngestionRun, type RunStatus } from '@/shared/ingestionRun';
 
 export const EXPORT_DATASET = 'v_monthly_business_cycle_indicators'; // = export view 名（詞彙表：鍵跟著 view 改名）
 
@@ -14,21 +15,8 @@ export interface IngestMonthlyBusinessCycleIndicatorResult {
   error?: string;
 }
 
-const recordIngestionRun = async (status: 'success' | 'failed', points: MonthlyBusinessCycleIndicatorPoint[]): Promise<void> => {
-  try {
-    const latest = points.reduce<{ year: number; month: number } | null>((acc, p) => {
-      if (!acc || p.year > acc.year || (p.year === acc.year && p.month > acc.month)) return { year: p.year, month: p.month };
-      return acc;
-    }, null);
-    const dataDate = latest ? new Date(Date.UTC(latest.year, latest.month - 1, 1)) : null;
-
-    await prisma.ingestionRun.create({
-      data: { dataset: EXPORT_DATASET, dataDate, rowCount: points.length, status },
-    });
-  } catch (error) {
-    console.error('Failed to record export.ingestion_runs:', error);
-  }
-};
+const recordRun = (status: RunStatus, points: MonthlyBusinessCycleIndicatorPoint[]) =>
+  recordIngestionRun({ dataset: EXPORT_DATASET, status, dataDate: latestDate(points.map((p) => monthStart(p.year, p.month))), rowCount: points.length });
 
 // 不 force 時同鍵覆寫（shared/upsertRows.ts）：國發會每個月重算整段指標，舊月份的值會變。force 時整表刪除重建。
 // 每次 ingest 約 540 筆（一個月一列，沒有 category 維度）。
@@ -37,7 +25,7 @@ export const ingestMonthlyBusinessCycleIndicator = async (force = false): Promis
   try {
     csv = await fetchBusinessCycleIndicatorCsv();
   } catch (error) {
-    await recordIngestionRun('failed', []);
+    await recordRun('failed', []);
     return { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: error instanceof Error ? error.message : String(error) };
   }
 
@@ -45,7 +33,7 @@ export const ingestMonthlyBusinessCycleIndicator = async (force = false): Promis
   try {
     points = parseMonthlyBusinessCycleIndicator(csv);
   } catch (error) {
-    await recordIngestionRun('failed', []);
+    await recordRun('failed', []);
     return { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: error instanceof Error ? error.message : String(error) };
   }
 
@@ -74,6 +62,6 @@ export const ingestMonthlyBusinessCycleIndicator = async (force = false): Promis
     skipped = points.length - fetched;
   }
 
-  await recordIngestionRun('success', points);
+  await recordRun('success', points);
   return { success: true, totalPoints: points.length, fetched, skipped };
 };

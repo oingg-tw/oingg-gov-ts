@@ -7,6 +7,7 @@ import {
   parseUsPolicyRate,
 } from '@/domains/usPolicyRate/parser';
 import type { UsPolicyRatePoint } from '@/domains/usPolicyRate/types';
+import { latestDate, recordIngestionRun, type RunStatus } from '@/shared/ingestionRun';
 
 export const EXPORT_DATASET = 'v_us_policy_rates'; // = export view 名（詞彙表：鍵跟著 view 改名）
 
@@ -16,16 +17,8 @@ export interface IngestUsPolicyRateResult {
   error?: string;
 }
 
-const recordIngestionRun = async (status: 'success' | 'failed', points: UsPolicyRatePoint[], sourceLastModified: Date | null): Promise<void> => {
-  try {
-    const latest = points.reduce<Date | null>((acc, p) => (!acc || p.effectiveDate > acc ? p.effectiveDate : acc), null);
-    await prisma.ingestionRun.create({
-      data: { dataset: EXPORT_DATASET, dataDate: latest, rowCount: points.length, status, sourceLastModified },
-    });
-  } catch (error) {
-    console.error('Failed to record export.ingestion_runs:', error);
-  }
-};
+const recordRun = (status: RunStatus, points: UsPolicyRatePoint[], sourceLastModified: Date | null) =>
+  recordIngestionRun({ dataset: EXPORT_DATASET, status, dataDate: latestDate(points.map((p) => p.effectiveDate)), rowCount: points.length, sourceLastModified });
 
 // 整批刪除重建，沒有 force 開關：三個序列 diff 出來的事件是整體推導的結果，不是逐筆累加，而且 Fed
 // 偶爾會修正歷史值。約 190 筆，成本可忽略。分批理由見 shared/createManyChunked.ts（這裡筆數少，
@@ -45,7 +38,7 @@ export const ingestUsPolicyRate = async (): Promise<IngestUsPolicyRateResult> =>
       null
     );
   } catch (error) {
-    await recordIngestionRun('failed', [], null);
+    await recordRun('failed', [], null);
     return { success: false, totalPoints: 0, error: error instanceof Error ? error.message : String(error) };
   }
 
@@ -53,7 +46,7 @@ export const ingestUsPolicyRate = async (): Promise<IngestUsPolicyRateResult> =>
   try {
     points = parseUsPolicyRate(csvs[0], csvs[1], csvs[2]);
   } catch (error) {
-    await recordIngestionRun('failed', [], sourceLastModified);
+    await recordRun('failed', [], sourceLastModified);
     return { success: false, totalPoints: 0, error: error instanceof Error ? error.message : String(error) };
   }
 
@@ -67,6 +60,6 @@ export const ingestUsPolicyRate = async (): Promise<IngestUsPolicyRateResult> =>
     { timeout: 30000 }
   );
 
-  await recordIngestionRun('success', points, sourceLastModified);
+  await recordRun('success', points, sourceLastModified);
   return { success: true, totalPoints: points.length };
 };

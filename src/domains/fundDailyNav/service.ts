@@ -3,6 +3,7 @@ import { createManyChunked } from '@/shared/createManyChunked';
 import { fetchSitcaCsv } from '@/adapters/sitca/client';
 import { parseFundDailyNav } from '@/domains/fundDailyNav/parser';
 import type { FundDailyNavPoint } from '@/domains/fundDailyNav/types';
+import { latestDate, recordIngestionRun, type RunStatus } from '@/shared/ingestionRun';
 
 // data.gov.tw 資料集 11109，固定路徑 CSV，無查詢參數。已用真實檔案核對過：單次回應含 2 個交易日
 // （滾動窗口，不是只有最新一天）——大多數基金是前一營業日的淨值，約 490 支是當天就公布的，所以某天要等
@@ -20,20 +21,8 @@ export interface IngestFundDailyNavResult {
   error?: string;
 }
 
-const recordIngestionRun = async (
-  status: 'success' | 'failed',
-  points: FundDailyNavPoint[],
-  sourceLastModified: Date | null
-): Promise<void> => {
-  try {
-    const latest = points.reduce<Date | null>((acc, p) => (!acc || p.tradeDate > acc ? p.tradeDate : acc), null);
-    await prisma.ingestionRun.create({
-      data: { dataset: EXPORT_DATASET, dataDate: latest, rowCount: points.length, status, sourceLastModified },
-    });
-  } catch (error) {
-    console.error('Failed to record export.ingestion_runs:', error);
-  }
-};
+const recordRun = (status: RunStatus, points: FundDailyNavPoint[], sourceLastModified: Date | null) =>
+  recordIngestionRun({ dataset: EXPORT_DATASET, status, dataDate: latestDate(points.map((p) => p.tradeDate)), rowCount: points.length, sourceLastModified });
 
 // 跟其他新 domain 一樣用整批寫入（見 quarterlyGdp/service.ts 的說明）。force 時只刪這份檔案裡有的交易日
 // 再重寫——來源只有最近 2 個交易日，整表刪除會把來源補不回來的歷史一起刪掉。不 force 時用
@@ -47,7 +36,7 @@ export const ingestFundDailyNav = async (force = false): Promise<IngestFundDaily
     csv = fetched.content;
     sourceLastModified = fetched.lastModified;
   } catch (error) {
-    await recordIngestionRun('failed', [], null);
+    await recordRun('failed', [], null);
     return { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: error instanceof Error ? error.message : String(error) };
   }
 
@@ -55,7 +44,7 @@ export const ingestFundDailyNav = async (force = false): Promise<IngestFundDaily
   try {
     points = parseFundDailyNav(csv);
   } catch (error) {
-    await recordIngestionRun('failed', [], sourceLastModified);
+    await recordRun('failed', [], sourceLastModified);
     return { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: error instanceof Error ? error.message : String(error) };
   }
 
@@ -90,6 +79,6 @@ export const ingestFundDailyNav = async (force = false): Promise<IngestFundDaily
     skipped = points.length - insertedCount;
   }
 
-  await recordIngestionRun('success', points, sourceLastModified);
+  await recordRun('success', points, sourceLastModified);
   return { success: true, totalPoints: points.length, fetched: fetchedCount, skipped };
 };
