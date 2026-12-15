@@ -11,7 +11,7 @@ const adapter = new PrismaPg({ connectionString: readCleanEnv('DATABASE_URL') })
 
 // 每筆 ingestion_runs 都記是哪個 Cloud Run revision 寫的（Cloud Run 注入 K_REVISION；本機沒有，存 null），
 // 程式改壞時用來圈出壞版本跑過的匯入；還有這次匯入存進銅層的原始回應（shared/bronze.ts）。在這裡統一帶，
-// 19 個 domain 跟之後新加的都不用各自記得填。
+// 各 domain 跟之後新加的都不用各自記得填。
 const revision = process.env.K_REVISION ?? null;
 
 // Instantiate a single PrismaClient instance to be used across the application.

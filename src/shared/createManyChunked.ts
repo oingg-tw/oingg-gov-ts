@@ -57,7 +57,7 @@
  *
  * ## 如果哪天分批 + 記憶體上限還不夠
  *
- * 換成 `$executeRaw` 手拼多列 INSERT 還有約 3 倍空間。**刻意不做**：11 個 domain 共用這支 helper，
+ * 換成 `$executeRaw` 手拼多列 INSERT 還有約 3 倍空間。**刻意不做**：
  * 手拼 SQL 沒有型別檢查，欄位順序錯了要執行期才知道，而目前根本沒有痛點（prod 峰值見 README
  * 「Production memory headroom」一節）。這是萬一的第二手，不是預設選項。
  *

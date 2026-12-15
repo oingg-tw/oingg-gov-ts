@@ -20,10 +20,7 @@ export interface IngestGovBondYield10yResult {
 const recordRun = (status: RunStatus, points: MonthlyGovBondYield10yPoint[]) =>
   recordIngestionRun({ dataset: EXPORT_DATASET, status, dataDate: latestDate(points.map((p) => monthStart(p.year, p.month))), rowCount: points.length });
 
-// CBC 這個端點本身不分頁、不需要重複請求，一次請求就拿到 1987-M5 至今整段月資料。跟
-// quarterlyGdp/monthlyUnemploymentRate 一樣用整批寫入，不是逐月 findUnique+upsert——後者在 Neon
-// 的網路延遲下每筆兩次往返，量一大就很慢（monthlyCpi 4,376 筆實測跑了近 10 分鐘，這個 domain 只有
-// 369 筆問題不大，但改成同一套寫法純粹圖一致，之後有人抄這個 domain 當範本不會抄到慢的版本）。
+// CBC 這個端點本身不分頁、不需要重複請求，一次請求就拿到 1987-M5 至今整段月資料。
 // force 時整批刪除重建，不 force 時同鍵覆寫（shared/upsertRows.ts）。
 // 2026-11-23 起同一份回應也寫整張表 20 欄（monthly_capital_market_rate → v_monthly_capital_market_rates），
 // 不另開 job 重抓同一個檔。ingestion_runs 仍記在 v_monthly_gov_bond_yields_10y 底下，列數是十年期那支的。

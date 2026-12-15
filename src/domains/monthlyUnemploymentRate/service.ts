@@ -19,9 +19,7 @@ export interface IngestMonthlyUnemploymentRateResult {
 const recordRun = (status: RunStatus, points: MonthlyUnemploymentRatePoint[]) =>
   recordIngestionRun({ dataset: EXPORT_DATASET, status, dataDate: latestDate(points.map((p) => monthStart(p.year, p.month))), rowCount: points.length });
 
-// 這個 domain 有 21 個類別 x ~580 個月 ≈ 12,000+ 筆，逐筆 findUnique+upsert（govBondYield10y/
-// monthlyCpi 的寫法）在這個量級下會太慢——理由跟 quarterlyGdp/service.ts 一樣，改用整批寫入。不 force 時
-// 同鍵覆寫（shared/upsertRows.ts）。
+// 21 個類別 x ~580 個月 ≈ 12,000+ 筆。不 force 時同鍵覆寫（shared/upsertRows.ts）。
 export const ingestMonthlyUnemploymentRate = async (force = false): Promise<IngestMonthlyUnemploymentRateResult> => {
   let xml: string;
   try {

@@ -19,11 +19,8 @@ export interface IngestQuarterlyGdpResult {
 const recordRun = (status: RunStatus, points: QuarterlyGdpPoint[]) =>
   recordIngestionRun({ dataset: EXPORT_DATASET, status, dataDate: latestDate(points.map((p) => quarterStart(p.year, p.quarter))), rowCount: points.length });
 
-// 跟 monthlyCpi/govBondYield10y 逐點 findUnique+upsert 的寫法不同——GDP 一次 ingest 有 ~2,200 筆，
-// 逐筆兩次資料庫往返（先查存不存在、再寫）在 Neon 的網路延遲下會拖到分鐘等級（CPI 4,376 筆實測跑了
-// 將近 10 分鐘）。這裡改成整批寫入：force 時整批刪除重建（一次 DELETE + 一次 INSERT），不 force 時
-// 同鍵覆寫（shared/upsertRows.ts）：一次 INSERT ... ON CONFLICT 打完，不用先查一輪存不存在；主計總處
-// 修正前幾季時會進來。
+// 一次約 2,200 筆。force 時整批刪除重建（一次 DELETE + 一次 INSERT），不 force 時同鍵覆寫
+// （shared/upsertRows.ts）：主計總處修正前幾季時會進來。
 export const ingestQuarterlyGdp = async (force = false): Promise<IngestQuarterlyGdpResult> => {
   let xml: string;
   try {

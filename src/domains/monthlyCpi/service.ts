@@ -22,10 +22,7 @@ export interface IngestMonthlyCpiResult {
 const recordRun = (status: RunStatus, points: MonthlyCpiPoint[]) =>
   recordIngestionRun({ dataset: EXPORT_DATASET, status, dataDate: latestDate(points.map((p) => monthStart(p.year, p.month))), rowCount: points.length });
 
-// 跟 quarterlyGdp/monthlyUnemploymentRate 一樣用整批寫入，不是逐點 findUnique+upsert——這個 domain
-// 4,376 筆，逐點兩次資料庫往返在 Neon 的網路延遲下實測跑了近 10 分鐘，改成 createMany 之後幾秒鐘
-// 就能跑完（見 quarterlyGdp/service.ts 的說明，同一套理由）。force 時整批刪除重建，不 force 時同鍵覆寫
-// （shared/upsertRows.ts），衝突鍵是 (year, month, category)。
+// force 時整批刪除重建，不 force 時同鍵覆寫（shared/upsertRows.ts），衝突鍵是 (year, month, category)。
 // 2026-11-23 起同一份檔也寫全部 81 項（monthly_cpi_item → v_monthly_cpi_items，約 4.4 萬列），不另開 job 重抓。
 // ingestion_runs 仍記在 v_monthly_cpis 底下，列數是七大類那張的。
 export const ingestMonthlyCpi = async (force = false): Promise<IngestMonthlyCpiResult> => {

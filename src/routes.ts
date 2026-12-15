@@ -21,7 +21,7 @@ import fundDailyNavRouter from '@/domains/fundDailyNav/route';
 import { requireTaskSecret } from '@/shared/middleware';
 import { ingestRateLimit } from '@/shared/rateLimiter';
 import { bronzeRun } from '@/shared/bronzeRun';
-// 每新增一個 domain（例如 exchangeRate、interestRate），在這裡 import 其 route.ts 並掛進 ingestRouter。
+// 每新增一個 domain，在這裡 import 其 route.ts 並掛進 ingestRouter。
 //
 // 2026-10-07 起 gov-ts 只有 /api/ingest，而且每一支都是排程觸發的——沒有查詢面，也沒有需要
 // 外部帶 body 呼叫的端點。

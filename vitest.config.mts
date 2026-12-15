@@ -12,7 +12,7 @@ export default defineConfig({
     // 跟 tsconfig.json 的 paths（"@/*": ["src/*"]）對應——tsx 會自動讀 tsconfig 解析 @/，
     // 但 vitest 底層是 Vite，不會自動讀，要在這裡手動對應一次。
     alias: {
-      '@': path.resolve(__dirname, 'src'),
+      '@': path.resolve(import.meta.dirname, 'src'),
     },
   },
 });
