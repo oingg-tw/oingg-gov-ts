@@ -1,8 +1,24 @@
 {
+  "name": "projects/oingg-gov/alertPolicies/12923975621832957939",
   "displayName": "gov-ts fund-daily-nav no successful run in 25h",
   "documentation": {
-    "content": "fund-daily-nav-daily 超過 25 小時沒有任何一次成功（HTTP 200）的排程嘗試。這支每天 22:02 跑，漏跑的話隔天大約 23:02 會響。\n\n**為什麼只盯這支**：其他來源每次都回傳整段歷史，晚幾天補跑就好；SITCA 的 nav.csv 只有 2 個交易日的滾動窗口，連續漏兩個營業日就是永久缺口。失敗會被 `gov-ts scheduler attempt failed` 抓到，這條抓的是「根本沒跑」：排程被暫停、刪掉、或改壞時間，這時候沒有任何請求，也就沒有任何錯誤可以告警。\n\n**為什麼用 PromQL、為什麼是 25 小時**：Cloud Monitoring 的 metric-absence 條件最長只能設 23.5 小時，比這支一天一次的間隔還短，會天天誤報；PromQL 的 absent_over_time 可以看更久，但 log-based metric 在 PromQL 告警裡最多回看 1d1h（API 實測，2026-11-09），所以是 25 小時。資料來自 log-based metric `scheduler_attempts`（Cloud Scheduler 的 AttemptFinished log，status 是 HTTP 狀態碼）。\n\n**處理步驟**：`gcloud scheduler jobs describe fund-daily-nav-daily --location asia-southeast1 --project oingg-gov` 看 state 和 schedule；`pnpm scheduler:check` 比對設定。",
-    "mimeType": "text/markdown"
+    "subject": "[gov-ts] fund-daily-nav-daily 已 25 小時沒有成功（基金淨值可能要補）",
+    "content": "**fund-daily-nav-daily**（基金淨值，每天 22:02）已經 25 小時沒有 HTTP 200 的嘗試，也就是最近那輪（22:02）之後約 1 小時。可能是排程沒跑（被暫停、刪掉、時間改壞），也可能是那輪 4 次都失敗；後者同時會收到「gov-ts scheduler job failed all 4 attempts」。\n\n## 多急\n- 平日那輪沒成功的話，前一個交易日約 4,000 檔只在 SITCA 這一份 nav.csv 裡，要當晚補跑（換檔時間沒實測過，隔天 22:02 前一定換掉了）。\n- 週六、週日的檔只有週五已寫入的約 36 列，沒成功也不會缺。例：2026-12-06（日）四次都 502（SITCA 連不上），12-07 成功，週五 4,503 列都在。\n- 下游：v_fund_daily_navs 目前沒有服務讀（使用者 2026-11-23 決定照收），但缺了補不回來。\n\n## 先分清楚是哪一種（連結 1）\n- 有 ERROR 的 AttemptFinished：是失敗，不是沒跑。照 scheduler 那封分流，原因在連結 2 的 jsonPayload.body（502 多半是 SITCA 連不上）。\n- 完全沒有嘗試：排程沒跑。連結 3 看有沒有人暫停、改過或刪掉；`gcloud scheduler jobs describe fund-daily-nav-daily --location=asia-southeast1 --project=oingg-gov --format=\"value(state,schedule,timeZone)\"` 看現況（一定要帶 --format，完整輸出含密鑰）；`pnpm scheduler:check` 比對設定。\n\n## 修好後怎麼補、怎麼確認\n- 被暫停：`gcloud scheduler jobs resume fund-daily-nav-daily --location=asia-southeast1 --project=oingg-gov`；被刪或設定改壞：`pnpm scheduler:apply`（要使用者帳號）。\n- 補跑（服務帳號 gov-local-ops 就能跑）：`gcloud scheduler jobs run fund-daily-nav-daily --location=asia-southeast1 --project=oingg-gov`\n- 確認：連結 1 出現 INFO、status 200，這封的事件會自己關；`export.ingestion_runs` 的 v_fund_daily_navs 最新一筆 success；前一個交易日在 fund_daily_nav 約 4,500 列；管理站 /monitor/freshness 恢復正常。\n- 補好之後告訴管理站台，寫 v_fund_daily_navs 和日期。\n\n這條看的是整輪失敗或沒跑，不受「重試全部失敗前不寄信」影響。為什麼用 PromQL、為什麼是 25 小時，見 [README 的 Alerting](https://github.com/oingg-tw/oingg-gov-ts/blob/development/README.md#alerting)。",
+    "mimeType": "text/markdown",
+    "links": [
+      {
+        "displayName": "1. 淨值排程近 2 天的嘗試（有沒有跑）",
+        "url": "https://console.cloud.google.com/logs/query;query=resource.type%3D%22cloud_scheduler_job%22%0Aresource.labels.job_id%3D%22fund-daily-nav-daily%22;duration=P2D?project=oingg-gov"
+      },
+      {
+        "displayName": "2. Cloud Run 淨值路徑的請求和錯誤",
+        "url": "https://console.cloud.google.com/logs/query;query=resource.type%3D%22cloud_run_revision%22%0Aresource.labels.service_name%3D%22oingg-gov-ts%22%0A%28httpRequest.requestUrl%3D~%22%2Fapi%2Fingest%2Ffund-daily-nav%24%22%20OR%20jsonPayload.path%3D%22%2Fapi%2Fingest%2Ffund-daily-nav%22%20OR%20severity%3E%3DERROR%29;duration=P2D?project=oingg-gov"
+      },
+      {
+        "displayName": "3. 排程設定的變更紀錄（近 7 天）",
+        "url": "https://console.cloud.google.com/logs/query;query=logName%3D%22projects%2Foingg-gov%2Flogs%2Fcloudaudit.googleapis.com%252Factivity%22%0AprotoPayload.serviceName%3D%22cloudscheduler.googleapis.com%22%0AprotoPayload.resourceName%3A%22jobs%2Ffund-daily-nav-daily%22;duration=P7D?project=oingg-gov"
+      }
+    ]
   },
   "conditions": [
     {
@@ -15,6 +31,9 @@
     }
   ],
   "combiner": "OR",
+  "notificationChannels": [
+    "projects/oingg-gov/notificationChannels/2945792181645420044"
+  ],
   "alertStrategy": {
     "autoClose": "86400s"
   },

@@ -1,5 +1,6 @@
-import { Router, type Request, type Response, type NextFunction } from 'ultimate-express';
+import { Router } from 'ultimate-express';
 import { ingestEcbPolicyRate } from '@/domains/ecbPolicyRate/service';
+import { ingestHandler } from '@/shared/ingestHandler';
 import { registry } from '@/adapters/swagger/registry';
 
 const router = Router();
@@ -18,17 +19,15 @@ registry.registerPath({
   },
 });
 
-router.post('/ecb-policy-rate', async (_req: Request, res: Response, next: NextFunction) => {
-  try {
-    const result = await ingestEcbPolicyRate();
-    if (!result.success) {
-      return res.status(502).json({ message: 'Failed to fetch ECB key interest rates from the ECB Data Portal.', error: result.error });
-    }
-    res.status(200).json({ message: `Rebuilt ECB policy rate changes: ${result.totalPoints} events.`, ...result });
-  } catch (error) {
-    console.error('ECB policy rate ingestion failed:', error);
-    next(error);
-  }
-});
+router.post(
+  '/ecb-policy-rate',
+  ingestHandler(ingestEcbPolicyRate, {
+    takesForce: false,
+    failed: 'Failed to fetch ECB key interest rates from the ECB Data Portal.',
+    done: 'Rebuilt ECB policy rate changes',
+    unit: 'events',
+    logLabel: 'ECB policy rate ingestion failed:',
+  })
+);
 
 export default router;

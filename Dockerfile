@@ -1,6 +1,6 @@
 # uWebSockets.js（ultimate-express 的依賴）是 native module，綁 Node ABI，build 和 runtime 版本
 # 不能不一致，所以 builder 跟 runner 兩個 stage 都固定用同一個 Node base image。2026-10-13 從 22 升到 26
-# （使用者決定，跟本機與 mops-ts 對齊）：uWebSockets.js 20.69.0 有 Node 26 的原生檔（ABI 147）。
+# （使用者決定，跟本機與 mops-ts 對齊）：uWebSockets.js 20.69.0 起有 Node 26 的原生檔（ABI 147），現在用的是 ultimate-express 2.2.4 帶的 20.70.0。
 FROM node:26-trixie-slim AS builder
 
 WORKDIR /app
@@ -11,9 +11,7 @@ RUN npm install -g pnpm@11.28.9
 
 # postinstall（pnpm install 觸發）會跑 prisma generate，讀 prisma.config.ts 時會直接檢查 DIRECT_URL
 # 這個環境變數存不存在（不需要真的連得上，只是讀設定檔這一步就會先擋）——容器裡沒有 .env，一定要
-# 先給一個格式正確的假值，不然連 `pnpm install` 本身都會失敗（實測發現，見
-# oingg-conductor-ts/docs/production-deployment.md「prisma generate 在 CI 環境會因為讀不到
-# DIRECT_URL 而失敗」）。用 ENV 而不是單一 RUN 裡 export，因為下面 `pnpm install --prod` 那步
+# 先給一個格式正確的假值，不然連 `pnpm install` 本身都會失敗（實測發現）。用 ENV 而不是單一 RUN 裡 export，因為下面 `pnpm install --prod` 那步
 # 重新跑一次 install 時也會觸發同一個 postinstall，ENV 對整個 build stage 都有效。
 ENV DIRECT_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder"
 

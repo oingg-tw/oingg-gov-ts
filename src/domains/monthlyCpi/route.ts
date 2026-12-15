@@ -1,5 +1,6 @@
 import { Router } from 'ultimate-express';
-import { ingestMonthlyCpiController } from '@/domains/monthlyCpi/controller';
+import { ingestMonthlyCpi } from '@/domains/monthlyCpi/service';
+import { ingestHandler } from '@/shared/ingestHandler';
 import { forceIngestBodySchema } from '@/shared/openapiSchemas';
 import { registry } from '@/adapters/swagger/registry';
 
@@ -23,6 +24,15 @@ registry.registerPath({
   },
 });
 
-router.post('/monthly-cpi', ingestMonthlyCpiController);
+router.post(
+  '/monthly-cpi',
+  ingestHandler(ingestMonthlyCpi, {
+    takesForce: true,
+    failed: 'Failed to fetch CPI data from DGBAS.',
+    done: 'Ingested monthly CPI data',
+    unit: 'points',
+    logLabel: 'Monthly CPI ingestion failed:',
+  })
+);
 
 export default router;

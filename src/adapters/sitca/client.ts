@@ -2,9 +2,9 @@ import { OUTBOUND_USER_AGENT } from '@/shared/config';
 import { fetchUpstream, lastModifiedOf } from '@/shared/bronze';
 
 // 投信投顧公會(SITCA)在 data.gov.tw 登記的開放資料集，實際檔案掛在 sitca.org.tw，固定路徑 CSV
-// 直連，無查詢式 API。跟其他 service（例如 oingg-sitca-ts）的分工是：登記在 data.gov.tw 平台的
-// 正式開放資料集歸這裡（gov-ts），sitca.org.tw 上其他非 data.gov.tw 登記的 WebForms 報表/
-// FundClear 才是 oingg-sitca-ts 的範疇（2026-09-11 跨服務對齊）。
+// 直連，無查詢式 API。跟 oingg-fundclear-ts（2026-09-11 跨服務對齊時還叫 oingg-sitca-ts）的分工是：
+// 登記在 data.gov.tw 平台的正式開放資料集歸這裡（gov-ts），sitca.org.tw 上其他非 data.gov.tw 登記的
+// WebForms 報表／FundClear 才是 oingg-fundclear-ts 的範疇。
 //
 // 注意：data.gov.tw 記載的下載網址是 `sitca.org.tw`（不帶 www），實測會 DNS 解析失敗
 // （getaddrinfo ENOTFOUND），要用 `www.sitca.org.tw` 才連得上——這是實測發現，不是文件筆誤就能

@@ -1,5 +1,6 @@
 import { Router } from 'ultimate-express';
-import { ingestFundBasicInfoController } from '@/domains/fundBasicInfo/controller';
+import { ingestFundBasicInfo } from '@/domains/fundBasicInfo/service';
+import { ingestHandler } from '@/shared/ingestHandler';
 import { forceIngestBodySchema } from '@/shared/openapiSchemas';
 import { registry } from '@/adapters/swagger/registry';
 
@@ -23,6 +24,15 @@ registry.registerPath({
   },
 });
 
-router.post('/fund-basic-info', ingestFundBasicInfoController);
+router.post(
+  '/fund-basic-info',
+  ingestHandler(ingestFundBasicInfo, {
+    takesForce: true,
+    failed: 'Failed to fetch fund basic info data from SITCA.',
+    done: 'Ingested fund basic info data',
+    unit: 'points',
+    logLabel: 'Fund basic info ingestion failed:',
+  })
+);
 
 export default router;

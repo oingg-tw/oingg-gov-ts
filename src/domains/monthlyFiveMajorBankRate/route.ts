@@ -1,5 +1,6 @@
 import { Router } from 'ultimate-express';
-import { ingestFiveMajorBankRate } from '@/domains/monthlyFiveMajorBankRate/controller';
+import { ingestMonthlyFiveMajorBankRate } from '@/domains/monthlyFiveMajorBankRate/service';
+import { ingestHandler } from '@/shared/ingestHandler';
 import { forceIngestBodySchema } from '@/shared/openapiSchemas';
 import { registry } from '@/adapters/swagger/registry';
 
@@ -23,6 +24,15 @@ registry.registerPath({
   },
 });
 
-router.post('/five-major-bank-rate', ingestFiveMajorBankRate);
+router.post(
+  '/five-major-bank-rate',
+  ingestHandler(ingestMonthlyFiveMajorBankRate, {
+    takesForce: true,
+    failed: 'Failed to fetch five-major-bank deposit and base lending rates from CBC.',
+    done: 'Ingested five-major-bank rates',
+    unit: 'months',
+    logLabel: 'Five major bank rate ingestion failed:',
+  })
+);
 
 export default router;

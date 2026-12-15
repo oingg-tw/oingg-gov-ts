@@ -410,14 +410,13 @@ model QuarterlyGdpExpenditure {
   @@schema("public")
 }
 
-/// 人力資源調查失業率月資料，由 /api/ingest/monthly-unemployment-rate（尚未實作，先建表避免卡到其他
-/// agent）觸發向主計總處固定路徑統計檔案（mp0101a07.xml）抓取。跟 monthly_cpi/quarterly_gdp 的
+/// 人力資源調查失業率月資料，由 /api/ingest/monthly-unemployment-rate 觸發，向主計總處固定路徑統計檔案
+/// （mp0101a07.xml）抓取。跟 monthly_cpi/quarterly_gdp 的
 /// DataSet/Obs 格式不同，官方回應是攤平的 <DataCollection><失業率>...每個欄位各自一個 XML 標籤
 /// （見 CBC-ITEM-CODES.md 之外另一種真實驗證過的格式，2026-09-02）；解析時要轉成跟其他總經 domain
 /// 一致的 (year, month, category, ratePercent) 長表格式，不是照抄原始的寬表結構。原始檔案第一列是
 /// 「年度」摘要（TIME_PERIOD 只有西元年、沒有月份，例如單獨的"1978"），之後才是逐月資料——年度摘要列
-/// 不收，只收月資料。category 值見 monthlyUnemploymentRate/types.ts 的 UnemploymentCategory（domain
-/// 尚未建立時，這份 schema 註解是唯一的權威說明）。
+/// 不收，只收月資料。category 值見 monthlyUnemploymentRate/types.ts 的 UnemploymentCategory。
 model MonthlyUnemploymentRate {
   year     Int // 西元年
   month    Int // 1-12
@@ -440,8 +439,8 @@ model MonthlyUnemploymentRate {
   @@schema("public")
 }
 
-/// 景氣指標及燈號月資料，由 /api/ingest/monthly-business-cycle-indicator（尚未實作，先建表避免卡到
-/// 其他 agent）觸發向國發會固定路徑 ZIP 檔案（ws.ndc.gov.tw，內含多個 CSV，這裡只解析主檔
+/// 景氣指標及燈號月資料，由 /api/ingest/monthly-business-cycle-indicator 觸發，向國發會固定路徑 ZIP
+/// 檔案（ws.ndc.gov.tw，內含多個 CSV，這裡只解析主檔
 /// 「景氣指標與燈號.csv」）抓取，跟 monthly_cpi/quarterly_gdp/monthly_unemployment_rate 用的主計總處
 /// XML 完全不同格式，是 UTF-8 BOM 的 CSV，一列就是一個月完整資料（不是長表，這幾個指標本身是不同
 /// 概念、不是同一個維度的分類，維持官方原始的寬表結構）。signalLight 存官方燈號文字原文（例如

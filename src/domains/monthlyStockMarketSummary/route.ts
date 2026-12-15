@@ -1,5 +1,6 @@
 import { Router } from 'ultimate-express';
-import { ingestMonthlyStockMarketSummaryHandler } from '@/domains/monthlyStockMarketSummary/controller';
+import { ingestMonthlyStockMarketSummary } from '@/domains/monthlyStockMarketSummary/service';
+import { ingestHandler } from '@/shared/ingestHandler';
 import { forceIngestBodySchema } from '@/shared/openapiSchemas';
 import { registry } from '@/adapters/swagger/registry';
 
@@ -21,6 +22,15 @@ registry.registerPath({
   },
 });
 
-router.post('/monthly-stock-market-summary', ingestMonthlyStockMarketSummaryHandler);
+router.post(
+  '/monthly-stock-market-summary',
+  ingestHandler(ingestMonthlyStockMarketSummary, {
+    takesForce: true,
+    failed: 'Failed to fetch stock market summary data from CBC.',
+    done: 'Ingested monthly stock market summary',
+    unit: 'months',
+    logLabel: 'Stock market summary ingestion failed:',
+  })
+);
 
 export default router;

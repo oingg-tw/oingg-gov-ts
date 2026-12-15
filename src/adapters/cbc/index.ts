@@ -12,8 +12,9 @@ const CBC_API_BASE_URL = 'https://cpx.cbc.gov.tw/API/DataAPI/Get';
 // 2026-08-28 用 EG43M01en 真實回應核對過：頂層其實是 meta/data 兩段（不是 header/dataset/structure，
 // 那是先前沒驗證過就寫的猜測型別，已修正）。data.dataSets 是列陣列，每列第一個元素是期間字串
 // （如 "2026M06"），其餘元素依序對應 data.structure 底下唯一一個表格鍵（例如 "Table1"）的欄位陣列。
-// 其餘欄位形狀是否依 ItemCode 不同而不同尚未驗證，故仍用寬鬆型別頂住；各 domain 的 parser.ts 應該在
-// 解析時用 zod 依實際回應收斂型別（見 CBC-ITEM-CODES.md 裡記載的做法：先貼真實回應，再對照調整 parser）。
+// 欄位形狀依 ItemCode 而不同，所以這裡用寬鬆型別；各 domain 的 parser.ts 照自己那個 ItemCode 的真實回應逐欄
+// 檢查，對不上就丟錯（一欄一個 category 的利率表共用下面的 parseCbcRateTable）。新接 ItemCode 照
+// CBC-ITEM-CODES.md 的做法：先貼真實回應，再寫 parser。
 export interface CbcApiResponse {
   meta: Record<string, unknown>;
   data: {

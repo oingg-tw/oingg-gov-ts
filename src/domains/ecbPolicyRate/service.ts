@@ -8,6 +8,7 @@ import {
   parseEcbPolicyRate,
 } from '@/domains/ecbPolicyRate/parser';
 import type { EcbPolicyRatePoint } from '@/domains/ecbPolicyRate/types';
+import { latestDate, recordIngestionRun, type RunStatus } from '@/shared/ingestionRun';
 
 export const EXPORT_DATASET = 'v_ecb_policy_rates'; // = export view 名（詞彙表：鍵跟著 view 改名）
 
@@ -17,16 +18,8 @@ export interface IngestEcbPolicyRateResult {
   error?: string;
 }
 
-const recordIngestionRun = async (status: 'success' | 'failed', points: EcbPolicyRatePoint[], sourceLastModified: Date | null): Promise<void> => {
-  try {
-    const latest = points.reduce<Date | null>((acc, p) => (!acc || p.effectiveDate > acc ? p.effectiveDate : acc), null);
-    await prisma.ingestionRun.create({
-      data: { dataset: EXPORT_DATASET, dataDate: latest, rowCount: points.length, status, sourceLastModified },
-    });
-  } catch (error) {
-    console.error('Failed to record export.ingestion_runs:', error);
-  }
-};
+const recordRun = (status: RunStatus, points: EcbPolicyRatePoint[], sourceLastModified: Date | null) =>
+  recordIngestionRun({ dataset: EXPORT_DATASET, status, dataDate: latestDate(points.map((p) => p.effectiveDate)), rowCount: points.length, sourceLastModified });
 
 // 整批刪除重建，沒有 force 開關——理由跟 usPolicyRate 一樣：事件序列是四支序列整體 diff 出來的結果，
 // 不是逐筆累加。約 70 筆。
@@ -45,7 +38,7 @@ export const ingestEcbPolicyRate = async (): Promise<IngestEcbPolicyRateResult> 
       null
     );
   } catch (error) {
-    await recordIngestionRun('failed', [], null);
+    await recordRun('failed', [], null);
     return { success: false, totalPoints: 0, error: error instanceof Error ? error.message : String(error) };
   }
 
@@ -53,7 +46,7 @@ export const ingestEcbPolicyRate = async (): Promise<IngestEcbPolicyRateResult> 
   try {
     points = parseEcbPolicyRate(csvs[0], csvs[1], csvs[2], csvs[3]);
   } catch (error) {
-    await recordIngestionRun('failed', [], sourceLastModified);
+    await recordRun('failed', [], sourceLastModified);
     return { success: false, totalPoints: 0, error: error instanceof Error ? error.message : String(error) };
   }
 
@@ -67,6 +60,6 @@ export const ingestEcbPolicyRate = async (): Promise<IngestEcbPolicyRateResult> 
     { timeout: 30000 }
   );
 
-  await recordIngestionRun('success', points, sourceLastModified);
+  await recordRun('success', points, sourceLastModified);
   return { success: true, totalPoints: points.length };
 };

@@ -3,6 +3,7 @@ import { upsertRows } from '@/shared/upsertRows';
 import { fetchDgbasXml } from '@/adapters/dgbas/client';
 import { parseQuarterlyGdp } from '@/domains/quarterlyGdp/parser';
 import type { QuarterlyGdpPoint } from '@/domains/quarterlyGdp/types';
+import { latestDate, quarterStart, recordIngestionRun, type RunStatus } from '@/shared/ingestionRun';
 
 const GDP_XML_URL = 'https://ws.dgbas.gov.tw/001/Upload/461/relfile/11525/230514/na8102a7q.xml';
 export const EXPORT_DATASET = 'v_quarterly_gdps'; // = export view 名（詞彙表：鍵跟著 view 改名）
@@ -15,33 +16,17 @@ export interface IngestQuarterlyGdpResult {
   error?: string;
 }
 
-const recordIngestionRun = async (status: 'success' | 'failed', points: QuarterlyGdpPoint[]): Promise<void> => {
-  try {
-    const latest = points.reduce<{ year: number; quarter: number } | null>((acc, p) => {
-      if (!acc || p.year > acc.year || (p.year === acc.year && p.quarter > acc.quarter)) return { year: p.year, quarter: p.quarter };
-      return acc;
-    }, null);
-    const dataDate = latest ? new Date(Date.UTC(latest.year, (latest.quarter - 1) * 3, 1)) : null;
+const recordRun = (status: RunStatus, points: QuarterlyGdpPoint[]) =>
+  recordIngestionRun({ dataset: EXPORT_DATASET, status, dataDate: latestDate(points.map((p) => quarterStart(p.year, p.quarter))), rowCount: points.length });
 
-    await prisma.ingestionRun.create({
-      data: { dataset: EXPORT_DATASET, dataDate, rowCount: points.length, status },
-    });
-  } catch (error) {
-    console.error('Failed to record export.ingestion_runs:', error);
-  }
-};
-
-// 跟 monthlyCpi/govBondYield10y 逐點 findUnique+upsert 的寫法不同——GDP 一次 ingest 有 ~2,200 筆，
-// 逐筆兩次資料庫往返（先查存不存在、再寫）在 Neon 的網路延遲下會拖到分鐘等級（CPI 4,376 筆實測跑了
-// 將近 10 分鐘）。這裡改成整批寫入：force 時整批刪除重建（一次 DELETE + 一次 INSERT），不 force 時
-// 同鍵覆寫（shared/upsertRows.ts）：一次 INSERT ... ON CONFLICT 打完，不用先查一輪存不存在；主計總處
-// 修正前幾季時會進來。
+// 一次約 2,200 筆。force 時整批刪除重建（一次 DELETE + 一次 INSERT），不 force 時同鍵覆寫
+// （shared/upsertRows.ts）：主計總處修正前幾季時會進來。
 export const ingestQuarterlyGdp = async (force = false): Promise<IngestQuarterlyGdpResult> => {
   let xml: string;
   try {
     xml = await fetchDgbasXml(GDP_XML_URL);
   } catch (error) {
-    await recordIngestionRun('failed', []);
+    await recordRun('failed', []);
     return { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: error instanceof Error ? error.message : String(error) };
   }
 
@@ -49,7 +34,7 @@ export const ingestQuarterlyGdp = async (force = false): Promise<IngestQuarterly
   try {
     points = parseQuarterlyGdp(xml);
   } catch (error) {
-    await recordIngestionRun('failed', []);
+    await recordRun('failed', []);
     return { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: error instanceof Error ? error.message : String(error) };
   }
 
@@ -73,6 +58,6 @@ export const ingestQuarterlyGdp = async (force = false): Promise<IngestQuarterly
     skipped = points.length - fetched;
   }
 
-  await recordIngestionRun('success', points);
+  await recordRun('success', points);
   return { success: true, totalPoints: points.length, fetched, skipped };
 };

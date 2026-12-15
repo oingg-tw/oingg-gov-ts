@@ -3,6 +3,7 @@ import { upsertRows } from '@/shared/upsertRows';
 import { fetchDgbasXml } from '@/adapters/dgbas/client';
 import { parseMonthlyUnemploymentRate } from '@/domains/monthlyUnemploymentRate/parser';
 import type { MonthlyUnemploymentRatePoint } from '@/domains/monthlyUnemploymentRate/types';
+import { latestDate, monthStart, recordIngestionRun, type RunStatus } from '@/shared/ingestionRun';
 
 const UNEMPLOYMENT_XML_URL = 'https://ws.dgbas.gov.tw/001/Upload/461/relfile/11525/230038/mp0101a07.xml';
 export const EXPORT_DATASET = 'v_monthly_unemployment_rates'; // = export view 名（詞彙表：鍵跟著 view 改名）
@@ -15,31 +16,16 @@ export interface IngestMonthlyUnemploymentRateResult {
   error?: string;
 }
 
-const recordIngestionRun = async (status: 'success' | 'failed', points: MonthlyUnemploymentRatePoint[]): Promise<void> => {
-  try {
-    const latest = points.reduce<{ year: number; month: number } | null>((acc, p) => {
-      if (!acc || p.year > acc.year || (p.year === acc.year && p.month > acc.month)) return { year: p.year, month: p.month };
-      return acc;
-    }, null);
-    const dataDate = latest ? new Date(Date.UTC(latest.year, latest.month - 1, 1)) : null;
+const recordRun = (status: RunStatus, points: MonthlyUnemploymentRatePoint[]) =>
+  recordIngestionRun({ dataset: EXPORT_DATASET, status, dataDate: latestDate(points.map((p) => monthStart(p.year, p.month))), rowCount: points.length });
 
-    await prisma.ingestionRun.create({
-      data: { dataset: EXPORT_DATASET, dataDate, rowCount: points.length, status },
-    });
-  } catch (error) {
-    console.error('Failed to record export.ingestion_runs:', error);
-  }
-};
-
-// 這個 domain 有 21 個類別 x ~580 個月 ≈ 12,000+ 筆，逐筆 findUnique+upsert（govBondYield10y/
-// monthlyCpi 的寫法）在這個量級下會太慢——理由跟 quarterlyGdp/service.ts 一樣，改用整批寫入。不 force 時
-// 同鍵覆寫（shared/upsertRows.ts）。
+// 21 個類別 x ~580 個月 ≈ 12,000+ 筆。不 force 時同鍵覆寫（shared/upsertRows.ts）。
 export const ingestMonthlyUnemploymentRate = async (force = false): Promise<IngestMonthlyUnemploymentRateResult> => {
   let xml: string;
   try {
     xml = await fetchDgbasXml(UNEMPLOYMENT_XML_URL);
   } catch (error) {
-    await recordIngestionRun('failed', []);
+    await recordRun('failed', []);
     return { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: error instanceof Error ? error.message : String(error) };
   }
 
@@ -47,7 +33,7 @@ export const ingestMonthlyUnemploymentRate = async (force = false): Promise<Inge
   try {
     points = parseMonthlyUnemploymentRate(xml);
   } catch (error) {
-    await recordIngestionRun('failed', []);
+    await recordRun('failed', []);
     return { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: error instanceof Error ? error.message : String(error) };
   }
 
@@ -65,6 +51,6 @@ export const ingestMonthlyUnemploymentRate = async (force = false): Promise<Inge
     skipped = points.length - fetched;
   }
 
-  await recordIngestionRun('success', points);
+  await recordRun('success', points);
   return { success: true, totalPoints: points.length, fetched, skipped };
 };

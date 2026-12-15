@@ -1,5 +1,6 @@
 import { Router } from 'ultimate-express';
-import { ingestMonthlyMonetaryAggregateHandler } from '@/domains/monthlyMonetaryAggregate/controller';
+import { ingestMonthlyMonetaryAggregate } from '@/domains/monthlyMonetaryAggregate/service';
+import { ingestHandler } from '@/shared/ingestHandler';
 import { forceIngestBodySchema } from '@/shared/openapiSchemas';
 import { registry } from '@/adapters/swagger/registry';
 
@@ -21,6 +22,15 @@ registry.registerPath({
   },
 });
 
-router.post('/monthly-monetary-aggregate', ingestMonthlyMonetaryAggregateHandler);
+router.post(
+  '/monthly-monetary-aggregate',
+  ingestHandler(ingestMonthlyMonetaryAggregate, {
+    takesForce: true,
+    failed: 'Failed to fetch monetary aggregate data from CBC.',
+    done: 'Ingested monetary aggregates (M1A/M1B/M2)',
+    unit: 'months',
+    logLabel: 'Monetary aggregate ingestion failed:',
+  })
+);
 
 export default router;

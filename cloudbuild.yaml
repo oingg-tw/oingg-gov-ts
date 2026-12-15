@@ -88,8 +88,8 @@ steps:
       # 2026-10-07 和 2026-11-13 都刪掉了。300 要寫出來：deploy 沒帶 --timeout 會沿用上一版的 3600。
       # Request-based billing（預設、沒有 --no-cpu-throttling）就夠：這個服務沒有請求之外還需要跑的背景工作。
       - --timeout=300
-      # 記憶體：兩個上限一定要一起設，只調一邊等於把一種 OOM 換成另一種（2026-09-24 sitca-ts
-      # 實測並廣播）。--memory 管容器 RSS；NODE_OPTIONS 的 --max-old-space-size 管 V8 old-space，
+      # 記憶體：兩個上限一定要一起設，只調一邊等於把一種 OOM 換成另一種（2026-09-24 sitca-ts，
+      # 就是現在的 fundclear-ts，實測並廣播）。--memory 管容器 RSS；NODE_OPTIONS 的 --max-old-space-size 管 V8 old-space，
       # 而 V8 預設是從容器記憶體推算（約一半），所以調大 --memory 不會讓 heap 跟著變大——
       # sitca-ts 的 1Gi 容器在只用到 55% 時就因為 heap 撞到 523MB 而死。
       #
@@ -164,7 +164,7 @@ images:
 
 # trigger 用自建 service account 時，Cloud Build 要求要嘛指定 logs_bucket，要嘛用這個選項把 log
 # 直接送進 Cloud Logging（不落地 GCS 暫存桶）——手動 gcloud builds submit 沒這個限制，一路走到
-# 建 GitHub trigger 這步才會擋（見 oingg-conductor-ts/docs/production-deployment.md）。
+# 建 GitHub trigger 這步才會擋。
 options:
   logging: CLOUD_LOGGING_ONLY
 

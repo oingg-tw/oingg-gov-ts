@@ -10,6 +10,7 @@ import prisma from '@/adapters/prisma/index';
  * - 不刪來源已經沒有的列，那是 force 的事。
  * - 表名、欄名從 Prisma 的 model 定義拿（@map），呼叫端給 model 名和衝突鍵（主鍵或唯一約束的欄位）。
  * - 分批理由同 createManyChunked：壓低 Prisma 建參數的記憶體平台；每批各自提交，中途失敗下次重跑會補齊。
+ * - 每批一次 INSERT ... ON CONFLICT，不逐筆先查再寫：Neon 每次往返都有延遲，CPI 4,376 筆逐筆寫曾經跑了近 10 分鐘。
  */
 export const upsertRows = async (
   model: Prisma.ModelName,

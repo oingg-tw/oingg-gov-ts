@@ -1,5 +1,6 @@
 import { Router } from 'ultimate-express';
-import { ingestDailyUsdTwdRateHandler } from '@/domains/dailyUsdTwdRate/controller';
+import { ingestDailyUsdTwdRate } from '@/domains/dailyUsdTwdRate/service';
+import { ingestHandler } from '@/shared/ingestHandler';
 import { forceIngestBodySchema } from '@/shared/openapiSchemas';
 import { registry } from '@/adapters/swagger/registry';
 
@@ -21,6 +22,15 @@ registry.registerPath({
   },
 });
 
-router.post('/daily-usd-twd-rate', ingestDailyUsdTwdRateHandler);
+router.post(
+  '/daily-usd-twd-rate',
+  ingestHandler(ingestDailyUsdTwdRate, {
+    takesForce: true,
+    failed: 'Failed to fetch USD/TWD exchange rate data from CBC.',
+    done: 'Ingested USD/TWD daily rates',
+    unit: 'trading days',
+    logLabel: 'USD/TWD rate ingestion failed:',
+  })
+);
 
 export default router;

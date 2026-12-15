@@ -8,8 +8,9 @@
  *   npx tsx --env-file=<env 檔> scripts/replayIngest.ts <dataset> --from YYYY-MM-DD --to YYYY-MM-DD [--apply] [--base-url=http://localhost:8084]
  *
  * <dataset> 是 ingestion_runs.dataset，例如 v_fund_daily_navs。env 檔要有 DATABASE_URL（查 ingestion_runs）和
- * TASK_SECRET。沒帶 --base-url 就打 Cloud Run，要先 gcloud auth login。
- * 加 --apply 打 PRD 就是觸發 PRD 匯入，照 CLAUDE.md 每次都要使用者核准。
+ * TASK_SECRET。沒帶 --base-url 就打 Cloud Run，要用使用者帳號的 gcloud（PowerShell 先設
+ * $env:CLOUDSDK_ACTIVE_CONFIG_NAME='default'，見 CLAUDE.md「本機 gcloud」）。
+ * 加 --apply 打 PRD 就是觸發 PRD 匯入：網站沒有真人使用的期間照 CLAUDE.md「事先授權」不用先問，跑之前確認 Neon 時點還原救得回。
  */
 import { execFileSync } from 'child_process';
 import prisma from '../src/adapters/prisma/index';

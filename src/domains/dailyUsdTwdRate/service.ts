@@ -3,6 +3,7 @@ import { upsertRows } from '@/shared/upsertRows';
 import { fetchCbcItem } from '@/adapters/cbc';
 import { parseDailyUsdTwdRate } from '@/domains/dailyUsdTwdRate/parser';
 import type { DailyUsdTwdRatePoint } from '@/domains/dailyUsdTwdRate/types';
+import { latestDate, recordIngestionRun, type RunStatus } from '@/shared/ingestionRun';
 
 const ITEM_CODE = 'EG51D01en';
 export const EXPORT_DATASET = 'v_daily_usd_twd_rates'; // = export view 名（詞彙表：鍵跟著 view 改名）
@@ -15,16 +16,9 @@ export interface IngestDailyUsdTwdRateResult {
   error?: string;
 }
 
-// 記帳邏輯同 govBondYield10y/service.ts；dataDate 取這批資料裡最新的交易日——CBC 這份是按月批次補的，
-// 「最新交易日」通常是上個月底，這就是它的真實新鮮度。
-const recordIngestionRun = async (status: 'success' | 'failed', points: DailyUsdTwdRatePoint[]): Promise<void> => {
-  try {
-    const latest = points.reduce<Date | null>((acc, p) => (!acc || p.tradeDate > acc ? p.tradeDate : acc), null);
-    await prisma.ingestionRun.create({ data: { dataset: EXPORT_DATASET, dataDate: latest, rowCount: points.length, status } });
-  } catch (error) {
-    console.error('Failed to record export.ingestion_runs:', error);
-  }
-};
+// dataDate 取最新的交易日：CBC 這份按月批次補，最新交易日通常是上個月底，這就是它真的新到哪裡。
+const recordRun = (status: RunStatus, points: DailyUsdTwdRatePoint[]) =>
+  recordIngestionRun({ dataset: EXPORT_DATASET, status, dataDate: latestDate(points.map((p) => p.tradeDate)), rowCount: points.length });
 
 // 單次請求回傳 1992-01-04 至今全部交易日（約 9,000 筆），整批寫入，寫法同 govBondYield10y。歷史匯率
 // 是成交事實，一般不會修正；不帶 force 時同鍵覆寫（shared/upsertRows.ts），真的修了也會進來。
@@ -33,7 +27,7 @@ export const ingestDailyUsdTwdRate = async (force = false): Promise<IngestDailyU
   try {
     raw = await fetchCbcItem(ITEM_CODE);
   } catch (error) {
-    await recordIngestionRun('failed', []);
+    await recordRun('failed', []);
     return { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: error instanceof Error ? error.message : String(error) };
   }
 
@@ -41,7 +35,7 @@ export const ingestDailyUsdTwdRate = async (force = false): Promise<IngestDailyU
   try {
     points = parseDailyUsdTwdRate(raw);
   } catch (error) {
-    await recordIngestionRun('failed', []);
+    await recordRun('failed', []);
     return { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: error instanceof Error ? error.message : String(error) };
   }
 
@@ -57,6 +51,6 @@ export const ingestDailyUsdTwdRate = async (force = false): Promise<IngestDailyU
     skipped = points.length - fetched;
   }
 
-  await recordIngestionRun('success', points);
+  await recordRun('success', points);
   return { success: true, totalPoints: points.length, fetched, skipped };
 };

@@ -1,5 +1,6 @@
 import { Router } from 'ultimate-express';
-import { ingestMonthlyUnemploymentRateController } from '@/domains/monthlyUnemploymentRate/controller';
+import { ingestMonthlyUnemploymentRate } from '@/domains/monthlyUnemploymentRate/service';
+import { ingestHandler } from '@/shared/ingestHandler';
 import { forceIngestBodySchema } from '@/shared/openapiSchemas';
 import { registry } from '@/adapters/swagger/registry';
 
@@ -23,6 +24,15 @@ registry.registerPath({
   },
 });
 
-router.post('/monthly-unemployment-rate', ingestMonthlyUnemploymentRateController);
+router.post(
+  '/monthly-unemployment-rate',
+  ingestHandler(ingestMonthlyUnemploymentRate, {
+    takesForce: true,
+    failed: 'Failed to fetch unemployment rate data from DGBAS.',
+    done: 'Ingested monthly unemployment rate data',
+    unit: 'points',
+    logLabel: 'Monthly unemployment rate ingestion failed:',
+  })
+);
 
 export default router;

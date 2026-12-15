@@ -1,5 +1,6 @@
-import { Router, type Request, type Response, type NextFunction } from 'ultimate-express';
+import { Router } from 'ultimate-express';
 import { ingestBusinessCycleReferenceDate } from '@/domains/businessCycleReferenceDate/service';
+import { ingestHandler } from '@/shared/ingestHandler';
 import { registry } from '@/adapters/swagger/registry';
 
 const router = Router();
@@ -18,17 +19,15 @@ registry.registerPath({
   },
 });
 
-router.post('/business-cycle-reference-date', async (_req: Request, res: Response, next: NextFunction) => {
-  try {
-    const result = await ingestBusinessCycleReferenceDate();
-    if (!result.success) {
-      return res.status(502).json({ message: 'Failed to fetch business cycle reference dates from NDC.', error: result.error });
-    }
-    res.status(200).json({ message: `Rebuilt business cycle reference dates: ${result.totalPoints} cycles.`, ...result });
-  } catch (error) {
-    console.error('Business cycle reference date ingestion failed:', error);
-    next(error);
-  }
-});
+router.post(
+  '/business-cycle-reference-date',
+  ingestHandler(ingestBusinessCycleReferenceDate, {
+    takesForce: false,
+    failed: 'Failed to fetch business cycle reference dates from NDC.',
+    done: 'Rebuilt business cycle reference dates',
+    unit: 'cycles',
+    logLabel: 'Business cycle reference date ingestion failed:',
+  })
+);
 
 export default router;

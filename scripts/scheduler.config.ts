@@ -60,6 +60,7 @@ export const schedulerConfig = {
   taskSecretName: 'gov-task-secret', // 跟 cloudbuild.yaml --set-secrets 用的同一個 Secret Manager secret
   defaults: {
     timeZone: 'Asia/Taipei',
+    // 告警「4 次都失敗才寄」的門檻就是這個數（scripts/alert-policy-scheduler-attempt-failures.json 的 thresholdValue），改了要一起改
     maxRetryAttempts: 3,
     minBackoff: '30s',
     maxBackoff: '120s',

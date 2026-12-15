@@ -9,7 +9,7 @@ import { parseSourceNumber } from '@/shared/parseSourceValue';
 // 不需要帳號或 API key；FRED 另有正式的 REST API（需免費 API key），使用者選了免 key 的路徑，跟
 // DGBAS/SITCA 固定路徑檔案是同一種模式。2026-09-22 核對過 robots.txt：`User-agent: *` 只 Disallow
 // /graph/fredgraph.png、/graph/image.php 這類圖檔跟搜尋頁，fredgraph.csv 不在內，Crawl-delay 1 秒
-// （我們每月打一次）。回應有 Last-Modified header（FRED 每次更新序列會變），記進 ingestion_runs 的
+// （2026-10-30 起每天打、週日不跑；美國利率那支的三個序列循序抓）。回應有 Last-Modified header（FRED 每次更新序列會變），記進 ingestion_runs 的
 // sourceLastModified，跟 SITCA 的做法一樣。
 //
 // CSV 格式（用 GNPDEF 真實檔案核對）：表頭 `observation_date,<序列代碼>`，之後每列 `YYYY-MM-DD,<值>`，

@@ -3,6 +3,7 @@ import { upsertRows } from '@/shared/upsertRows';
 import { fetchSitcaCsv } from '@/adapters/sitca/client';
 import { parseFundBasicInfo } from '@/domains/fundBasicInfo/parser';
 import type { FundBasicInfoPoint } from '@/domains/fundBasicInfo/types';
+import { latestDate, monthStart, recordIngestionRun, type RunStatus } from '@/shared/ingestionRun';
 
 // data.gov.tw 資料集 43476，固定路徑 CSV，無查詢參數。這份檔案本身是「當月快照」，不是累積歷史
 // （已用真實檔案核對過：單次回應只有一個年月），每次 ingest 只會新增當月一批，不會補到過去的月份。
@@ -17,25 +18,8 @@ export interface IngestFundBasicInfoResult {
   error?: string;
 }
 
-const recordIngestionRun = async (
-  status: 'success' | 'failed',
-  points: FundBasicInfoPoint[],
-  sourceLastModified: Date | null
-): Promise<void> => {
-  try {
-    const latest = points.reduce<{ year: number; month: number } | null>((acc, p) => {
-      if (!acc || p.year > acc.year || (p.year === acc.year && p.month > acc.month)) return { year: p.year, month: p.month };
-      return acc;
-    }, null);
-    const dataDate = latest ? new Date(Date.UTC(latest.year, latest.month - 1, 1)) : null;
-
-    await prisma.ingestionRun.create({
-      data: { dataset: EXPORT_DATASET, dataDate, rowCount: points.length, status, sourceLastModified },
-    });
-  } catch (error) {
-    console.error('Failed to record export.ingestion_runs:', error);
-  }
-};
+const recordRun = (status: RunStatus, points: FundBasicInfoPoint[], sourceLastModified: Date | null) =>
+  recordIngestionRun({ dataset: EXPORT_DATASET, status, dataDate: latestDate(points.map((p) => monthStart(p.year, p.month))), rowCount: points.length, sourceLastModified });
 
 // 跟 quarterlyGdp 等 domain 一樣用整批寫入（見 quarterlyGdp/service.ts 的說明）。force 時只刪這份檔案裡
 // 有的年月再重寫——來源只有當月快照，整表刪除會把來源補不回來的過去月份一起刪掉。不 force 時同鍵覆寫
@@ -48,7 +32,7 @@ export const ingestFundBasicInfo = async (force = false): Promise<IngestFundBasi
     csv = fetched.content;
     sourceLastModified = fetched.lastModified;
   } catch (error) {
-    await recordIngestionRun('failed', [], null);
+    await recordRun('failed', [], null);
     return { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: error instanceof Error ? error.message : String(error) };
   }
 
@@ -56,7 +40,7 @@ export const ingestFundBasicInfo = async (force = false): Promise<IngestFundBasi
   try {
     points = parseFundBasicInfo(csv);
   } catch (error) {
-    await recordIngestionRun('failed', [], sourceLastModified);
+    await recordRun('failed', [], sourceLastModified);
     return { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: error instanceof Error ? error.message : String(error) };
   }
 
@@ -97,6 +81,6 @@ export const ingestFundBasicInfo = async (force = false): Promise<IngestFundBasi
     skipped = points.length - fetchedCount;
   }
 
-  await recordIngestionRun('success', points, sourceLastModified);
+  await recordRun('success', points, sourceLastModified);
   return { success: true, totalPoints: points.length, fetched: fetchedCount, skipped };
 };

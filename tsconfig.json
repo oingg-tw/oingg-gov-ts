@@ -18,7 +18,7 @@
        "exports" fields, conditional exports, etc.), and picks CJS vs ESM output per-file based on
        the nearest package.json's "type" field. This package.json has no "type": "module", so output
        is CommonJS (see adapters/swagger/index.ts's __dirname comment for the concrete consequence)
-       — matches oingg-tpex-ts/oingg-tdcc-ts/oingg-sitca-ts, same tsconfig shape.
+       — matches oingg-tpex-ts and oingg-fundclear-ts (formerly oingg-sitca-ts), same tsconfig shape.
 
        Paired with `paths` below + `tsc-alias` in the build script: imports use the `@/*` alias, not
        relative paths, so NodeNext's "relative imports need an explicit .js extension" rule never

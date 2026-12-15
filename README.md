@@ -63,6 +63,7 @@ src/
     bronzeRun.ts          # opens the bronze context for one ingest request
     middleware.ts         # TASK_SECRET check
     rateLimiter.ts        # per-dataset rate limit and in-flight lock
+    ingestHandler.ts      # the HTTP handler every ingest route uses: reads force, answers 400/502/200
     upsertRows.ts         # same-key overwrite (insert new keys, update changed rows)
     ingestDatasets.ts     # job path → dataset (export view name), for bronze labels and replays
     postDeployCompare.ts  # natural keys for scripts/postDeployCompare.ts
@@ -72,8 +73,7 @@ src/
   domains/
     system/root.ts        # health check (GET /)
     <domain>/             # one folder per dataset:
-      route.ts              #   Express router + OpenAPI registration
-      controller.ts         #   HTTP layer: parse request, call service, shape response (a few domains do this in route.ts)
+      route.ts              #   Express router + OpenAPI registration; the handler comes from shared/ingestHandler.ts
       service.ts            #   fetch from source → parse → persist, and record the run in ingestion_runs
       parser.ts             #   raw source data -> typed rows
       types.ts              #   domain-specific types
@@ -151,7 +151,7 @@ exchange sectors and stopped reading it. Rebuild history is in git before
 ## Cloud Scheduler
 
 Ingest endpoints are triggered by Cloud Scheduler jobs, managed as code the
-same way oingg-twse-ts / oingg-sitca-ts do it: `scripts/scheduler.config.ts`
+same way oingg-twse-ts / oingg-fundclear-ts (formerly oingg-sitca-ts) do it: `scripts/scheduler.config.ts`
 is the single source of truth (job name / path / cron), and
 `scripts/reconcileScheduler.ts` diffs it against what's actually on Cloud
 Scheduler and applies the difference.
@@ -161,8 +161,9 @@ pnpm scheduler:check    # dry run — report drift, warn about same-minute colli
 pnpm scheduler:apply    # create missing jobs / update mismatched ones
 ```
 
-Both need `gcloud auth login` and the active gcloud project set to gov-ts's
-project. Jobs found on Cloud Scheduler but not in the config are only warned
+Both need a gcloud login. The script passes `--project=oingg-gov` itself, so the
+active project doesn't matter. `check` works with the gov-local-ops service account;
+`apply` needs a user account (see CLAUDE.md). Jobs found on Cloud Scheduler but not in the config are only warned
 about, never deleted. Rationale for the chosen time window and per-job
 frequency lives in the config file's header comment.
 
@@ -171,52 +172,82 @@ frequency lives in the config file's header comment.
 `export.ingestion_runs` cannot tell you a job failed. It is written when an ingest
 completes, and Cloud Scheduler retries failures (`maxRetryAttempts=3`) — so a first
 attempt that OOMs, followed by a retry that succeeds in a fresh container, leaves only
-a `success` row. oingg-sitca-ts OOMed daily for five days in September 2026 with a
+a `success` row. oingg-sitca-ts (now oingg-fundclear-ts) OOMed daily for five days in September 2026 with a
 table that looked clean throughout.
 
-A failed first attempt shows up in two places: Cloud Run's 5xx request count, and
-Cloud Scheduler's own `AttemptFinished` log, which is `ERROR` for every attempt that
-did not get a 2xx. Every `/api/ingest/*` route is reachable only by Cloud Scheduler
-with an OIDC token, so any 5xx means a scheduled job failed — but a request turned away
-with a 4xx never 5xxs: a 401 when the `x-task-secret` header and `TASK_SECRET`
-disagree, a 403 when `gov-scheduler-invoker` loses `run.invoker`, a 429 from the rate
-limiter (one `us-policy-rate` retry on 2026-10-21).
+A failed attempt shows up in two places: Cloud Run's 5xx request count, and Cloud
+Scheduler's own `AttemptFinished` log, which is `ERROR` for every attempt that did not
+get a 2xx. Every `/api/ingest/*` route is reachable only by Cloud Scheduler with an OIDC
+token, so any 5xx means a scheduled job failed — but a request turned away with a 4xx
+never 5xxs: a 401 when the `x-task-secret` header and `TASK_SECRET` disagree, a 403 when
+`gov-scheduler-invoker` loses `run.invoker`, a 429 from the rate limiter (one
+`us-policy-rate` retry on 2026-10-21).
 
-Three policies, all notifying `ian.chu@oingg.com` — the account this project deploys
-under, and the address already in `OUTBOUND_USER_AGENT`:
+Two rules the user set for alert emails:
 
-- `scripts/alert-policy-ingest-failures.json` — `gov-ts ingest 5xx (Cloud Scheduler job
-  failure)`, the Cloud Run 5xx count. Applied 2026-09-25.
-- `scripts/alert-policy-scheduler-attempt-failures.json` — any Cloud Scheduler attempt
-  that ends in an error, 4xx included. A 5xx sends both emails. Applied 2026-11-09.
+- A failure that an automatic retry may still fix sends no email until every retry has
+  failed (2026-10-06, restated for every service on 2026-12-08). This covers Cloud
+  Scheduler's retries and any retry in the code.
+- The email alone must be enough to find the root cause (2026-12-08). The subject names
+  the job and status. The first line says what failed. The body says how urgent it is,
+  links to the exact logs, lists what each error means and says how to re-run and
+  confirm. Notes on why a threshold is what it is stay in this README. No secrets,
+  tokens or personal email addresses go in the documentation.
+
+Four policies; the three that email use the project's email channel:
+
+- `scripts/alert-policy-scheduler-attempt-failures.json` — `gov-ts scheduler job failed
+  all 4 attempts`. It counts failed attempts per `job_id` in the `scheduler_attempts`
+  log metric (any status but 200, no response included). It fires when more than 3 fall
+  within 30 minutes: the first attempt and all 3 retries.
+  - The threshold is `maxRetryAttempts` in `scripts/scheduler.config.ts`, so change
+    both together.
+  - The window covers a run whose four attempts all time out, about 12.5 minutes from
+    the first `AttemptFinished` to the last.
+  - It was a per-attempt log-match alert from 2026-11-09 until 2026-12-08.
+- `scripts/alert-policy-ingest-failures.json` — `gov-ts ingest 5xx (console only, no
+  email)`, the Cloud Run 5xx count by revision and status code.
+  - The metric cannot tell which job failed or whether a retry recovered, so under the
+    first rule it has no notification channel.
+  - It stays as a record of every 5xx. That record is how a first attempt that keeps
+    failing behind a successful retry still shows up.
+  - Applied 2026-09-25; the email was removed on 2026-12-08.
 - `scripts/alert-policy-fund-daily-nav-absent.json` — `fund-daily-nav-daily` has had no
-  HTTP 200 attempt in 25 hours, so a missed 22:02 run alerts around 23:02 the next day.
-  nav.csv holds two trading days, so this is the one job where "it never ran" loses
-  data for good. It is PromQL because a metric-absence condition tops out at 23.5 hours,
-  shorter than a daily job's gap; and 25 hours because PromQL alerts on log-based
-  metrics cannot look back further than 1d1h. Applied 2026-11-09.
+  HTTP 200 attempt in 25 hours. A 22:02 run that never ran, or failed all four attempts,
+  alerts about an hour later.
+  - nav.csv holds two trading days, so this is the one job where "it never ran" loses
+    data for good.
+  - It is PromQL because a metric-absence condition tops out at 23.5 hours, shorter
+    than a daily job's gap.
+  - It is 25 hours because PromQL alerts on log-based metrics cannot look back further
+    than 1d1h.
+  - It only fires after a whole run, so the retry rule does not change it. Applied
+    2026-11-09.
+- `scripts/alert-policy-bronze-write-failures.json` — see the bronze section below. The
+  code does not retry GCS writes, so a failure is final and emails at once.
 
-The commands below recreate or update them (the `create` command takes any of the three
-files):
+Each file is the whole policy and matches the console, including `name` and
+`notificationChannels`. `policies update --policy-from-file` replaces the entire policy
+(`--fields` only accepts `disabled` and `notificationChannels`). A file without
+`notificationChannels` would therefore silently stop the emails. Apply a change with the
+user's gcloud account:
 
 ```
-# 1. Create an email notification channel (once per project)
-gcloud beta monitoring channels create --project=oingg-gov \
-  --display-name="gov-ts alerts" --type=email \
-  --channel-labels=email_address=<your-email>
-
-# 2. Note the returned channel name, then create the policy
-gcloud alpha monitoring policies create --project=oingg-gov \
-  --policy-from-file=scripts/alert-policy-ingest-failures.json \
-  --notification-channels=<channel-name-from-step-1>
-
-# Updating it later (get the policy id from `policies list`)
-gcloud alpha monitoring policies update <policy-id> --project=oingg-gov \
-  --policy-from-file=scripts/alert-policy-ingest-failures.json
+gcloud alpha monitoring policies update <name from the file> --project=oingg-gov \
+  --policy-from-file=scripts/alert-policy-<file>.json
 ```
 
-Without `--notification-channels` the policy still fires but only into the Cloud
-Monitoring console, which nobody looks at — that is the same blind spot in a new place.
+Then read the policy back and check `enabled` and `validity`. On 2026-12-08 the API
+accepted an update to the old log-match condition, the recompile then failed, and the
+policy was left disabled until the previous file was applied again.
+
+To recreate a policy, drop `name` from the file and use `policies create`.
+
+Limits the API enforces on the documentation:
+
+- The subject is cut at 255 bytes after variables expand.
+- At most three links.
+- A link name may not exceed 63 bytes, about 20 Chinese characters.
 
 Two gaps these do **not** cover:
 
@@ -303,8 +334,8 @@ How they are kept:
 A failed store does not stop the ingest. It logs an ERROR starting with
 `[bronze-write-failed]`, which the `bronze_write_failures` log metric counts per
 `dataset` (`scripts/log-metric-bronze-write-failures.yaml`).
-`scripts/alert-policy-bronze-write-failures.json` emails the same channel as the 5xx
-alert.
+`scripts/alert-policy-bronze-write-failures.json` emails the same channel as the
+scheduler alert.
 
 Only one object was written before bronze v1, by revision 00042 for run 404. On
 2026-11-12 it was copied to its v1 name and the old copy was deleted. Its fetch time is
@@ -400,21 +431,17 @@ tuning the pg pool size, which is currently not worth doing (see
 
 ## 待辦
 
-### 進行中（2026-12-04 整理）
+### 進行中（2026-12-07 整理）
 
 使用者 11-24 要各 agent 整理待辦，11-25 要各 session 直接跟他回報（管理站轉達）。日期是台北時間。有日期的提醒只活在政府資料後台那個 Claude session 裡，session 斷了就照這張表手動做。細節記在那個 session 的記憶。
 
 **等使用者決定**
 
-| 事項 | 狀態 | 下一步 | 日期 | 等誰 | 治理頁 |
-|---|---|---|---|---|---|
-| 金鑰輪替要不要先排日期 | 見「排了日期」 | 提議排在 2027-02 初，前一天提醒使用者登入 | 沒排 | 使用者 | — |
+- 沒有。金鑰輪替 12-07 結案：使用者說「本機不要這樣換，這樣只是消耗我人工而已」，本機的 gcloud、Neon 金鑰不排定期更換，疑似外洩時才照 CLAUDE.md 的步驟換。
 
 **排了日期**
 
-| 事項 | 狀態 | 下一步 | 日期 | 等誰 | 治理頁 |
-|---|---|---|---|---|---|
-| 換 gcloud 服務帳號金鑰（gov-local-ops）和 Neon 金鑰（gov-ts-local） | 第一把 2026-11-17 建，每 90 天換 | 照 CLAUDE.md「本機 gcloud」「Neon 金鑰」的步驟換 | 2027-02-15 前 | 自己＋使用者帳號（暫時解除組織政策；用使用者的 neon 登入建、撤金鑰） | — |
+- 沒有。
 
 **沒排日期**
 

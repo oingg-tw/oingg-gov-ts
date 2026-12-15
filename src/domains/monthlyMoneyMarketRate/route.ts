@@ -1,5 +1,6 @@
 import { Router } from 'ultimate-express';
-import { ingestMonthlyMoneyMarketRateController } from '@/domains/monthlyMoneyMarketRate/controller';
+import { ingestMonthlyMoneyMarketRate } from '@/domains/monthlyMoneyMarketRate/service';
+import { ingestHandler } from '@/shared/ingestHandler';
 import { forceIngestBodySchema } from '@/shared/openapiSchemas';
 import { registry } from '@/adapters/swagger/registry';
 
@@ -23,6 +24,15 @@ registry.registerPath({
   },
 });
 
-router.post('/monthly-money-market-rate', ingestMonthlyMoneyMarketRateController);
+router.post(
+  '/monthly-money-market-rate',
+  ingestHandler(ingestMonthlyMoneyMarketRate, {
+    takesForce: true,
+    failed: 'Failed to fetch money market interest rates from CBC.',
+    done: 'Ingested money market interest rates',
+    unit: 'rows',
+    logLabel: 'Money market rate ingestion failed:',
+  })
+);
 
 export default router;

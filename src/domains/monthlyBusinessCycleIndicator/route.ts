@@ -1,5 +1,6 @@
 import { Router } from 'ultimate-express';
-import { ingestMonthlyBusinessCycleIndicatorController } from '@/domains/monthlyBusinessCycleIndicator/controller';
+import { ingestMonthlyBusinessCycleIndicator } from '@/domains/monthlyBusinessCycleIndicator/service';
+import { ingestHandler } from '@/shared/ingestHandler';
 import { forceIngestBodySchema } from '@/shared/openapiSchemas';
 import { registry } from '@/adapters/swagger/registry';
 
@@ -23,6 +24,15 @@ registry.registerPath({
   },
 });
 
-router.post('/monthly-business-cycle-indicator', ingestMonthlyBusinessCycleIndicatorController);
+router.post(
+  '/monthly-business-cycle-indicator',
+  ingestHandler(ingestMonthlyBusinessCycleIndicator, {
+    takesForce: true,
+    failed: 'Failed to fetch business cycle indicator data from NDC.',
+    done: 'Ingested monthly business cycle indicator data',
+    unit: 'points',
+    logLabel: 'Monthly business cycle indicator ingestion failed:',
+  })
+);
 
 export default router;

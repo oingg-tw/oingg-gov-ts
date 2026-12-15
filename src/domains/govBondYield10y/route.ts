@@ -1,5 +1,6 @@
 import { Router } from 'ultimate-express';
-import { ingestGovBondYield10y } from '@/domains/govBondYield10y/controller';
+import { ingestMonthlyGovBondYield10y } from '@/domains/govBondYield10y/service';
+import { ingestHandler } from '@/shared/ingestHandler';
 import { forceIngestBodySchema } from '@/shared/openapiSchemas';
 import { registry } from '@/adapters/swagger/registry';
 
@@ -23,6 +24,15 @@ registry.registerPath({
   },
 });
 
-router.post('/gov-bond-yield-10y', ingestGovBondYield10y);
+router.post(
+  '/gov-bond-yield-10y',
+  ingestHandler(ingestMonthlyGovBondYield10y, {
+    takesForce: true,
+    failed: 'Failed to fetch 10-year gov bond secondary market yield data from CBC.',
+    done: 'Ingested 10-year gov bond secondary market yield data',
+    unit: 'months',
+    logLabel: 'Gov bond yield ingestion failed:',
+  })
+);
 
 export default router;

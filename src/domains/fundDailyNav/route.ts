@@ -1,5 +1,6 @@
 import { Router } from 'ultimate-express';
-import { ingestFundDailyNavController } from '@/domains/fundDailyNav/controller';
+import { ingestFundDailyNav } from '@/domains/fundDailyNav/service';
+import { ingestHandler } from '@/shared/ingestHandler';
 import { forceIngestBodySchema } from '@/shared/openapiSchemas';
 import { registry } from '@/adapters/swagger/registry';
 
@@ -23,6 +24,15 @@ registry.registerPath({
   },
 });
 
-router.post('/fund-daily-nav', ingestFundDailyNavController);
+router.post(
+  '/fund-daily-nav',
+  ingestHandler(ingestFundDailyNav, {
+    takesForce: true,
+    failed: 'Failed to fetch fund daily NAV data from SITCA.',
+    done: 'Ingested fund daily NAV data',
+    unit: 'points',
+    logLabel: 'Fund daily NAV ingestion failed:',
+  })
+);
 
 export default router;
