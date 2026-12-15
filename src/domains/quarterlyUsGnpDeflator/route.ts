@@ -1,5 +1,6 @@
 import { Router } from 'ultimate-express';
-import { ingestQuarterlyUsGnpDeflatorHandler } from '@/domains/quarterlyUsGnpDeflator/controller';
+import { ingestQuarterlyUsGnpDeflator } from '@/domains/quarterlyUsGnpDeflator/service';
+import { ingestHandler } from '@/shared/ingestHandler';
 import { registry } from '@/adapters/swagger/registry';
 
 const router = Router();
@@ -18,6 +19,15 @@ registry.registerPath({
   },
 });
 
-router.post('/quarterly-us-gnp-deflator', ingestQuarterlyUsGnpDeflatorHandler);
+router.post(
+  '/quarterly-us-gnp-deflator',
+  ingestHandler(ingestQuarterlyUsGnpDeflator, {
+    takesForce: false,
+    failed: 'Failed to fetch GNP deflator data from FRED.',
+    done: 'Rebuilt US GNP deflator series',
+    unit: 'quarters',
+    logLabel: 'US GNP deflator ingestion failed:',
+  })
+);
 
 export default router;

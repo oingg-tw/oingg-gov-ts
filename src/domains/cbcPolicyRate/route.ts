@@ -1,5 +1,6 @@
 import { Router } from 'ultimate-express';
-import { ingestCbcPolicyRateHandler } from '@/domains/cbcPolicyRate/controller';
+import { ingestCbcPolicyRate } from '@/domains/cbcPolicyRate/service';
+import { ingestHandler } from '@/shared/ingestHandler';
 import { forceIngestBodySchema } from '@/shared/openapiSchemas';
 import { registry } from '@/adapters/swagger/registry';
 
@@ -23,6 +24,15 @@ registry.registerPath({
   },
 });
 
-router.post('/cbc-policy-rate', ingestCbcPolicyRateHandler);
+router.post(
+  '/cbc-policy-rate',
+  ingestHandler(ingestCbcPolicyRate, {
+    takesForce: true,
+    failed: 'Failed to fetch central bank policy rate data from CBC.',
+    done: 'Ingested CBC policy rate changes',
+    unit: 'rate-change events',
+    logLabel: 'CBC policy rate ingestion failed:',
+  })
+);
 
 export default router;

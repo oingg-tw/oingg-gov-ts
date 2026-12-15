@@ -1,5 +1,6 @@
-import { Router, type Request, type Response, type NextFunction } from 'ultimate-express';
+import { Router } from 'ultimate-express';
 import { ingestUsPolicyRate } from '@/domains/usPolicyRate/service';
+import { ingestHandler } from '@/shared/ingestHandler';
 import { registry } from '@/adapters/swagger/registry';
 
 const router = Router();
@@ -18,17 +19,15 @@ registry.registerPath({
   },
 });
 
-router.post('/us-policy-rate', async (_req: Request, res: Response, next: NextFunction) => {
-  try {
-    const result = await ingestUsPolicyRate();
-    if (!result.success) {
-      return res.status(502).json({ message: 'Failed to fetch US federal funds target rate from FRED.', error: result.error });
-    }
-    res.status(200).json({ message: `Rebuilt US policy rate changes: ${result.totalPoints} events.`, ...result });
-  } catch (error) {
-    console.error('US policy rate ingestion failed:', error);
-    next(error);
-  }
-});
+router.post(
+  '/us-policy-rate',
+  ingestHandler(ingestUsPolicyRate, {
+    takesForce: false,
+    failed: 'Failed to fetch US federal funds target rate from FRED.',
+    done: 'Rebuilt US policy rate changes',
+    unit: 'events',
+    logLabel: 'US policy rate ingestion failed:',
+  })
+);
 
 export default router;

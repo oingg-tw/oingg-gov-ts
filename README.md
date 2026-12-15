@@ -63,6 +63,7 @@ src/
     bronzeRun.ts          # opens the bronze context for one ingest request
     middleware.ts         # TASK_SECRET check
     rateLimiter.ts        # per-dataset rate limit and in-flight lock
+    ingestHandler.ts      # the HTTP handler every ingest route uses: reads force, answers 400/502/200
     upsertRows.ts         # same-key overwrite (insert new keys, update changed rows)
     ingestDatasets.ts     # job path → dataset (export view name), for bronze labels and replays
     postDeployCompare.ts  # natural keys for scripts/postDeployCompare.ts
@@ -72,8 +73,7 @@ src/
   domains/
     system/root.ts        # health check (GET /)
     <domain>/             # one folder per dataset:
-      route.ts              #   Express router + OpenAPI registration
-      controller.ts         #   HTTP layer: parse request, call service, shape response (a few domains do this in route.ts)
+      route.ts              #   Express router + OpenAPI registration; the handler comes from shared/ingestHandler.ts
       service.ts            #   fetch from source → parse → persist, and record the run in ingestion_runs
       parser.ts             #   raw source data -> typed rows
       types.ts              #   domain-specific types

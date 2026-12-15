@@ -1,5 +1,6 @@
 import { Router } from 'ultimate-express';
-import { ingestQuarterlyGdpExpenditureController } from '@/domains/quarterlyGdpExpenditure/controller';
+import { ingestQuarterlyGdpExpenditure } from '@/domains/quarterlyGdpExpenditure/service';
+import { ingestHandler } from '@/shared/ingestHandler';
 import { forceIngestBodySchema } from '@/shared/openapiSchemas';
 import { registry } from '@/adapters/swagger/registry';
 
@@ -23,6 +24,15 @@ registry.registerPath({
   },
 });
 
-router.post('/quarterly-gdp-expenditure', ingestQuarterlyGdpExpenditureController);
+router.post(
+  '/quarterly-gdp-expenditure',
+  ingestHandler(ingestQuarterlyGdpExpenditure, {
+    takesForce: true,
+    failed: 'Failed to fetch GDP by expenditure from DGBAS.',
+    done: 'Ingested GDP by expenditure',
+    unit: 'rows',
+    logLabel: 'GDP by expenditure ingestion failed:',
+  })
+);
 
 export default router;
