@@ -1,0 +1,172 @@
+import { readFileSync } from 'node:fs';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+
+// 18 支匯入端點的回應：狀態碼、訊息、收不收 force。排程只看狀態碼，訊息和 log 前綴是查問題時看的。
+type Handler = (req: { body?: unknown }, res: FakeRes, next: (error?: unknown) => void) => Promise<unknown>;
+const { handlers, ingest } = vi.hoisted(() => ({ handlers: new Map<string, Handler>(), ingest: vi.fn() }));
+
+vi.mock('ultimate-express', () => ({
+  Router: () => ({ post: (path: string, ...chain: Handler[]) => handlers.set(path, chain.at(-1)!), use: () => {} }),
+}));
+vi.mock('@/domains/govBondYield10y/service', () => ({ ingestMonthlyGovBondYield10y: ingest }));
+vi.mock('@/domains/monthlyFiveMajorBankRate/service', () => ({ ingestMonthlyFiveMajorBankRate: ingest }));
+vi.mock('@/domains/monthlyMonetaryAggregate/service', () => ({ ingestMonthlyMonetaryAggregate: ingest }));
+vi.mock('@/domains/dailyUsdTwdRate/service', () => ({ ingestDailyUsdTwdRate: ingest }));
+vi.mock('@/domains/monthlyStockMarketSummary/service', () => ({ ingestMonthlyStockMarketSummary: ingest }));
+vi.mock('@/domains/cbcPolicyRate/service', () => ({ ingestCbcPolicyRate: ingest }));
+vi.mock('@/domains/monthlyMoneyMarketRate/service', () => ({ ingestMonthlyMoneyMarketRate: ingest }));
+vi.mock('@/domains/usPolicyRate/service', () => ({ ingestUsPolicyRate: ingest }));
+vi.mock('@/domains/ecbPolicyRate/service', () => ({ ingestEcbPolicyRate: ingest }));
+vi.mock('@/domains/quarterlyUsGnpDeflator/service', () => ({ ingestQuarterlyUsGnpDeflator: ingest }));
+vi.mock('@/domains/monthlyCpi/service', () => ({ ingestMonthlyCpi: ingest }));
+vi.mock('@/domains/monthlyUnemploymentRate/service', () => ({ ingestMonthlyUnemploymentRate: ingest }));
+vi.mock('@/domains/quarterlyGdp/service', () => ({ ingestQuarterlyGdp: ingest }));
+vi.mock('@/domains/quarterlyGdpExpenditure/service', () => ({ ingestQuarterlyGdpExpenditure: ingest }));
+vi.mock('@/domains/monthlyBusinessCycleIndicator/service', () => ({ ingestMonthlyBusinessCycleIndicator: ingest }));
+vi.mock('@/domains/businessCycleReferenceDate/service', () => ({ ingestBusinessCycleReferenceDate: ingest }));
+vi.mock('@/domains/fundBasicInfo/service', () => ({ ingestFundBasicInfo: ingest }));
+vi.mock('@/domains/fundDailyNav/service', () => ({ ingestFundDailyNav: ingest }));
+
+// 不載入 @/routes：那邊的 bronzeRun 會連帶建 Prisma，測試環境沒有 DATABASE_URL
+import '@/domains/govBondYield10y/route';
+import '@/domains/monthlyFiveMajorBankRate/route';
+import '@/domains/monthlyMonetaryAggregate/route';
+import '@/domains/dailyUsdTwdRate/route';
+import '@/domains/monthlyStockMarketSummary/route';
+import '@/domains/cbcPolicyRate/route';
+import '@/domains/monthlyMoneyMarketRate/route';
+import '@/domains/usPolicyRate/route';
+import '@/domains/ecbPolicyRate/route';
+import '@/domains/quarterlyUsGnpDeflator/route';
+import '@/domains/monthlyCpi/route';
+import '@/domains/monthlyUnemploymentRate/route';
+import '@/domains/quarterlyGdp/route';
+import '@/domains/quarterlyGdpExpenditure/route';
+import '@/domains/monthlyBusinessCycleIndicator/route';
+import '@/domains/businessCycleReferenceDate/route';
+import '@/domains/fundBasicInfo/route';
+import '@/domains/fundDailyNav/route';
+
+interface FakeRes {
+  statusCode: number;
+  body: unknown;
+  status: (code: number) => FakeRes;
+  json: (body: unknown) => FakeRes;
+}
+const fakeRes = (): FakeRes => {
+  const res: FakeRes = {
+    statusCode: 0,
+    body: undefined,
+    status: (code) => ((res.statusCode = code), res),
+    json: (body) => ((res.body = body), res),
+  };
+  return res;
+};
+const call = async (path: string, body?: unknown) => {
+  const res = fakeRes();
+  const next = vi.fn();
+  await handlers.get(path)!({ body }, res, next);
+  return { res, next };
+};
+
+// [路徑, 502 訊息, 200 訊息開頭, 筆數單位, console.error 前綴]
+const upsertRoutes = [
+  ['/gov-bond-yield-10y', 'Failed to fetch 10-year gov bond secondary market yield data from CBC.', 'Ingested 10-year gov bond secondary market yield data', 'months', 'Gov bond yield ingestion failed:'],
+  ['/five-major-bank-rate', 'Failed to fetch five-major-bank deposit and base lending rates from CBC.', 'Ingested five-major-bank rates', 'months', 'Five major bank rate ingestion failed:'],
+  ['/monthly-monetary-aggregate', 'Failed to fetch monetary aggregate data from CBC.', 'Ingested monetary aggregates (M1A/M1B/M2)', 'months', 'Monetary aggregate ingestion failed:'],
+  ['/daily-usd-twd-rate', 'Failed to fetch USD/TWD exchange rate data from CBC.', 'Ingested USD/TWD daily rates', 'trading days', 'USD/TWD rate ingestion failed:'],
+  ['/monthly-stock-market-summary', 'Failed to fetch stock market summary data from CBC.', 'Ingested monthly stock market summary', 'months', 'Stock market summary ingestion failed:'],
+  ['/cbc-policy-rate', 'Failed to fetch central bank policy rate data from CBC.', 'Ingested CBC policy rate changes', 'rate-change events', 'CBC policy rate ingestion failed:'],
+  ['/monthly-money-market-rate', 'Failed to fetch money market interest rates from CBC.', 'Ingested money market interest rates', 'rows', 'Money market rate ingestion failed:'],
+  ['/monthly-cpi', 'Failed to fetch CPI data from DGBAS.', 'Ingested monthly CPI data', 'points', 'Monthly CPI ingestion failed:'],
+  ['/monthly-unemployment-rate', 'Failed to fetch unemployment rate data from DGBAS.', 'Ingested monthly unemployment rate data', 'points', 'Monthly unemployment rate ingestion failed:'],
+  ['/quarterly-gdp', 'Failed to fetch GDP data from DGBAS.', 'Ingested quarterly GDP data', 'points', 'Quarterly GDP ingestion failed:'],
+  ['/quarterly-gdp-expenditure', 'Failed to fetch GDP by expenditure from DGBAS.', 'Ingested GDP by expenditure', 'rows', 'GDP by expenditure ingestion failed:'],
+  ['/monthly-business-cycle-indicator', 'Failed to fetch business cycle indicator data from NDC.', 'Ingested monthly business cycle indicator data', 'points', 'Monthly business cycle indicator ingestion failed:'],
+  ['/fund-basic-info', 'Failed to fetch fund basic info data from SITCA.', 'Ingested fund basic info data', 'points', 'Fund basic info ingestion failed:'],
+  ['/fund-daily-nav', 'Failed to fetch fund daily NAV data from SITCA.', 'Ingested fund daily NAV data', 'points', 'Fund daily NAV ingestion failed:'],
+] as const;
+const rebuildRoutes = [
+  ['/quarterly-us-gnp-deflator', 'Failed to fetch GNP deflator data from FRED.', 'Rebuilt US GNP deflator series', 'quarters', 'US GNP deflator ingestion failed:'],
+  ['/us-policy-rate', 'Failed to fetch US federal funds target rate from FRED.', 'Rebuilt US policy rate changes', 'events', 'US policy rate ingestion failed:'],
+  ['/ecb-policy-rate', 'Failed to fetch ECB key interest rates from the ECB Data Portal.', 'Rebuilt ECB policy rate changes', 'events', 'ECB policy rate ingestion failed:'],
+  ['/business-cycle-reference-date', 'Failed to fetch business cycle reference dates from NDC.', 'Rebuilt business cycle reference dates', 'cycles', 'Business cycle reference date ingestion failed:'],
+] as const;
+
+const failure = { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: 'HTTP 502' };
+const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});
+beforeEach(() => vi.clearAllMocks());
+
+describe('ingest routes', () => {
+  it('every scheduled path has exactly one handler', () => {
+    const scheduled = [...readFileSync('scripts/scheduler.config.ts', 'utf-8').matchAll(/path: '\/api\/ingest(\/[a-z0-9-]+)'/g)].map((m) => m[1]);
+    expect([...handlers.keys()].sort()).toEqual(scheduled.sort());
+    expect([...upsertRoutes, ...rebuildRoutes].map((r) => r[0]).sort()).toEqual(scheduled.sort());
+  });
+
+  describe.each(upsertRoutes)('%s (upsert, takes force)', (path, failed, done, unit, logLabel) => {
+    it('defaults force to false and summarises the counts', async () => {
+      const result = { success: true, totalPoints: 10, fetched: 3, skipped: 7 };
+      ingest.mockResolvedValue(result);
+      const { res } = await call(path);
+      expect(ingest).toHaveBeenCalledWith(false);
+      expect(res.statusCode).toBe(200);
+      expect(res.body).toEqual({ message: `${done}: 3 fetched, 7 skipped (of 10 ${unit} total).`, ...result });
+    });
+
+    it('passes force through', async () => {
+      ingest.mockResolvedValue({ success: true, totalPoints: 1, fetched: 1, skipped: 0 });
+      await call(path, { force: true });
+      expect(ingest).toHaveBeenCalledWith(true);
+    });
+
+    it('rejects a malformed body without ingesting', async () => {
+      const { res } = await call(path, { force: 'yes' });
+      expect(ingest).not.toHaveBeenCalled();
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toMatchObject({ message: 'Invalid request body.', errors: expect.any(Object) });
+    });
+
+    it('answers 502 when the source fails', async () => {
+      ingest.mockResolvedValue(failure);
+      const { res } = await call(path);
+      expect(res.statusCode).toBe(502);
+      expect(res.body).toEqual({ message: failed, error: 'HTTP 502' });
+    });
+
+    it('logs and forwards a thrown error', async () => {
+      const error = new Error('db down');
+      ingest.mockRejectedValue(error);
+      const { res, next } = await call(path);
+      expect(next).toHaveBeenCalledWith(error);
+      expect(errorLog).toHaveBeenCalledWith(logLabel, error);
+      expect(res.statusCode).toBe(0);
+    });
+  });
+
+  describe.each(rebuildRoutes)('%s (rebuild, no body)', (path, failed, done, unit, logLabel) => {
+    it('ignores the body and reports the total', async () => {
+      const result = { success: true, totalPoints: 10 };
+      ingest.mockResolvedValue(result);
+      const { res } = await call(path, { force: 'yes' });
+      expect(ingest).toHaveBeenCalledWith();
+      expect(res.statusCode).toBe(200);
+      expect(res.body).toEqual({ message: `${done}: 10 ${unit}.`, ...result });
+    });
+
+    it('answers 502 when the source fails', async () => {
+      ingest.mockResolvedValue(failure);
+      const { res } = await call(path);
+      expect(res.statusCode).toBe(502);
+      expect(res.body).toEqual({ message: failed, error: 'HTTP 502' });
+    });
+
+    it('logs and forwards a thrown error', async () => {
+      const error = new Error('db down');
+      ingest.mockRejectedValue(error);
+      const { next } = await call(path);
+      expect(next).toHaveBeenCalledWith(error);
+      expect(errorLog).toHaveBeenCalledWith(logLabel, error);
+    });
+  });
+});
