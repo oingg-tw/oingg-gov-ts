@@ -48,10 +48,6 @@ updates:
           - "minor"
           - "patch"
     ignore:
-      # 執行期是 ultimate-express，而 ultimate-express 自己依賴 @types/express ^4.17.25（2.2.1 時 2026-10-13
-      # 核對 node_modules，2.2.4 在 2026-12-06 再核一次，還是一樣）。型別升到 5 會描述一個執行期沒有的 API。等 ultimate-express 改依賴 5 再拿掉。
-      - dependency-name: "@types/express"
-        update-types: ["version-update:semver-major"]
       # @types/node 的 major 跟執行期的 Node 一起鎖住（Dockerfile、CI 都是 Node 26）。型別比執行期新，
       # 程式碼用到執行期沒有的 API 也照樣通過型別檢查，要到正式環境才爆。2026-10-13 第一輪就開了
       # #14「@types/node 22 → 26」，這條就是為它加的。Node 升 major 時，三處（Dockerfile、CI、@types/node）
