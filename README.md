@@ -388,8 +388,8 @@ It reads the keys from Secret Manager in oingg-business and prints neither them 
 token, and it copies the production record into the DEV ledger. The step may fail without
 blocking the deploy, so check its output. If it failed, rerun the same command locally with
 your own gcloud login; the production record is not duplicated. Only production deploys are
-recorded: gov has no DEV Cloud Run service. The tool is a verbatim copy of
-oingg-business-rust's (8c3f2fb); change it there first.
+recorded: gov has no DEV Cloud Run service. The tool is a copy of oingg-business-rust's
+(its header names the commit); change it there first.
 
 ## Production memory headroom
 
