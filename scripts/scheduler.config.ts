@@ -29,6 +29,9 @@
  * （見 README 的告警段落）。2026-11-22 管理站轉使用者的話再核一次（重複拉大量資料、沒效果的要拿掉）：頻率都不用改，
  * 改的是抓法。主計總處三個 XML 原本不壓縮下載（CPI 一份 15.8MB），改要 gzip（1.1MB）；ECB 改抓調整日序列，四支的回應從
  * 約 2MB 降到 14KB，銅層只在利率調整時才多存一份。理由見 adapters/dgbas/client.ts、domains/ecbPolicyRate/parser.ts。
+ * - 2026-12-19 清晨這批改成每分鐘一支、排在 03:02～03:18（原本每 5 分鐘一支，03:02～05:22）：每支只跑 1～30 秒，
+ *   但 Neon 每次被叫醒至少醒 5 分鐘，5 分鐘一支等於整段都醒著等下一支（12-07～12-18 平均每天因此醒約 57 分鐘）。
+ *   管理站轉使用者「server 開著沒做事只是在等待」的盤點。每支都比原本早，資料不會變慢；排程還是 18 支，沒有合併。
  * - fund-daily-nav 每天 22:00：SITCA 的 nav.csv 是 T 日晚間陸續發布，22:00 抓到的是 T 日部分
  *   （實測 2026-09-21 當天 467 檔）；檔案本身是 2 個交易日的滾動窗口，隔天 22:00 那次會把 T 日補齊
  *   （09-18 最後是 4445 檔），所以不用另外排隔天早上的補抓。
@@ -72,40 +75,39 @@ export const schedulerConfig = {
     // dailyUsdTwdRate/route.ts）。週一到週六打，月報哪天出來隔天清晨就進來（2026-10-30 起每天打，
     // 2026-11-14 起週日不打，理由見檔頭）。
     { name: 'gov-bond-yield-10y-daily', path: '/api/ingest/gov-bond-yield-10y', schedule: '2 3 * * 1-6' },
-    { name: 'five-major-bank-rate-daily', path: '/api/ingest/five-major-bank-rate', schedule: '57 3 * * 1-6' },
-    { name: 'monthly-monetary-aggregate-daily', path: '/api/ingest/monthly-monetary-aggregate', schedule: '37 3 * * 1-6' },
-    { name: 'daily-usd-twd-rate-daily', path: '/api/ingest/daily-usd-twd-rate', schedule: '42 3 * * 1-6' },
-    { name: 'monthly-stock-market-summary-daily', path: '/api/ingest/monthly-stock-market-summary', schedule: '52 3 * * 1-6' },
-    { name: 'cbc-policy-rate-daily', path: '/api/ingest/cbc-policy-rate', schedule: '2 5 * * 1-6' },
+    { name: 'five-major-bank-rate-daily', path: '/api/ingest/five-major-bank-rate', schedule: '12 3 * * 1-6' },
+    { name: 'monthly-monetary-aggregate-daily', path: '/api/ingest/monthly-monetary-aggregate', schedule: '8 3 * * 1-6' },
+    { name: 'daily-usd-twd-rate-daily', path: '/api/ingest/daily-usd-twd-rate', schedule: '9 3 * * 1-6' },
+    { name: 'monthly-stock-market-summary-daily', path: '/api/ingest/monthly-stock-market-summary', schedule: '11 3 * * 1-6' },
+    { name: 'cbc-policy-rate-daily', path: '/api/ingest/cbc-policy-rate', schedule: '14 3 * * 1-6' },
     // 貨幣市場利率（EG41M01en）2026-11-23 加：網頁前端用商業本票等短期利率跟十年期公債算長短天期利差。同屬月報系列，
-    // 節奏同上。03:32 是空檔（03:27 週二基金基本資料、03:33 每月 1 日景氣峰谷、03:37 貨幣總計數）。
-    { name: 'monthly-money-market-rate-daily', path: '/api/ingest/monthly-money-market-rate', schedule: '32 3 * * 1-6' },
+    // 節奏同上。
+    { name: 'monthly-money-market-rate-daily', path: '/api/ingest/monthly-money-market-rate', schedule: '7 3 * * 1-6' },
     // 美國政策利率跟 cbc-policy-rate 一樣週一到週六都跑：FOMC 一年只開 8 次，但決議當天就該反映，
-    // 而三個 CSV 都很小。05:12 是空檔（05:02 是 cbc-policy-rate）。
-    { name: 'us-policy-rate-daily', path: '/api/ingest/us-policy-rate', schedule: '12 5 * * 1-6' },
+    // 而三個 CSV 都很小。
+    { name: 'us-policy-rate-daily', path: '/api/ingest/us-policy-rate', schedule: '15 3 * * 1-6' },
     // 歐洲央行，同樣週一到週六都跑：ECB 管理委員會一年約 8 次貨幣政策會議，決議當天（台北時間晚上）
-    // 公布，隔天早上 05:22 抓到。四支序列都是小檔案。05:22 是空檔（05:02 央行、05:12 美國）。
-    { name: 'ecb-policy-rate-daily', path: '/api/ingest/ecb-policy-rate', schedule: '22 5 * * 1-6' },
+    // 公布，隔天清晨抓到。四支序列都是小檔案。
+    { name: 'ecb-policy-rate-daily', path: '/api/ingest/ecb-policy-rate', schedule: '16 3 * * 1-6' },
     // FRED（美國聯準會）——BEA 每月底發布/修正 GDP，FRED 當天更新；這支每次整批重建
     // （見 quarterlyUsGnpDeflator/service.ts），所以修正值自然進來。
-    { name: 'quarterly-us-gnp-deflator-daily', path: '/api/ingest/quarterly-us-gnp-deflator', schedule: '47 3 * * 1-6' },
+    { name: 'quarterly-us-gnp-deflator-daily', path: '/api/ingest/quarterly-us-gnp-deflator', schedule: '10 3 * * 1-6' },
     // 主計總處固定路徑 XML（ws.dgbas.gov.tw）
-    { name: 'monthly-cpi-daily', path: '/api/ingest/monthly-cpi', schedule: '7 3 * * 1-6' },
-    { name: 'monthly-unemployment-rate-daily', path: '/api/ingest/monthly-unemployment-rate', schedule: '12 3 * * 1-6' },
-    { name: 'quarterly-gdp-daily', path: '/api/ingest/quarterly-gdp', schedule: '17 3 * * 1-6' },
+    { name: 'monthly-cpi-daily', path: '/api/ingest/monthly-cpi', schedule: '3 3 * * 1-6' },
+    { name: 'monthly-unemployment-rate-daily', path: '/api/ingest/monthly-unemployment-rate', schedule: '4 3 * * 1-6' },
+    { name: 'quarterly-gdp-daily', path: '/api/ingest/quarterly-gdp', schedule: '5 3 * * 1-6' },
     // GDP 依支出分（名目、連鎖實質、平減指數）2026-11-23 加：網頁前端的 GDP 頁要各項目的實質成長率。跟上面那支同時發布。
-    // 04:02 是空檔（gov 03:02～05:40 的時段內）。
-    { name: 'quarterly-gdp-expenditure-daily', path: '/api/ingest/quarterly-gdp-expenditure', schedule: '2 4 * * 1-6' },
+    { name: 'quarterly-gdp-expenditure-daily', path: '/api/ingest/quarterly-gdp-expenditure', schedule: '13 3 * * 1-6' },
     // 國發會景氣指標 ZIP（ws.ndc.gov.tw），官方每月 27 日發布新聞稿，但開放資料檔會晚一點才換
-    // （2026-10-28 03:22 抓到的還是舊檔）。
-    { name: 'monthly-business-cycle-indicator-daily', path: '/api/ingest/monthly-business-cycle-indicator', schedule: '22 3 * * 1-6' },
+    // （2026-10-28 清晨抓到的還是舊檔）。
+    { name: 'monthly-business-cycle-indicator-daily', path: '/api/ingest/monthly-business-cycle-indicator', schedule: '6 3 * * 1-6' },
     // 歷次景氣循環峰谷日期：不定期更新（國發會認定轉折點才補，幾年一次），十幾列。2026-11-12 使用者核准從每天
     // 改成每月 1 日：10/31 起每天抓 12 次都沒變，數據中台晚一個月拿到也沒差。
-    { name: 'business-cycle-reference-date-monthly', path: '/api/ingest/business-cycle-reference-date', schedule: '33 3 1 * *' },
+    { name: 'business-cycle-reference-date-monthly', path: '/api/ingest/business-cycle-reference-date', schedule: '18 3 1 * *' },
     // 投信投顧公會 CSV（www.sitca.org.tw）。2026-11-12 網頁前端請保留這兩份：analysis-ts 退役後目前沒人讀，
     // 但網站之後可能支援境內基金（持股、觀察清單），估值要用每日淨值。nav.csv 只有最近 2 個交易日、基本資料是
     // 固定網址的當月快照，漏抓都補不回來；盤點「沒人讀就停」時不要停這兩支。
-    { name: 'fund-basic-info-weekly', path: '/api/ingest/fund-basic-info', schedule: '27 3 * * 2' },
+    { name: 'fund-basic-info-weekly', path: '/api/ingest/fund-basic-info', schedule: '17 3 * * 2' },
     { name: 'fund-daily-nav-daily', path: '/api/ingest/fund-daily-nav', schedule: '2 22 * * *' },
   ] satisfies SchedulerJobConfig[],
 };
