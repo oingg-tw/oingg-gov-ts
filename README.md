@@ -331,7 +331,8 @@ How they are kept:
   `supplement_source`.
 - A replay applies the constants of the code it runs, and git keeps their history.
 
-A failed store does not stop the ingest. It logs an ERROR starting with
+A failed store does not stop the ingest, and neither does a failed `export.ingestion_runs`
+row (it holds the run's `raw_objects`). Both log an ERROR starting with
 `[bronze-write-failed]`, which the `bronze_write_failures` log metric counts per
 `dataset` (`scripts/log-metric-bronze-write-failures.yaml`).
 `scripts/alert-policy-bronze-write-failures.json` emails the same channel as the

@@ -129,7 +129,8 @@ const usesPrdDatabase = (): boolean => {
   }
 };
 
-const logWriteFailure = (dataset: string, url: string, error: string): void =>
+// 銅層紀錄寫不進去（GCS 的檔、或 ingestion_runs 那一列的 raw_objects）都記這一行，bronze_write_failures 告警照 dataset 算。
+export const logWriteFailure = (dataset: string, url: string, error: string): void =>
   console.error(JSON.stringify({ severity: 'ERROR', message: `[bronze-write-failed] ${dataset} ${url}：${error}`, dataset, source_url: url, error }));
 
 // download 要對任何 HTTP 狀態都回傳（不要遇到 4xx/5xx 就丟錯），錯誤回應也要存；要不要丟錯由呼叫端看 ok 決定。

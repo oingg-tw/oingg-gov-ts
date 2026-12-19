@@ -43,7 +43,12 @@ describe('recordIngestionRun', () => {
     db.ingestionRun.create.mockRejectedValueOnce(error);
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     await expect(recordIngestionRun({ dataset: 'v_quarterly_gdps', status: 'failed', dataDate: null, rowCount: 0 })).resolves.toBeUndefined();
-    expect(log).toHaveBeenCalledWith('Failed to record export.ingestion_runs:', error);
+    // 記成銅層寫入失敗（ERROR、固定開頭、帶 dataset），才會接到 bronze_write_failures 告警
+    expect(JSON.parse(log.mock.calls[0]![0] as string)).toMatchObject({
+      severity: 'ERROR',
+      message: '[bronze-write-failed] v_quarterly_gdps export.ingestion_runs：connection reset',
+      dataset: 'v_quarterly_gdps',
+    });
     log.mockRestore();
   });
 });
