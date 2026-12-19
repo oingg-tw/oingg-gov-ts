@@ -189,8 +189,16 @@ export const fetchUpstream = (url: string, ext: string, init?: RequestInit, comp
     url,
     ext,
     async () => {
-      const response = await fetch(url, init);
-      return { ok: response.ok, status: response.status, headers: response.headers, body: Buffer.from(await response.arrayBuffer()) };
+      try {
+        const response = await fetch(url, init);
+        return { ok: response.ok, status: response.status, headers: response.headers, body: Buffer.from(await response.arrayBuffer()) };
+      } catch (error) {
+        // Node 的 fetch 只說「fetch failed」，逾時、連線被重設、DNS 這些原因在 cause 裡；不帶出來，502 的 log 查不到根因
+        const cause = error instanceof Error ? error.cause : undefined;
+        if (!(cause instanceof Error)) throw error;
+        const code = (cause as NodeJS.ErrnoException).code;
+        throw new Error(`${(error as Error).message}: ${code ? `${code} ` : ''}${cause.message}`, { cause: error });
+      }
     },
     init?.method ?? 'GET',
     comparable

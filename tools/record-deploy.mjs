@@ -1,5 +1,5 @@
 // 部署完登記一筆部署紀錄（2026-10-29 使用者核准，管理站的版本發布管理第二階段；名稱 data-rust 定，詞彙表二之七節）。各服務照抄。
-// gov 2026-11-18 照抄業務中台 oingg-business-rust 8c3f2fb，只加了這一行；要改先改業務中台那份再抄回來。cloudbuild.yaml 的 record-deploy 步驟呼叫它。
+// gov 照抄業務中台 oingg-business-rust ef274b3（2026-11-18 起用，12-15 再對齊），只加了這一行；要改先改業務中台那份再抄回來。cloudbuild.yaml 的 record-deploy 步驟呼叫它。
 // 在有 git 歷史的地方、部署成功之後跑（本機上傳的 Cloud Build 沒有 .git）：先問業務中台「這個服務上次部署的 commit」，用
 // git log 算出上次以來的 commit，照 Conventional Commits 標出破壞性（標題的 `!` 或內文的 `BREAKING CHANGE:`），再 POST。
 // 金鑰從 Secret Manager 讀、ID token 用 gcloud 的身分，都不印出來。DEV 記在業務中台 DEV、PRD 記在 PRD。
@@ -44,8 +44,8 @@ export function compareToLog(commits) {
     .join('\n');
 }
 
-// 部署紀錄存在業務中台的庫裡（Go 與 Rust 共用，管理站經 Go 讀得到同一張表）。DEV 記在 Rust 自己的服務：Go 的服務清單沒有
-// business-rust（Go 不改，2026-10-29 使用者），Rust 的 /deploy-records 有（R5，2026-10-30）。PRD 同理記在 Rust PRD（2026-10-30 建好）。
+// 部署紀錄存在業務中台的庫裡，經 Rust 服務的 /deploy-records 寫入（R5，2026-10-30）。Go 退場前 Go 與 Rust 共用這張表，但 Go 的服務清單
+// 沒有 business-rust（Go 不改，2026-10-29 使用者），所以那時就記在 Rust。DEV、PRD 各記在自己的服務（PRD 2026-10-30 建好）。
 const URLS = {
   dev: 'https://oingg-business-rust-dev-xradmqyx5q-as.a.run.app',
   prd: 'https://oingg-business-rust-704437269028.asia-southeast1.run.app',

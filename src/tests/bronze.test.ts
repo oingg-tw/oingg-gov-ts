@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { Request, Response } from 'ultimate-express';
 import { withoutPreparedTime } from '@/adapters/cbc/index';
-import { currentRawObjects, keepUpstream, rawObjectName, runRawContext, type UpstreamResponse } from '@/shared/bronze';
+import { currentRawObjects, fetchUpstream, keepUpstream, rawObjectName, runRawContext, type UpstreamResponse } from '@/shared/bronze';
 import { bronzeRun } from '@/shared/bronzeRun';
 import { DATASET_BY_JOB, pickRunsToReplay } from '@/shared/ingestDatasets';
 import { createHash } from 'node:crypto';
@@ -162,6 +162,19 @@ describe('bronze layer', () => {
   it('refuses to replay a URL the run did not store', async () => {
     gcs.getObject.mockResolvedValue({ body: Buffer.from(''), contentType: 'text/csv', metadata: { source_url: 'https://example.com/other.csv', http_status: '200' } });
     await expect(inRun(() => keepUpstream(NAV_URL, 'csv', vi.fn()), ['gs://b/x.csv'])).rejects.toThrow('沒有存');
+  });
+
+  it('puts the network cause into a failed fetch so the 502 log shows the root cause', async () => {
+    const cause = Object.assign(new Error('Connect Timeout Error (attempted address: www.sitca.org.tw:443, timeout: 10000ms)'), { code: 'UND_ERR_CONNECT_TIMEOUT' });
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('fetch failed', { cause })));
+    try {
+      await expect(inRun(() => fetchUpstream(NAV_URL, 'csv'))).rejects.toThrow(
+        'fetch failed: UND_ERR_CONNECT_TIMEOUT Connect Timeout Error (attempted address: www.sitca.org.tw:443, timeout: 10000ms)'
+      );
+      expect(gcs.putObjectIfAbsent).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 
