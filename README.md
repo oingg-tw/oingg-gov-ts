@@ -331,7 +331,8 @@ How they are kept:
   `supplement_source`.
 - A replay applies the constants of the code it runs, and git keeps their history.
 
-A failed store does not stop the ingest. It logs an ERROR starting with
+A failed store does not stop the ingest, and neither does a failed `export.ingestion_runs`
+row (it holds the run's `raw_objects`). Both log an ERROR starting with
 `[bronze-write-failed]`, which the `bronze_write_failures` log metric counts per
 `dataset` (`scripts/log-metric-bronze-write-failures.yaml`).
 `scripts/alert-policy-bronze-write-failures.json` emails the same channel as the
@@ -408,8 +409,8 @@ Why the old config survived at all: the load was thinner than the schedule read.
 time only two jobs ran daily, and the rest were aligned to release dates spread across the
 month.
 
-Since 2026-10-30 the small CBC/DGBAS/NDC/FRED/ECB jobs run between 03:02 and 05:22, at
-least five minutes apart, so they share a warm instance in sequence rather than in
+Since 2026-10-30 the small CBC/DGBAS/NDC/FRED/ECB jobs run early each morning; since 2026-12-19 one a
+minute from 03:02 to 03:18 (five minutes apart before that), so they share a warm instance in sequence rather than in
 parallel; there have been fifteen of them since 2026-11-23. They ran every day at first
 and have skipped Sundays since 2026-11-22. The
 Saturday run stays so that a release from Friday evening is visible over the weekend;

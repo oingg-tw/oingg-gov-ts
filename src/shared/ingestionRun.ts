@@ -1,9 +1,11 @@
 import prisma from '@/adapters/prisma/index';
+import { logWriteFailure } from '@/shared/bronze';
 
 export type RunStatus = 'success' | 'failed';
 
 // 每次匯入（成功或失敗）都記一筆 export.ingestion_runs，約定見 schema.prisma 的 IngestionRun。
-// 這是輔助記帳：寫不進去只記 log，不能讓匯入本身失敗。revision、raw_objects 由 adapters/prisma 統一補上。
+// 寫不進去不讓匯入失敗（資料已經寫好，回 5xx 只會讓排程重打上游），但這一列存著這次的 raw_objects，
+// 少了它這次就不能從銅層重跑，所以記成銅層寫入失敗、接 bronze_write_failures 告警。revision、raw_objects 由 adapters/prisma 統一補上。
 export const recordIngestionRun = async (data: {
   dataset: string;
   status: RunStatus;
@@ -14,7 +16,7 @@ export const recordIngestionRun = async (data: {
   try {
     await prisma.ingestionRun.create({ data });
   } catch (error) {
-    console.error('Failed to record export.ingestion_runs:', error);
+    logWriteFailure(data.dataset, 'export.ingestion_runs', error instanceof Error ? error.message : String(error));
   }
 };
 
