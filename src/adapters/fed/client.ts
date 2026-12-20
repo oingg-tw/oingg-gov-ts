@@ -11,6 +11,11 @@ const OPEN_MARKET_PAGES = [
   'https://www.federalreserve.gov/monetarypolicy/openmarket_archive.htm',
 ];
 
+// 網站在 Cloudflare 後面，每次回應都在頁尾插一段腳本，裡面的 __CF$cv$params（ray id、時間）和 main.js?ray= 每次不同。
+// 銅層比「內容跟上次一樣」時要拿掉，不然天天都算新檔（2026-12-21 比過兩次回應，只差這兩處）。解析不讀這段。
+export const withoutCloudflareParams = (body: Buffer): string =>
+  body.toString('utf8').replace(/window\.__CF\$cv\$params=\{[^}]*\}|\?ray=[0-9a-f]+/g, '');
+
 export interface FedPage {
   html: string;
   lastModified: Date | null;
@@ -19,7 +24,7 @@ export interface FedPage {
 export const fetchOpenMarketPages = async (): Promise<FedPage[]> => {
   const pages: FedPage[] = [];
   for (const url of OPEN_MARKET_PAGES) {
-    const response = await fetchUpstream(url, 'html', { headers: { 'User-Agent': OUTBOUND_USER_AGENT } });
+    const response = await fetchUpstream(url, 'html', { headers: { 'User-Agent': OUTBOUND_USER_AGENT } }, withoutCloudflareParams);
     if (!response.ok) throw new Error(`聯準會網頁下載失敗：HTTP ${response.status}（${url}）`);
     pages.push({ html: response.body.toString('utf8'), lastModified: lastModifiedOf(response) });
   }

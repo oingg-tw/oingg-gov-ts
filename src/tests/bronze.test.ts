@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { Request, Response } from 'ultimate-express';
 import { withoutPreparedTime } from '@/adapters/cbc/index';
+import { withoutCloudflareParams } from '@/adapters/fed/client';
 import { currentRawObjects, fetchUpstream, keepUpstream, rawObjectName, runRawContext, type UpstreamResponse } from '@/shared/bronze';
 import { bronzeRun } from '@/shared/bronzeRun';
 import { DATASET_BY_JOB, pickRunsToReplay } from '@/shared/ingestDatasets';
@@ -132,6 +133,13 @@ describe('bronze layer', () => {
     expect(gcs.putObjectIfAbsent).not.toHaveBeenCalled();
     await fetchCbc(cbc('2026/11/12 上午 05:02:07', '2.125'));
     expect(gcs.putObjectIfAbsent).toHaveBeenCalledOnce();
+  });
+
+  it('compares Fed pages without the Cloudflare parameters injected into each response', () => {
+    const page = (ray: string, level = '4.00-4.25') => `<td>${level}</td><script>d.innerHTML="window.__CF$cv$params={r:'${ray}',t:'MTc5NzgwNjgzMg=='};var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=${ray}'";</script>`;
+    const compare = (text: string) => withoutCloudflareParams(Buffer.from(text));
+    expect(compare(page('a6d22fff0963ccc6'))).toBe(compare(page('a6d23cf1bdbb4880')));
+    expect(compare(page('a6d22fff0963ccc6'))).not.toBe(compare(page('a6d22fff0963ccc6', '4.25-4.50')));
   });
 
   it('refuses to fetch upstream from a local process connected to the PRD database, but still replays', async () => {
