@@ -4,7 +4,7 @@ import { Request, Response, NextFunction } from 'ultimate-express';
  * 保護 ingest 端點不被過度觸發。
  *
  * 這裡要擋的不是「陌生人打進來」（那是 requireTaskSecret 的工作，必須掛在這個 middleware 之前），
- * 而是「就算密鑰外洩、或排程本身異常狂打，也不會讓這台服務跟著無限次去打 CBC/主計總處/國發會/SITCA/FRED/ECB」——
+ * 而是「就算密鑰外洩、或排程本身異常狂打，也不會讓這台服務跟著無限次去打 CBC/主計總處/國發會/SITCA/BEA/聯準會/ECB」——
  * 那才是真正會導致這些外部資料源把我們的伺服器 IP 鎖起來的路徑。
  *
  * 用請求路徑當 key，讓每個 dataset 各自獨立限流，不會因為一個 dataset 在跑就卡住其他的。

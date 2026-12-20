@@ -7,9 +7,9 @@ style as its sibling
 limited to any one agency — any Taiwan government data source is fair game,
 and so are official statistics agencies abroad.
 
-18 ingest domains are live, all of them scheduled, drawing on 6 sources
-(CBC, DGBAS, NDC, SITCA, plus FRED and the ECB for US and euro-area
-series). Interactive docs at
+18 ingest domains are live, all of them scheduled, drawing on 7 sources
+(CBC, DGBAS, NDC, SITCA, plus BEA and the Federal Reserve for US series and
+the ECB for euro-area ones; the two US series came from FRED until 2026-12-21). Interactive docs at
 `/api-docs`. New domains get added one at a time, from whichever agency has
 the data; `docs/資料來源合規對照表.md` records each source's licence and the
 attribution it obliges.
@@ -57,7 +57,7 @@ src/
     swagger/              # OpenAPI registry (zod-to-openapi); each route.ts registers its own path
     gcs/                  # object storage for the bronze layer
     cbc/                  # fetchCbcItem(itemCode) — the one place that talks to the CBC API
-    <agency>/             # one folder per external data source: dgbas, ndc, sitca, fred, ecb
+    <agency>/             # one folder per external data source: dgbas, ndc, sitca, bea, fed, ecb
   shared/
     bronze.ts             # stores every upstream response before parsing; replays stored ones
     bronzeRun.ts          # opens the bronze context for one ingest request
@@ -92,7 +92,7 @@ agency has the data you need.
    anything — don't guess the schema from docs or the item name alone.
 2. If the source isn't CBC, add an adapter for it under `src/adapters/`
    following the pattern in `adapters/cbc/index.ts` (JSON API) or
-   `adapters/fred/client.ts` (fixed-path CSV).
+   `adapters/sitca/client.ts` (fixed-path CSV).
 3. Add a `src/domains/<domain>/` folder following the layout above.
 4. Add a Prisma model in `prisma/schema.prisma` (field naming / `@map`
    conventions should match oingg-mops-ts's schema), then write the migration
@@ -409,7 +409,7 @@ Why the old config survived at all: the load was thinner than the schedule read.
 time only two jobs ran daily, and the rest were aligned to release dates spread across the
 month.
 
-Since 2026-10-30 the small CBC/DGBAS/NDC/FRED/ECB jobs run early each morning; since 2026-12-19 one a
+Since 2026-10-30 the small CBC/DGBAS/NDC/BEA/Fed/ECB jobs run early each morning; since 2026-12-19 one a
 minute from 03:02 to 03:18 (five minutes apart before that), so they share a warm instance in sequence rather than in
 parallel; there have been fifteen of them since 2026-11-23. They ran every day at first
 and have skipped Sundays since 2026-11-22. The
