@@ -204,12 +204,12 @@ model DailyUsdTwdRate {
   @@schema("public")
 }
 
-/// 美國 GNP 隱含物價平減指數季資料，由 /api/ingest/quarterly-us-gnp-deflator 觸發向 FRED 固定路徑 CSV
-/// （fredgraph.csv?id=GNPDEF，見 adapters/fred/client.ts）抓取。gov-ts 第一個非台灣來源（2026-09-22
+/// 美國 GNP 隱含物價平減指數季資料，由 /api/ingest/quarterly-us-gnp-deflator 觸發向 BEA 抓 NIPA Table 1.1.9
+/// 第 27 行（見 adapters/bea/client.ts；2026-12-21 以前抓 FRED 的 GNPDEF，值相同）。gov-ts 第一個非台灣來源（2026-09-22
 /// 使用者裁定）。用途：數據中台的 Ohlson (1980) O-Score（原本是 analysis-ts，現在是 oingg-data-rust 的
 /// pit/reference.rs），SIZE 變數原文定義是 log(總資產 ÷ GNP 物價
 /// 指數)、指數以 1968 年 = 100，之前直接用新台幣千元總資產取 log，幣別跟物價水準差讓全市場 O-Score
-/// 系統性偏低；修正要靠這個序列跟 daily_usd_twd_rate。存 FRED 原值（2017 = 100），換基期到 1968 由
+/// 系統性偏低；修正要靠這個序列跟 daily_usd_twd_rate。存 BEA 原值（2017 = 100），換基期到 1968 由
 /// 下游做。每次 ingest 整批刪除重建（BEA 修正值會回頭改歷史，見 service.ts）。
 model QuarterlyUsGnpDeflator {
   year    Int // 西元年
@@ -225,15 +225,14 @@ model QuarterlyUsGnpDeflator {
   @@schema("public")
 }
 
-/// 美國聯邦基金目標利率的「調整事件」序列，由 /api/ingest/us-policy-rate 觸發向 FRED 抓取。
+/// 美國聯邦基金目標利率的「調整事件」序列，由 /api/ingest/us-policy-rate 觸發向聯準會網站抓取（見 adapters/fed/client.ts）。
 /// 跟 cbc_policy_rate 是對稱的一對（台灣／美國政策利率），刻意做成同一種形狀：每列一次調整生效日。
 ///
-/// Fed 在 2008-12-16 把制度從「單一目標值」改成「目標區間」，所以完整歷史要縫合三個 FRED 序列：
-/// DFEDTAR（1982-09-27 → 2008-12-15）＋ DFEDTARU/DFEDTARL（2008-12-16 起）。單一目標值那段把
-/// targetUpper 與 targetLower 存成同一個數字，讓下游一套欄位邏輯就能跨這條分界，不用自己判斷年份。
+/// Fed 在 2008-12-16 把制度從「單一目標值」改成「目標區間」。單一目標值那段把 targetUpper 與
+/// targetLower 存成同一個數字，讓下游一套欄位邏輯就能跨這條分界，不用自己判斷年份。存的是百分比數字（4.00 = 4.00%）。
 ///
-/// FRED 原始資料是每日持平值（值沒變的日子照樣出一列），parser 會 diff 相鄰值轉成事件；實測
-/// 9,577 + 6,495 個日資料點壓縮成約 190 次變動（2026-09-28）。存的是百分比數字（4.00 = 4.00%）。
+/// 1990-07-13 起約 110 筆每次從聯準會網站重建；之前的 76 筆（1982-09-27 起）聯準會網站沒有，是 2026-12-21
+/// 以前從 FRED 的 DFEDTAR 存的，留著不動（FRED 開始擋自動下載，見 usPolicyRate/service.ts）。
 model UsPolicyRate {
   effectiveDate DateTime @id @map("effective_date") @db.Date
 

@@ -50,7 +50,7 @@ const KEEP_ENCODED = /[*?[\]#\x00-\x1f\x7f]/g;
 const pathSegment = (segment: string): string =>
   decodeURIComponent(segment).replace(KEEP_ENCODED, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`);
 
-// <來源主機>/<端點路徑>/：查詢參數不進路徑，同一端點不同參數的請求（央行、FRED）共用這一層。
+// <來源主機>/<端點路徑>/：查詢參數不進路徑，同一端點不同參數的請求（央行）共用這一層。
 const endpointFolder = (url: string): string => {
   const { host, pathname } = new URL(url);
   return [host, ...pathname.split('/').filter(Boolean).map(pathSegment), ''].join('/');

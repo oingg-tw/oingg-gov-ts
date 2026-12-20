@@ -87,8 +87,8 @@ const upsertRoutes = [
   ['/fund-daily-nav', 'Failed to fetch fund daily NAV data from SITCA.', 'Ingested fund daily NAV data', 'points', 'Fund daily NAV ingestion failed:'],
 ] as const;
 const rebuildRoutes = [
-  ['/quarterly-us-gnp-deflator', 'Failed to fetch GNP deflator data from FRED.', 'Rebuilt US GNP deflator series', 'quarters', 'US GNP deflator ingestion failed:'],
-  ['/us-policy-rate', 'Failed to fetch US federal funds target rate from FRED.', 'Rebuilt US policy rate changes', 'events', 'US policy rate ingestion failed:'],
+  ['/quarterly-us-gnp-deflator', 'Failed to fetch GNP deflator data from BEA.', 'Rebuilt US GNP deflator series', 'quarters', 'US GNP deflator ingestion failed:'],
+  ['/us-policy-rate', 'Failed to fetch US federal funds target rate from the Federal Reserve.', 'Rebuilt US policy rate changes', 'events', 'US policy rate ingestion failed:'],
   ['/ecb-policy-rate', 'Failed to fetch ECB key interest rates from the ECB Data Portal.', 'Rebuilt ECB policy rate changes', 'events', 'ECB policy rate ingestion failed:'],
   ['/business-cycle-reference-date', 'Failed to fetch business cycle reference dates from NDC.', 'Rebuilt business cycle reference dates', 'cycles', 'Business cycle reference date ingestion failed:'],
 ] as const;

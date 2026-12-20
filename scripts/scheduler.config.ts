@@ -84,13 +84,13 @@ export const schedulerConfig = {
     // 節奏同上。
     { name: 'monthly-money-market-rate-daily', path: '/api/ingest/monthly-money-market-rate', schedule: '7 3 * * 1-6' },
     // 美國政策利率跟 cbc-policy-rate 一樣週一到週六都跑：FOMC 一年只開 8 次，但決議當天就該反映，
-    // 而三個 CSV 都很小。
+    // 而聯準會那兩頁都很小。
     { name: 'us-policy-rate-daily', path: '/api/ingest/us-policy-rate', schedule: '15 3 * * 1-6' },
     // 歐洲央行，同樣週一到週六都跑：ECB 管理委員會一年約 8 次貨幣政策會議，決議當天（台北時間晚上）
     // 公布，隔天清晨抓到。四支序列都是小檔案。
     { name: 'ecb-policy-rate-daily', path: '/api/ingest/ecb-policy-rate', schedule: '16 3 * * 1-6' },
-    // FRED（美國聯準會）——BEA 每月底發布/修正 GDP，FRED 當天更新；這支每次整批重建
-    // （見 quarterlyUsGnpDeflator/service.ts），所以修正值自然進來。
+    // BEA（美國經濟分析局）每月底發布/修正 GDP；這支每次整批重建（見 quarterlyUsGnpDeflator/service.ts），
+    // 所以修正值自然進來。
     { name: 'quarterly-us-gnp-deflator-daily', path: '/api/ingest/quarterly-us-gnp-deflator', schedule: '10 3 * * 1-6' },
     // 主計總處固定路徑 XML（ws.dgbas.gov.tw）
     { name: 'monthly-cpi-daily', path: '/api/ingest/monthly-cpi', schedule: '3 3 * * 1-6' },
