@@ -1,0 +1,353 @@
+{
+  "說明": "gov-ts 每支 export view 的來源名稱、政府資料開放平臺登記，以及看到的登記錯誤。給數據中台盤點網站出處的資料集名稱和提供機關用（2026-12-21 請求）。平臺欄位取自 data.gov.tw 目錄匯出（https://data.gov.tw/datasets/export/csv，2026-12-21 下載）和 https://data.gov.tw/api/v2/rest/dataset/<id>；來源名稱取自 2026-12-21 實際回應。export.ingestion_runs 不是資料 view，不列。",
+  "查核日期": "2026-12-21",
+  "欄位": {
+    "export_view": "export 下的 view 名",
+    "source_agency": "實際產製並放出檔案的機關",
+    "source_url": "gov 程式實際請求的網址",
+    "source_name": "來源回應裡自己寫的名稱（表名、檔名或標題）；來源沒寫就照實說沒有",
+    "platform_dataset_id": "data.gov.tw 資料集識別碼，沒登記是 null",
+    "platform_title": "平臺登記的資料集名稱",
+    "platform_publisher": "平臺登記的提供機關",
+    "platform_links_to": "平臺的資料下載網址和相關網址導向哪裡",
+    "same_url_as_platform": "gov 請求的網址跟平臺登記的下載網址是否逐字相同",
+    "registration_issues": "看到的登記錯誤或不一致（包括 gov 自己文件寫錯的）",
+    "notes": "其他要知道的"
+  },
+  "views": [
+    {
+      "export_view": "v_monthly_business_cycle_indicators",
+      "source_agency": "國家發展委員會",
+      "source_url": "https://ws.ndc.gov.tw/Download.ashx?u=LzAwMS9hZG1pbmlzdHJhdG9yLzEwL3JlbGZpbGUvNTc4MS82MzkyL2VhMjM1YmQ5LWQwNTItNGE2OS1hYmZjLWQ1Yzc4NWQzZDBlMi56aXA%3d&n=5pmv5rCj5oyH5qiZ5Y%2bK54eI6JmfLnppcA%3d%3d&icon=.zip",
+      "source_name": "景氣指標及燈號.zip（下載檔名，網址 n 參數解碼；檔案本身沒有表名）",
+      "platform_dataset_id": "6099",
+      "platform_title": "景氣指標及燈號",
+      "platform_publisher": "國家發展委員會",
+      "platform_links_to": { "download": "ws.ndc.gov.tw（同 source_url）", "related": "http://www.ndc.gov.tw/Content_List.aspx?n=A9DCC80FC8CC7601" },
+      "same_url_as_platform": true,
+      "registration_issues": [
+        "平臺的主要欄位說明在「、」處把欄名切斷：「批發」「零售及餐飲業營業額(十億元)」應為一欄；「建築物開工樓地板面積(住宅類住宅」「商業辦公」「工業倉儲)(千平方公尺)」應為一欄。"
+      ],
+      "notes": null
+    },
+    {
+      "export_view": "v_business_cycle_reference_dates",
+      "source_agency": "國家發展委員會",
+      "source_url": "https://ws.ndc.gov.tw/Download.ashx?u=LzAwMS9hZG1pbmlzdHJhdG9yLzEwL3JlbGZpbGUvMC85ODYyL2VkNWU3NDAwLTM3OGYtNDA3YS05NmZhLWQ2ZGJkMjI0MzJkMS5jc3Y%3d&n=5Y%2bw54Gj5q235qyh5pmv5rCj5b6q55Kw5bOw6LC35pel5pyfLmNzdg%3d%3d&icon=..csv",
+      "source_name": "台灣歷次景氣循環峰谷日期.csv（下載檔名；檔案本身沒有表名）",
+      "platform_dataset_id": "39486",
+      "platform_title": "台灣歷次景氣循環峰谷日期",
+      "platform_publisher": "國家發展委員會",
+      "platform_links_to": { "download": "ws.ndc.gov.tw（同 source_url）", "related": "https://www.ndc.gov.tw/Content_List.aspx?n=EB8094238F87553B" },
+      "same_url_as_platform": true,
+      "registration_issues": [
+        "資源說明寫「已提供最新版本，不再更新」、備註寫「不再更新」，但國發會 2025-02-05 已認定第 15 次谷底（2023 年 4 月），檔案沒有。",
+        "檔案第 14 次高峰寫 201401，國發會 2016-01-18 公告是 2014 年 10 月。"
+      ],
+      "notes": "上面兩處 gov 用國發會新聞稿補上和更正（src/domains/businessCycleReferenceDate/supplements.ts），view 的 supplemented_fields、supplement_source 標出哪些欄位不是檔案原值。"
+    },
+    {
+      "export_view": "v_monthly_cpis",
+      "source_agency": "行政院主計總處",
+      "source_url": "https://ws.dgbas.gov.tw/001/Upload/461/relfile/11525/230555/pr0101a1m.xml",
+      "source_name": "消費者物價基本分類指數（XML 的 Tab_NAME；Sender_NAME 是行政院主計總處）",
+      "platform_dataset_id": "6019",
+      "platform_title": "消費者物價基本分類指數",
+      "platform_publisher": "行政院主計總處",
+      "platform_links_to": { "download": "ws.dgbas.gov.tw（同 source_url）", "related": "https://nstatdb.dgbas.gov.tw/dgbasAll/webMain.aspx?sys=210&funid=A030101015" },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "總指數和 73 個細項在同一份檔。"
+    },
+    {
+      "export_view": "v_monthly_cpi_items",
+      "source_agency": "行政院主計總處",
+      "source_url": "https://ws.dgbas.gov.tw/001/Upload/461/relfile/11525/230555/pr0101a1m.xml",
+      "source_name": "消費者物價基本分類指數（同 v_monthly_cpis）",
+      "platform_dataset_id": "6019",
+      "platform_title": "消費者物價基本分類指數",
+      "platform_publisher": "行政院主計總處",
+      "platform_links_to": { "download": "ws.dgbas.gov.tw（同 source_url）", "related": "https://nstatdb.dgbas.gov.tw/dgbasAll/webMain.aspx?sys=210&funid=A030101015" },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "跟 v_monthly_cpis 同一次匯入、同一份檔；item_code 是 gov 定的代碼，不是官方代碼。"
+    },
+    {
+      "export_view": "v_monthly_unemployment_rates",
+      "source_agency": "行政院主計總處",
+      "source_url": "https://ws.dgbas.gov.tw/001/Upload/461/relfile/11525/230038/mp0101a07.xml",
+      "source_name": "XML 沒有表名（根元素 DataCollection，每列元素名「失業率」）",
+      "platform_dataset_id": "6637",
+      "platform_title": "人力資源調查失業率",
+      "platform_publisher": "行政院主計總處",
+      "platform_links_to": { "download": "ws.dgbas.gov.tw（同 source_url）", "related": null },
+      "same_url_as_platform": true,
+      "registration_issues": [
+        "平臺和檔案都沒寫有沒有季節調整；gov 從數字判斷是未季調（每年 7、8 月固定偏高）。"
+      ],
+      "notes": null
+    },
+    {
+      "export_view": "v_quarterly_gdps",
+      "source_agency": "行政院主計總處",
+      "source_url": "https://ws.dgbas.gov.tw/001/Upload/461/relfile/11525/230514/na8102a7q.xml",
+      "source_name": "國內生產毛額貢獻度依支出分-季（XML 的 Tab_NAME）",
+      "platform_dataset_id": "6803",
+      "platform_title": "國民所得統計-國內生產毛額貢獻度-依支出分-季",
+      "platform_publisher": "行政院主計總處",
+      "platform_links_to": { "download": "ws.dgbas.gov.tw（同 source_url）", "related": "https://nstatdb.dgbas.gov.tw/dgbasAll/webMain.aspx?sys=210&funid=A018102070" },
+      "same_url_as_platform": true,
+      "registration_issues": [
+        "平臺英文名寫 Gross National Income Statistics，把「國民所得統計」譯成國民所得毛額。",
+        "gov 自己的合規對照表原本寫「國民所得統計-GDP貢獻度-季」，跟平臺現在的名稱不同，2026-12-21 已改成平臺名稱。"
+      ],
+      "notes": null
+    },
+    {
+      "export_view": "v_quarterly_gdp_expenditures",
+      "source_agency": "行政院主計總處",
+      "source_url": "https://ws.dgbas.gov.tw/001/Upload/461/relfile/11525/230514/na8102a6q.xml",
+      "source_name": "國內生產毛額及平減指數依支出分-季(70年以後)-季（XML 的 Tab_NAME，結尾「-季」重複是原文）",
+      "platform_dataset_id": "6801",
+      "platform_title": "國民所得統計-國內生產毛額及平減指數依支出分-季(1981以後)",
+      "platform_publisher": "行政院主計總處",
+      "platform_links_to": { "download": "ws.dgbas.gov.tw（同 source_url）", "related": "https://nstatdb.dgbas.gov.tw/dgbasAll/webMain.aspx?sys=210&funid=A018102060" },
+      "same_url_as_platform": true,
+      "registration_issues": [
+        "平臺英文名只寫 chain-type volume measures（連鎖實質值），中文名只寫平減指數；檔案裡當期價格、連鎖實質值、平減指數三組都有。",
+        "資源說明寫「國民所得統計-國內生產毛額依支出分-季(1981以後)」，少了資料集名稱裡的「及平減指數」。",
+        "檔案表名用民國年「70年以後」，平臺名稱用西元「1981以後」。"
+      ],
+      "notes": null
+    },
+    {
+      "export_view": "v_fund_daily_navs",
+      "source_agency": "中華民國證券投資信託暨顧問商業同業公會",
+      "source_url": "https://www.sitca.org.tw/MemberK0000/F/03/nav.csv",
+      "source_name": "nav.csv（檔名；檔案本身沒有表名）",
+      "platform_dataset_id": "11109",
+      "platform_title": "證券投資信託基金每日淨值",
+      "platform_publisher": "金融監督管理委員會證券期貨局",
+      "platform_links_to": { "download": "www.sitca.org.tw（同 source_url）", "related": null },
+      "same_url_as_platform": true,
+      "registration_issues": [
+        "平臺登記的提供機關是證期局（識別碼前綴 A45020000D），檔案放在投信投顧公會網站、聯絡人信箱也是公會的。",
+        "gov 合規對照表原本寫提供機關是投信投顧公會，跟平臺登記不同，2026-12-21 已註明。"
+      ],
+      "notes": "數據中台目前不讀。"
+    },
+    {
+      "export_view": "v_fund_profiles",
+      "source_agency": "中華民國證券投資信託暨顧問商業同業公會",
+      "source_url": "https://www.sitca.org.tw/MemberK0000/F/03/43476投信投顧公會境內基金基本資料.csv",
+      "source_name": "43476投信投顧公會境內基金基本資料.csv（檔名；檔案本身沒有表名）",
+      "platform_dataset_id": "43476",
+      "platform_title": "投信投顧公會境內基金基本資料",
+      "platform_publisher": "金融監督管理委員會證券期貨局",
+      "platform_links_to": { "download": "www.sitca.org.tw（同 source_url）", "related": null },
+      "same_url_as_platform": true,
+      "registration_issues": [
+        "平臺登記的提供機關是證期局，資料集名稱卻是「投信投顧公會…」，檔案放在公會網站。",
+        "平臺備註寫 OAS API 說明文件 https://stat.fsc.gov.tw/api/swagger/openapi.json，但那個 API 查不到這個資料集（基金後台 2026-08-31 實測 404，見 oingg-fundclear-ts src/adapters/sitca/client.ts）。",
+        "gov 程式註解原本說平臺登記的下載網址不帶 www、會 DNS 失敗；現在平臺登記的已經是 www.sitca.org.tw，註解 2026-12-21 已更正。"
+      ],
+      "notes": "數據中台目前不讀。"
+    },
+    {
+      "export_view": "v_cbc_policy_rates",
+      "source_agency": "中央銀行",
+      "source_url": "https://cpx.cbc.gov.tw/API/DataAPI/Get?FileName=EG28D01en",
+      "source_name": "29.Interest Rates -A.Rates of Central Bank By Period（API 回應 meta.title；sender 是 Central Bank of the Republic of China (Taiwan)）",
+      "platform_dataset_id": "10783",
+      "platform_title": "中央銀行利率",
+      "platform_publisher": "中央銀行",
+      "platform_links_to": { "download": "https://www.cbc.gov.tw/public/data/OpenData/經研處/EG28D01.csv", "related": null },
+      "same_url_as_platform": false,
+      "registration_issues": [
+        "gov 合規對照表原本寫央行「未登記」，錯：平臺登記的是同一張表的中文 CSV，gov 打的是同一張表的英文 API。2026-12-21 已更正。"
+      ],
+      "notes": "內容核過相同：CSV 和 API 最後一筆都是 2024-03-22 重貼現 2.000、擔保放款融通 2.375、短期融通 4.250。"
+    },
+    {
+      "export_view": "v_daily_usd_twd_rates",
+      "source_agency": "中央銀行",
+      "source_url": "https://cpx.cbc.gov.tw/API/DataAPI/Get?FileName=EG51D01en",
+      "source_name": "31.Foreign Exchange Rates -A.Spot Exchange Rates and Interest Rates on Accommodations for Usance Letter of Credit By Period（API 回應 meta.title）",
+      "platform_dataset_id": "10818",
+      "platform_title": "美元即期匯率及遠期信用狀美金利率",
+      "platform_publisher": "中央銀行",
+      "platform_links_to": { "download": "https://www.cbc.gov.tw/public/data/OpenData/經研處/EG51D01.csv；…/EG51M01.csv", "related": null },
+      "same_url_as_platform": false,
+      "registration_issues": [],
+      "notes": "平臺登記的是同一張表的中文 CSV（日資料 EG51D01），gov 打英文 API。"
+    },
+    {
+      "export_view": "v_monthly_gov_bond_yields_10y",
+      "source_agency": "中央銀行",
+      "source_url": "https://cpx.cbc.gov.tw/API/DataAPI/Get?FileName=EG43M01en",
+      "source_name": "29.Interest Rates -G.Capital Market Interest Rates By Period（API 回應 meta.title）",
+      "platform_dataset_id": "10840",
+      "platform_title": "資本市場利率",
+      "platform_publisher": "中央銀行",
+      "platform_links_to": { "download": "https://www.cbc.gov.tw/public/data/OpenData/經研處/EG43M01.csv；…/EG43Y01.csv", "related": null },
+      "same_url_as_platform": false,
+      "registration_issues": [],
+      "notes": "只取十年期公債殖利率一欄；平臺登記的是同一張表的中文 CSV（月資料 EG43M01）。"
+    },
+    {
+      "export_view": "v_monthly_capital_market_rates",
+      "source_agency": "中央銀行",
+      "source_url": "https://cpx.cbc.gov.tw/API/DataAPI/Get?FileName=EG43M01en",
+      "source_name": "29.Interest Rates -G.Capital Market Interest Rates By Period（同 v_monthly_gov_bond_yields_10y）",
+      "platform_dataset_id": "10840",
+      "platform_title": "資本市場利率",
+      "platform_publisher": "中央銀行",
+      "platform_links_to": { "download": "https://www.cbc.gov.tw/public/data/OpenData/經研處/EG43M01.csv；…/EG43Y01.csv", "related": null },
+      "same_url_as_platform": false,
+      "registration_issues": [],
+      "notes": "跟 v_monthly_gov_bond_yields_10y 同一次匯入、同一份回應。"
+    },
+    {
+      "export_view": "v_monthly_money_market_rates",
+      "source_agency": "中央銀行",
+      "source_url": "https://cpx.cbc.gov.tw/API/DataAPI/Get?FileName=EG41M01en",
+      "source_name": "29.Interest Rates -F.Money Market Interest Rates By Period（API 回應 meta.title）",
+      "platform_dataset_id": "10832",
+      "platform_title": "貨幣市場利率",
+      "platform_publisher": "中央銀行",
+      "platform_links_to": { "download": "https://www.cbc.gov.tw/public/data/OpenData/經研處/EG41M01.csv；…/EG41Y01.csv", "related": null },
+      "same_url_as_platform": false,
+      "registration_issues": [],
+      "notes": "平臺登記的是同一張表的中文 CSV（月資料 EG41M01）。"
+    },
+    {
+      "export_view": "v_monthly_five_major_bank_rates",
+      "source_agency": "中央銀行",
+      "source_url": "https://cpx.cbc.gov.tw/API/DataAPI/Get?FileName=EG2BM01en",
+      "source_name": "29.Interest Rates-B.Rates by five major banks By Period（API 回應 meta.title）",
+      "platform_dataset_id": null,
+      "platform_title": null,
+      "platform_publisher": null,
+      "platform_links_to": null,
+      "same_url_as_platform": false,
+      "registration_issues": [
+        "這張表（五大銀行平均一個月、一年期存款牌告利率和基準放款利率）沒登記。央行網站上有同名中文 CSV（https://www.cbc.gov.tw/public/data/OpenData/經研處/EG2BM01.csv），但沒登記在平臺，資料停在 2019M01。"
+      ],
+      "notes": "平臺上最接近的是 10359「五大銀行存放款利率歷史月資料」（A13Rate.csv），那是五家銀行逐家的牌告利率，不是五家平均，不是同一份資料。"
+    },
+    {
+      "export_view": "v_monthly_monetary_aggregates",
+      "source_agency": "中央銀行",
+      "source_url": "https://cpx.cbc.gov.tw/API/DataAPI/Get?FileName=EF15M01en",
+      "source_name": "5.Monetary Aggregates-A.Averages of Daily Figures By Period（API 回應 meta.title）",
+      "platform_dataset_id": "6024",
+      "platform_title": "貨幣總計數",
+      "platform_publisher": "中央銀行",
+      "platform_links_to": { "download": "https://www.cbc.gov.tw/public/data/OpenData/經研處/EF15M01.csv；…/EF15Y01.csv；…/EF17M01.csv；…/EF17Y01.csv", "related": "http://www.cbc.gov.tw/content.asp?mp=1&CuItem=43023" },
+      "same_url_as_platform": false,
+      "registration_issues": [],
+      "notes": "平臺登記的是同一張表的中文 CSV（月資料 EF15M01，另含年資料和期底數 EF17）。"
+    },
+    {
+      "export_view": "v_monthly_monetary_aggregate_components",
+      "source_agency": "中央銀行",
+      "source_url": "https://cpx.cbc.gov.tw/API/DataAPI/Get?FileName=EF15M01en",
+      "source_name": "5.Monetary Aggregates-A.Averages of Daily Figures By Period（同 v_monthly_monetary_aggregates）",
+      "platform_dataset_id": "6024",
+      "platform_title": "貨幣總計數",
+      "platform_publisher": "中央銀行",
+      "platform_links_to": { "download": "https://www.cbc.gov.tw/public/data/OpenData/經研處/EF15M01.csv；…/EF15Y01.csv；…/EF17M01.csv；…/EF17Y01.csv", "related": "http://www.cbc.gov.tw/content.asp?mp=1&CuItem=43023" },
+      "same_url_as_platform": false,
+      "registration_issues": [],
+      "notes": "跟 v_monthly_monetary_aggregates 同一次匯入、同一份回應。"
+    },
+    {
+      "export_view": "v_monthly_stock_market_summaries",
+      "source_agency": "中央銀行",
+      "source_url": "https://cpx.cbc.gov.tw/API/DataAPI/Get?FileName=EG27M01en",
+      "source_name": "28.Stock Market -B.Transactions of Listed Stock and Stock Price By Period（API 回應 meta.title）",
+      "platform_dataset_id": "10804",
+      "platform_title": "股票市場統計-股票交易與股價指數",
+      "platform_publisher": "中央銀行",
+      "platform_links_to": { "download": "https://www.cbc.gov.tw/public/data/OpenData/經研處/EG27M01.csv；…/EG27Y01.csv", "related": null },
+      "same_url_as_platform": false,
+      "registration_issues": [],
+      "notes": "央行整理的上市股票成交和加權指數月資料；平臺登記的是同一張表的中文 CSV。"
+    },
+    {
+      "export_view": "v_quarterly_us_gnp_deflators",
+      "source_agency": "U.S. Bureau of Economic Analysis（美國經濟分析局）",
+      "source_url": "https://apps.bea.gov/iTable/core/data/app/GetSteps（POST，NIPA_Table_List=13）",
+      "source_name": "Table 1.1.9. Implicit Price Deflators for Gross Domestic Product，第 27 行 Gross national product",
+      "platform_dataset_id": null,
+      "platform_title": null,
+      "platform_publisher": null,
+      "platform_links_to": null,
+      "same_url_as_platform": null,
+      "registration_issues": [],
+      "notes": "美國政府著作，公有領域。2026-12-21 起改抓 BEA；之前經 FRED（GNPDEF）。"
+    },
+    {
+      "export_view": "v_us_policy_rates",
+      "source_agency": "Board of Governors of the Federal Reserve System（美國聯準會理事會）",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm；https://www.federalreserve.gov/monetarypolicy/openmarket_archive.htm",
+      "source_name": "頁面 Open Market Operations／Open Market Operations Archive；表名 FOMC's target federal funds rate or range, change (basis points) and level（archive 頁的表沒有表名）",
+      "platform_dataset_id": null,
+      "platform_title": null,
+      "platform_publisher": null,
+      "platform_links_to": null,
+      "same_url_as_platform": null,
+      "registration_issues": [],
+      "notes": "網站聲明公有領域、請標示理事會為來源。1990-07-13 以前的 76 列是之前從 FRED DFEDTAR 存的，聯準會網頁上沒有。"
+    },
+    {
+      "export_view": "v_ecb_policy_rates",
+      "source_agency": "European Central Bank（歐洲中央銀行）",
+      "source_url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.{DFR,MLFR,MRR_FR,MRR_MBR}.LEV",
+      "source_name": "四條序列的 TITLE：Deposit facility - date of changes (raw data) - Level；Marginal lending facility - date of changes (raw data) - Level；Main refinancing operations - fixed rate tenders (fixed rate) (date of changes) - Level；ECB Main refinancing operations - variable rate tenders (minimun bid rate) (date of changes) - Level（minimun 是原文拼字）",
+      "platform_dataset_id": null,
+      "platform_title": null,
+      "platform_publisher": null,
+      "platform_links_to": null,
+      "same_url_as_platform": null,
+      "registration_issues": [],
+      "notes": "ECB 著作權條款允許免費利用，要標示來源（見 docs/資料來源合規對照表.md 5.2）。"
+    }
+  ],
+  "歸屬邊界": {
+    "問題": "詞彙表第一節「data.gov.tw 的資料集一律歸 gov-ts」（使用者 10/10）跟 11-24「平臺登記、導回證交所的連結視為授權」的邊界，gov 這邊碰到的資料集",
+    "平臺事實": "證期局在平臺登記 750 個資料集，下載網址網域：mopsfin.twse.com.tw 159、www.tpex.org.tw 158、opendata.tdcc.com.tw 132、www.taifex.com.tw 123、stat.fsc.gov.tw 98、www.twse.com.tw 51、openapi.twse.com.tw 2、www.sitca.org.tw 10、www.sfb.gov.tw 10、www.fsc.gov.tw 5、dsp.tpex.org.tw 1、webline.sfi.org.tw 1（2026-12-21 目錄）。照「一律歸 gov-ts」的字面，這 750 個都該是 gov 的，實際上 gov 只收其中 2 個。",
+    "cases": [
+      {
+        "platform_dataset_id": "11109、43476",
+        "內容": "投信投顧公會每日淨值、境內基金基本資料；平臺登記機關證期局，檔案在 www.sitca.org.tw",
+        "誰在收": "gov-ts（v_fund_daily_navs、v_fund_profiles）；基金後台 2026-10-11 退掉重複的",
+        "跟規則的關係": "符合 10/10 規則。登記機關（證期局）跟檔案主人（公會）不同，跟證交所查到的 11 份上市資料集同一種情形。"
+      },
+      {
+        "platform_dataset_id": "11452",
+        "內容": "集保戶股權分散表；平臺登記機關證期局，檔案在 opendata.tdcc.com.tw",
+        "誰在收": "基金後台（export.v_tdcc_shareholding_distributions）",
+        "跟規則的關係": "10/10 規則的例外，詞彙表沒寫。使用者 2026-10-29 決定不交給 gov：基金後台打集保 OpenAPI 跟 gov 抓的是同一份檔，換手沒意義（gov b90cd7d 撤回）。"
+      },
+      {
+        "platform_dataset_id": "160547",
+        "內容": "投信投顧公會境內基金配息資料；平臺登記機關證期局，檔案在 www.sitca.org.tw",
+        "誰在收": "基金後台（src/adapters/sitca/etfDividend.ts，排程 2026-10-30 起暫停）",
+        "跟規則的關係": "照 10/10 規則應歸 gov，但 gov 沒收，也沒人決定過。"
+      },
+      {
+        "platform_dataset_id": "44657、21404、44656、42523、46443、143045、21399",
+        "內容": "其他 7 個投信投顧公會在平臺登記的 CSV（投顧／投信公司基本資料、短線交易限制、全委投資型保單、各項費用、非營業日、銷售通路分類）",
+        "誰在收": "gov 沒收；基金後台有沒有從公會其他頁面收同樣內容（例如 46443 各項費用對 v_fund_annual_expense_ratios），gov 不知道",
+        "跟規則的關係": "照字面歸 gov，實際沒人收；要不要收是範圍問題，不是 gov 自己決定。"
+      },
+      {
+        "platform_dataset_id": "10783、10818、10840、10832、6024、10804",
+        "內容": "央行 6 張表；平臺登記的是 www.cbc.gov.tw 的中文 CSV",
+        "誰在收": "gov-ts，但打的是央行統計資料庫的英文 API（cpx.cbc.gov.tw），不是平臺登記的網址",
+        "跟規則的關係": "歸屬符合 10/10 規則。授權面：gov 原本把這塊當成「無明文」，其實同一張表在平臺上以政府資料開放授權條款登記，2026-12-21 起合規對照表改這樣寫。五大銀行平均利率（EG2BM01）沒登記。"
+      }
+    ]
+  }
+}
