@@ -20,7 +20,7 @@
   "author": "",
   "license": "UNLICENSED",
   "dependencies": {
-    "@asteasolutions/zod-to-openapi": "9.1.0",
+    "@asteasolutions/zod-to-openapi": "9.2.0",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "adm-zip": "^0.6.1",
