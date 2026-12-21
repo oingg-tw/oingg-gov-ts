@@ -11,6 +11,7 @@ export const VIEW_KEYS: Record<string, { period?: string[]; key?: string[] }> = 
   v_daily_usd_twd_rates: { period: ['trade_date'] },
   v_ecb_policy_rates: { period: ['effective_date'] },
   v_fund_daily_navs: { period: ['trade_date'], key: ['beneficiary_code'] },
+  v_fund_distributions: { period: ['rights_record_date'], key: ['fund_tax_id'] },
   v_fund_profiles: { period: ['year_month'], key: ['isin_code'] },
   v_monthly_business_cycle_indicators: { period: ['year_month'] },
   v_monthly_capital_market_rates: { period: ['year_month'], key: ['category'] },

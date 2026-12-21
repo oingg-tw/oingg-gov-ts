@@ -26,6 +26,7 @@ vi.mock('@/domains/monthlyBusinessCycleIndicator/service', () => ({ ingestMonthl
 vi.mock('@/domains/businessCycleReferenceDate/service', () => ({ ingestBusinessCycleReferenceDate: ingest }));
 vi.mock('@/domains/fundBasicInfo/service', () => ({ ingestFundBasicInfo: ingest }));
 vi.mock('@/domains/fundDailyNav/service', () => ({ ingestFundDailyNav: ingest }));
+vi.mock('@/domains/fundDistribution/service', () => ({ ingestFundDistribution: ingest }));
 
 // 不載入 @/routes：那邊的 bronzeRun 會連帶建 Prisma，測試環境沒有 DATABASE_URL
 import '@/domains/govBondYield10y/route';
@@ -46,6 +47,7 @@ import '@/domains/monthlyBusinessCycleIndicator/route';
 import '@/domains/businessCycleReferenceDate/route';
 import '@/domains/fundBasicInfo/route';
 import '@/domains/fundDailyNav/route';
+import '@/domains/fundDistribution/route';
 
 interface FakeRes {
   statusCode: number;
@@ -85,6 +87,7 @@ const upsertRoutes = [
   ['/monthly-business-cycle-indicator', 'Failed to fetch business cycle indicator data from NDC.', 'Ingested monthly business cycle indicator data', 'points', 'Monthly business cycle indicator ingestion failed:'],
   ['/fund-basic-info', 'Failed to fetch fund basic info data from SITCA.', 'Ingested fund basic info data', 'points', 'Fund basic info ingestion failed:'],
   ['/fund-daily-nav', 'Failed to fetch fund daily NAV data from SITCA.', 'Ingested fund daily NAV data', 'points', 'Fund daily NAV ingestion failed:'],
+  ['/fund-distribution', 'Failed to fetch fund distribution data from SITCA.', 'Ingested fund distribution data', 'points', 'Fund distribution ingestion failed:'],
 ] as const;
 const rebuildRoutes = [
   ['/quarterly-us-gnp-deflator', 'Failed to fetch GNP deflator data from BEA.', 'Rebuilt US GNP deflator series', 'quarters', 'US GNP deflator ingestion failed:'],
