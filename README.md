@@ -257,9 +257,10 @@ Two gaps these do **not** cover:
 - **A job other than fund-daily-nav that stopped being scheduled at all.** No requests
   means nothing to alert on, so `pnpm scheduler:check`, which compares intent against
   Cloud Scheduler, is the thing to run. Those sources can be re-run any time except
-  fund-basic-info: its fixed-path file holds only the current month's snapshot, so a stop
-  of more than about a month loses that month for good. Weekly runs give each file about
-  four tries, but a weekly job's gap is longer than these alerts can look back.
+  fund-basic-info and fund-distribution: the first file holds only the current month's
+  snapshot, the second only about the last month of record dates, so a stop of more than
+  about a month loses data for good. Weekly runs give each basic-info file about four
+  tries, but a weekly job's gap is longer than these alerts can look back.
 
 ## Raw responses (bronze layer)
 
@@ -347,7 +348,7 @@ POSTing an ingest route with `{ "replayRunId": <run_id>, "force": true }` re-run
 run from its stored objects instead of the network, and records a new
 `ingestion_runs` row pointing at the same objects. `scripts/replayIngest.ts <dataset>
 --from YYYY-MM-DD --to YYYY-MM-DD` lists the runs it would replay and only writes with
-`--apply`. It replays every run for the two SITCA snapshots, and only the latest run
+`--apply`. It replays every run for the three SITCA snapshots, and only the latest run
 for the other sources, whose files each hold the full history or the whole current
 state.
 
@@ -450,7 +451,7 @@ tuning the pg pool size, which is currently not worth doing (see
 |---|---|---|---|---|---|
 | ECB 回 504 時那筆匯入的 `raw_objects` | PRD 還沒碰到 | 碰到時看 `ingestion_runs` 有沒有記到失敗回應的檔 | 事件發生時 | 上游 | — |
 | 真的殖利率曲線（櫃買的指標公債殖利率） | 央行 EG43M01en 除了十年期以外都是稀疏的發行利率，網站不畫曲線 | 網頁前端要去問櫃買，等它們決定要不要 gov 收 | 沒排 | 網頁前端、櫃買 | — |
-| 資料集名稱和提供機關盤點（數據中台主導，使用者 12-21 要的） | gov 12-21 交了 `docs/資料集名稱對照.json` | 等數據中台提案、使用者決定。可能要改的：合規表第 4 節顯名聲明範例的機關（11109、43476 平台登記的是證期局，範例寫公會）；公會配息 160547 要不要歸 gov | 沒排 | 數據中台、使用者 | — |
+| 資料集名稱和提供機關盤點（數據中台主導，使用者 12-21 要的） | gov 12-21 交了 `docs/資料集名稱對照.json`。使用者 12-21 定：給用戶看的出處照平臺登記；程式由誰收看時效，端點比較即時就留給端點服務，同一份就歸 gov。公會配息 160547 因此改由 gov 收（`v_fund_distributions`） | 等數據中台提案、使用者決定：合規表第 4 節顯名聲明範例的機關（11109、43476 平台登記的是證期局，範例寫公會）；集保股權分散表 11452 照新判準要不要改歸 gov | 沒排 | 數據中台、使用者 | — |
 
 **做完但還沒回報**
 

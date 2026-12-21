@@ -4,6 +4,7 @@ import { EXPORT_DATASET as dailyUsdTwdRate } from '@/domains/dailyUsdTwdRate/ser
 import { EXPORT_DATASET as ecbPolicyRate } from '@/domains/ecbPolicyRate/service';
 import { EXPORT_DATASET as fundBasicInfo } from '@/domains/fundBasicInfo/service';
 import { EXPORT_DATASET as fundDailyNav } from '@/domains/fundDailyNav/service';
+import { EXPORT_DATASET as fundDistribution } from '@/domains/fundDistribution/service';
 import { EXPORT_DATASET as govBondYield10y } from '@/domains/govBondYield10y/service';
 import { EXPORT_DATASET as monthlyBusinessCycleIndicator } from '@/domains/monthlyBusinessCycleIndicator/service';
 import { EXPORT_DATASET as monthlyCpi } from '@/domains/monthlyCpi/service';
@@ -27,6 +28,7 @@ export const DATASET_BY_JOB: Record<string, string> = {
   'ecb-policy-rate': ecbPolicyRate,
   'fund-basic-info': fundBasicInfo,
   'fund-daily-nav': fundDailyNav,
+  'fund-distribution': fundDistribution,
   'gov-bond-yield-10y': govBondYield10y,
   'monthly-business-cycle-indicator': monthlyBusinessCycleIndicator,
   'monthly-cpi': monthlyCpi,
@@ -41,8 +43,8 @@ export const DATASET_BY_JOB: Record<string, string> = {
   'us-policy-rate': usPolicyRate,
 };
 
-// 重跑一段日期（scripts/replayIngest.ts）：SITCA 兩支的檔案只涵蓋最近 2 個交易日／當月，區間裡每一次都要依序重跑；
+// 重跑一段日期（scripts/replayIngest.ts）：SITCA 三支的檔案只涵蓋最近 2 個交易日／當月／約一個月的配息基準日，區間裡每一次都要依序重跑；
 // 其他來源每個檔就是整段歷史，只重跑最後一次就好（依序全跑，最後留下的也是最後那次）。
-const SNAPSHOT_WINDOW_DATASETS = new Set([fundDailyNav, fundBasicInfo]);
+const SNAPSHOT_WINDOW_DATASETS = new Set([fundDailyNav, fundBasicInfo, fundDistribution]);
 export const pickRunsToReplay = <T>(dataset: string, runsInOrder: T[]): T[] =>
   SNAPSHOT_WINDOW_DATASETS.has(dataset) ? runsInOrder : runsInOrder.slice(-1);

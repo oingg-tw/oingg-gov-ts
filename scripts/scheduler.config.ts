@@ -109,5 +109,8 @@ export const schedulerConfig = {
     // 固定網址的當月快照，漏抓都補不回來；盤點「沒人讀就停」時不要停這兩支。
     { name: 'fund-basic-info-weekly', path: '/api/ingest/fund-basic-info', schedule: '17 3 * * 2' },
     { name: 'fund-daily-nav-daily', path: '/api/ingest/fund-daily-nav', schedule: '2 22 * * *' },
+    // 配息資料（160547，2026-12-21 從基金後台接過來）只放約最近一個月的配息基準日，停一段就少一段，所以每天抓。
+    // 排在淨值後一分鐘：Neon 已經醒著，不多醒；檔案多在平日下午更新，當晚就進來。週日照其他支不跑。
+    { name: 'fund-distribution-daily', path: '/api/ingest/fund-distribution', schedule: '3 22 * * 1-6' },
   ] satisfies SchedulerJobConfig[],
 };

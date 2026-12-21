@@ -575,6 +575,30 @@ model FundDailyNav {
   @@schema("public")
 }
 
+/// 投信投顧公會(SITCA)境內基金配息資料：data.gov.tw 資料集 160547，固定路徑 CSV。全體境內基金(含 ETF)，
+/// 一檔基金一個配息基準日一列。檔案是滾動窗口(約最近一個月的配息基準日)，不是完整歷史，2026-12-21 起由
+/// gov 收(之前在 oingg-fundclear-ts、只存 ETF)，歷史從這天的窗口(配息基準日 2026-10-30)起算。
+/// (fundTaxId, recordDate) 已用真實資料驗證 1,587 列全部唯一。
+model FundDistribution {
+  fundTaxId  String   @map("fund_tax_id") // 基金統編(含級別字尾)，同 fund_basic_info.fund_tax_id
+  recordDate DateTime @map("record_date") @db.Date // 配息基準日
+
+  fundTypeCode            String   @map("fund_type_code") // 例如 "AC21"，同 fund_basic_info.fund_type_code
+  fundName                String   @map("fund_name")
+  distributionCurrency    String   @map("distribution_currency") // 配息幣別 ISO 4217，可能跟計價幣別不同
+  exDividendDate          DateTime @map("ex_dividend_date") @db.Date
+  paymentDate             DateTime @map("payment_date") @db.Date // 收益分配發放日
+  cashDistributionPerUnit Decimal  @map("cash_distribution_per_unit") @db.Decimal(14, 6) // 每單位分派金額，以配息幣別計
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([fundTaxId, recordDate])
+  @@index([recordDate])
+  @@map("fund_distribution")
+  @@schema("public")
+}
+
 /// 台灣歷次景氣循環峰谷日期，由 /api/ingest/business-cycle-reference-date 觸發向國發會抓取
 /// （data.gov.tw/dataset/39486，固定路徑 CSV，GODL v1）。一列一次循環：谷底1 → 高峰 → 谷底2。
 /// 跟 MonthlyBusinessCycleIndicator（逐月景氣指標與燈號，dataset 6099）是兩份不同的資料：那份是
