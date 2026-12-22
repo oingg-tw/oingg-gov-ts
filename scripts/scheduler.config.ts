@@ -119,5 +119,12 @@ export const schedulerConfig = {
     { name: 'monthly-new-loan-weekly', path: '/api/ingest/monthly-new-loan', schedule: '20 3 * * 2' },
     // 違約金這支不連來源，讀隨映像部署的 data/banking11828.csv（銀行局擋 Cloud Run，見 data/README.md）；換新版的檔後，下一個週二寫進資料庫。
     { name: 'bank-prepayment-penalty-weekly', path: '/api/ingest/bank-prepayment-penalty', schedule: '21 3 * * 2' },
+    // 總經歷史（使用者 2026-12-22 決定補，回測用），每次抓到的都是整段歷史。美國公債每個交易日都有新值，天天抓；其他每月更新一次，
+    // 原油是每週三，一週抓一次就夠。都接在清晨那批後面，Neon 還醒著。
+    { name: 'daily-us-treasury-yield-10y-daily', path: '/api/ingest/daily-us-treasury-yield-10y', schedule: '22 3 * * 1-6' },
+    { name: 'monthly-export-order-weekly', path: '/api/ingest/monthly-export-order', schedule: '23 3 * * 2' },
+    { name: 'monthly-purchasing-managers-index-weekly', path: '/api/ingest/monthly-purchasing-managers-index', schedule: '24 3 * * 2' },
+    { name: 'monthly-exchange-rate-weekly', path: '/api/ingest/monthly-exchange-rate', schedule: '25 3 * * 2' },
+    { name: 'daily-wti-crude-oil-price-weekly', path: '/api/ingest/daily-wti-crude-oil-price', schedule: '23 3 * * 4' },
   ] satisfies SchedulerJobConfig[],
 };

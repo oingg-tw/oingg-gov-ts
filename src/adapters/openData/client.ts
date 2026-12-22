@@ -1,7 +1,7 @@
 import { OUTBOUND_USER_AGENT } from '@/shared/config';
 import { fetchUpstream, lastModifiedOf } from '@/shared/bronze';
 
-// data.gov.tw 登記的固定網址 CSV（UTF-8 with BOM，不帶查詢參數）：投信投顧公會、央行牌告利率、聯徵中心共用。
+// 固定網址的 CSV（UTF-8，有沒有 BOM 都可以），不用金鑰：投信投顧公會、央行牌告利率、聯徵中心、經濟部、國發會 PMI、美國財政部共用。
 
 export interface OpenDataCsv {
   content: string;
