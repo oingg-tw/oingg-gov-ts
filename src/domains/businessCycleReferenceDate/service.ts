@@ -31,7 +31,8 @@ export const ingestBusinessCycleReferenceDate = async (): Promise<IngestBusiness
 
   await prisma.$transaction(
     async (tx) => {
-      await tx.businessCycleReferenceDate.deleteMany({});
+      // 只換來源還有的那幾次循環：來源哪天拿掉早期的，已經有的要留著
+      await tx.businessCycleReferenceDate.deleteMany({ where: { cycleNo: { gte: Math.min(...points.map((p) => p.cycleNo)) } } });
       await tx.businessCycleReferenceDate.createMany({ data: points });
     },
     { timeout: 30000 }
