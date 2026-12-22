@@ -117,6 +117,8 @@ export const schedulerConfig = {
     // 聯徵中心每 3 個月、銀行局不定期才換檔，每週二跟基金基本資料一起跑一次就夠。
     { name: 'financial-institution-posted-rate-daily', path: '/api/ingest/financial-institution-posted-rate', schedule: '19 3 * * 1-6' },
     { name: 'monthly-new-loan-weekly', path: '/api/ingest/monthly-new-loan', schedule: '20 3 * * 2' },
+    // 違約金這支 2026-12-22 起在 Cloud Scheduler 上暫停：www.banking.gov.tw 對 Cloud Run（新加坡）回 403，從台灣的網路抓是 200。
+    // 怎麼處理等使用者決定（README 待辦），決定前不要恢復。
     { name: 'bank-prepayment-penalty-weekly', path: '/api/ingest/bank-prepayment-penalty', schedule: '21 3 * * 2' },
   ] satisfies SchedulerJobConfig[],
 };

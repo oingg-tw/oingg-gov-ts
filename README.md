@@ -436,13 +436,14 @@ tuning the pg pool size, which is currently not worth doing (see
 
 ## 待辦
 
-### 進行中（2026-12-07 整理）
+### 進行中（2026-12-22 整理）
 
 使用者 11-24 要各 agent 整理待辦，11-25 要各 session 直接跟他回報（管理站轉達）。日期是台北時間。有日期的提醒只活在政府資料後台那個 Claude session 裡，session 斷了就照這張表手動做。細節記在那個 session 的記憶。
 
 **等使用者決定**
 
-- 沒有。金鑰輪替 12-07 結案：使用者說「本機不要這樣換，這樣只是消耗我人工而已」，本機的 gcloud、Neon 金鑰不排定期更換，疑似外洩時才照 CLAUDE.md 的步驟換。
+- 提前清償違約金（11828，`v_bank_prepayment_penalties`）在 PRD 是空的：銀行局網站對 Cloud Run（新加坡機房）回 403，從台灣的網路抓是 200，排程 `bank-prepayment-penalty-weekly` 12-22 起暫停。選項是把檔案放進 repo、有新版再換，或把這支改到台灣機房（asia-east1）跑，先試通不通。
+- 金鑰輪替 12-07 結案：使用者說「本機不要這樣換，這樣只是消耗我人工而已」，本機的 gcloud、Neon 金鑰不排定期更換，疑似外洩時才照 CLAUDE.md 的步驟換。
 
 **排了日期**
 
