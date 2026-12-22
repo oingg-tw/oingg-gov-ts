@@ -2,6 +2,8 @@ import { EXPORT_DATASET as bankPrepaymentPenalty } from '@/domains/bankPrepaymen
 import { EXPORT_DATASET as businessCycleReferenceDate } from '@/domains/businessCycleReferenceDate/service';
 import { EXPORT_DATASET as cbcPolicyRate } from '@/domains/cbcPolicyRate/service';
 import { EXPORT_DATASET as dailyUsdTwdRate } from '@/domains/dailyUsdTwdRate/service';
+import { EXPORT_DATASET as dailyUsTreasuryYield10y } from '@/domains/dailyUsTreasuryYield10y/service';
+import { EXPORT_DATASET as dailyWtiCrudeOilPrice } from '@/domains/dailyWtiCrudeOilPrice/service';
 import { EXPORT_DATASET as ecbPolicyRate } from '@/domains/ecbPolicyRate/service';
 import { EXPORT_DATASET as financialInstitutionPostedRate } from '@/domains/financialInstitutionPostedRate/service';
 import { EXPORT_DATASET as fundBasicInfo } from '@/domains/fundBasicInfo/service';
@@ -10,10 +12,13 @@ import { EXPORT_DATASET as fundDistribution } from '@/domains/fundDistribution/s
 import { EXPORT_DATASET as govBondYield10y } from '@/domains/govBondYield10y/service';
 import { EXPORT_DATASET as monthlyBusinessCycleIndicator } from '@/domains/monthlyBusinessCycleIndicator/service';
 import { EXPORT_DATASET as monthlyCpi } from '@/domains/monthlyCpi/service';
+import { EXPORT_DATASET as monthlyExchangeRate } from '@/domains/monthlyExchangeRate/service';
+import { EXPORT_DATASET as monthlyExportOrder } from '@/domains/monthlyExportOrder/service';
 import { EXPORT_DATASET as monthlyFiveMajorBankRate } from '@/domains/monthlyFiveMajorBankRate/service';
 import { EXPORT_DATASET as monthlyMonetaryAggregate } from '@/domains/monthlyMonetaryAggregate/service';
 import { EXPORT_DATASET as monthlyMoneyMarketRate } from '@/domains/monthlyMoneyMarketRate/service';
 import { EXPORT_DATASET as monthlyNewLoan } from '@/domains/monthlyNewLoan/service';
+import { EXPORT_DATASET as monthlyPurchasingManagersIndex } from '@/domains/monthlyPurchasingManagersIndex/service';
 import { EXPORT_DATASET as monthlyStockMarketSummary } from '@/domains/monthlyStockMarketSummary/service';
 import { EXPORT_DATASET as monthlyUnemploymentRate } from '@/domains/monthlyUnemploymentRate/service';
 import { EXPORT_DATASET as quarterlyGdp } from '@/domains/quarterlyGdp/service';
@@ -29,6 +34,8 @@ export const DATASET_BY_JOB: Record<string, string> = {
   'business-cycle-reference-date': businessCycleReferenceDate,
   'cbc-policy-rate': cbcPolicyRate,
   'daily-usd-twd-rate': dailyUsdTwdRate,
+  'daily-us-treasury-yield-10y': dailyUsTreasuryYield10y,
+  'daily-wti-crude-oil-price': dailyWtiCrudeOilPrice,
   'ecb-policy-rate': ecbPolicyRate,
   'financial-institution-posted-rate': financialInstitutionPostedRate,
   'fund-basic-info': fundBasicInfo,
@@ -37,10 +44,13 @@ export const DATASET_BY_JOB: Record<string, string> = {
   'gov-bond-yield-10y': govBondYield10y,
   'monthly-business-cycle-indicator': monthlyBusinessCycleIndicator,
   'monthly-cpi': monthlyCpi,
+  'monthly-exchange-rate': monthlyExchangeRate,
+  'monthly-export-order': monthlyExportOrder,
   'five-major-bank-rate': monthlyFiveMajorBankRate,
   'monthly-monetary-aggregate': monthlyMonetaryAggregate,
   'monthly-money-market-rate': monthlyMoneyMarketRate,
   'monthly-new-loan': monthlyNewLoan,
+  'monthly-purchasing-managers-index': monthlyPurchasingManagersIndex,
   'monthly-stock-market-summary': monthlyStockMarketSummary,
   'monthly-unemployment-rate': monthlyUnemploymentRate,
   'quarterly-gdp': quarterlyGdp,

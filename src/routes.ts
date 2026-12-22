@@ -22,6 +22,11 @@ import fundDistributionRouter from '@/domains/fundDistribution/route';
 import financialInstitutionPostedRateRouter from '@/domains/financialInstitutionPostedRate/route';
 import monthlyNewLoanRouter from '@/domains/monthlyNewLoan/route';
 import bankPrepaymentPenaltyRouter from '@/domains/bankPrepaymentPenalty/route';
+import monthlyPurchasingManagersIndexRouter from '@/domains/monthlyPurchasingManagersIndex/route';
+import monthlyExportOrderRouter from '@/domains/monthlyExportOrder/route';
+import monthlyExchangeRateRouter from '@/domains/monthlyExchangeRate/route';
+import dailyUsTreasuryYield10yRouter from '@/domains/dailyUsTreasuryYield10y/route';
+import dailyWtiCrudeOilPriceRouter from '@/domains/dailyWtiCrudeOilPrice/route';
 import { requireTaskSecret } from '@/shared/middleware';
 import { ingestRateLimit } from '@/shared/rateLimiter';
 import { bronzeRun } from '@/shared/bronzeRun';
@@ -77,6 +82,11 @@ ingestRouter.use(fundDistributionRouter);
 ingestRouter.use(financialInstitutionPostedRateRouter);
 ingestRouter.use(monthlyNewLoanRouter);
 ingestRouter.use(bankPrepaymentPenaltyRouter);
+ingestRouter.use(monthlyPurchasingManagersIndexRouter);
+ingestRouter.use(monthlyExportOrderRouter);
+ingestRouter.use(monthlyExchangeRateRouter);
+ingestRouter.use(dailyUsTreasuryYield10yRouter);
+ingestRouter.use(dailyWtiCrudeOilPriceRouter);
 
 router.use('/api/ingest', ingestRouter);
 

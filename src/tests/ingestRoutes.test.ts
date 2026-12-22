@@ -30,6 +30,11 @@ vi.mock('@/domains/fundDistribution/service', () => ({ ingestFundDistribution: i
 vi.mock('@/domains/financialInstitutionPostedRate/service', () => ({ ingestFinancialInstitutionPostedRate: ingest }));
 vi.mock('@/domains/monthlyNewLoan/service', () => ({ ingestMonthlyNewLoan: ingest }));
 vi.mock('@/domains/bankPrepaymentPenalty/service', () => ({ ingestBankPrepaymentPenalty: ingest }));
+vi.mock('@/domains/monthlyPurchasingManagersIndex/service', () => ({ ingestMonthlyPurchasingManagersIndex: ingest }));
+vi.mock('@/domains/monthlyExportOrder/service', () => ({ ingestMonthlyExportOrder: ingest }));
+vi.mock('@/domains/monthlyExchangeRate/service', () => ({ ingestMonthlyExchangeRate: ingest }));
+vi.mock('@/domains/dailyUsTreasuryYield10y/service', () => ({ ingestDailyUsTreasuryYield10y: ingest }));
+vi.mock('@/domains/dailyWtiCrudeOilPrice/service', () => ({ ingestDailyWtiCrudeOilPrice: ingest }));
 
 // 不載入 @/routes：那邊的 bronzeRun 會連帶建 Prisma，測試環境沒有 DATABASE_URL
 import '@/domains/govBondYield10y/route';
@@ -54,6 +59,11 @@ import '@/domains/fundDistribution/route';
 import '@/domains/financialInstitutionPostedRate/route';
 import '@/domains/monthlyNewLoan/route';
 import '@/domains/bankPrepaymentPenalty/route';
+import '@/domains/monthlyPurchasingManagersIndex/route';
+import '@/domains/monthlyExportOrder/route';
+import '@/domains/monthlyExchangeRate/route';
+import '@/domains/dailyUsTreasuryYield10y/route';
+import '@/domains/dailyWtiCrudeOilPrice/route';
 
 interface FakeRes {
   statusCode: number;
@@ -103,6 +113,11 @@ const rebuildRoutes = [
   ['/financial-institution-posted-rate', 'Failed to fetch posted deposit and lending rates from CBC.', 'Rebuilt posted deposit and lending rates', 'rows', 'Posted rate ingestion failed:'],
   ['/monthly-new-loan', 'Failed to fetch new mortgage and personal loan statistics from JCIC.', 'Rebuilt monthly new loan statistics', 'rows', 'Monthly new loan ingestion failed:'],
   ['/bank-prepayment-penalty', 'Failed to read the bundled bank prepayment penalty file.', 'Rebuilt bank prepayment penalty terms', 'banks', 'Bank prepayment penalty ingestion failed:'],
+  ['/monthly-purchasing-managers-index', 'Failed to fetch purchasing managers index from NDC.', 'Ingested purchasing managers index', 'months', 'Purchasing managers index ingestion failed:'],
+  ['/monthly-export-order', 'Failed to fetch export orders from MOEA.', 'Ingested export orders', 'months', 'Export order ingestion failed:'],
+  ['/monthly-exchange-rate', 'Failed to fetch exchange rates from BIS.', 'Ingested effective and USD exchange rates', 'rows', 'Exchange rate ingestion failed:'],
+  ['/daily-us-treasury-yield-10y', 'Failed to fetch the 10-year Treasury yield from the US Treasury.', 'Ingested US 10-year Treasury yields', 'days', 'US Treasury yield ingestion failed:'],
+  ['/daily-wti-crude-oil-price', 'Failed to fetch the WTI crude oil price from EIA.', 'Ingested WTI crude oil prices', 'days', 'WTI crude oil price ingestion failed:'],
 ] as const;
 
 const failure = { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: 'HTTP 502' };

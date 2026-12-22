@@ -10,7 +10,7 @@ interface IngestResult {
 }
 
 interface IngestHandlerSpec {
-  takesForce: boolean; // true：同鍵覆寫，body 可帶 force；false：每次整批重建，不讀 body
+  takesForce: boolean; // true：同鍵覆寫，body 可帶 force；false：不收 force（整批重建，或 shared/ingestSeries.ts），不讀 body
   failed: string; // 抓取或解析失敗時 502 的 message
   done: string; // 200 的 message 開頭
   unit: string; // 筆數的單位

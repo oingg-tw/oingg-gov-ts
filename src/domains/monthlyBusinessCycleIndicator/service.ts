@@ -1,11 +1,12 @@
 import prisma from '@/adapters/prisma/index';
 import { upsertRows } from '@/shared/upsertRows';
-import { fetchBusinessCycleIndicatorCsv } from '@/adapters/ndc/client';
-import { parseMonthlyBusinessCycleIndicator } from '@/domains/monthlyBusinessCycleIndicator/parser';
-import type { MonthlyBusinessCycleIndicatorPoint } from '@/domains/monthlyBusinessCycleIndicator/types';
+import { fetchBusinessCycleIndicatorFiles, type BusinessCycleFiles } from '@/adapters/ndc/client';
+import { parseMonthlyBusinessCycleComponents, parseMonthlyBusinessCycleIndicator } from '@/domains/monthlyBusinessCycleIndicator/parser';
+import type { MonthlyBusinessCycleComponentPoint, MonthlyBusinessCycleIndicatorPoint } from '@/domains/monthlyBusinessCycleIndicator/types';
 import { latestDate, monthStart, recordIngestionRun, type RunStatus } from '@/shared/ingestionRun';
 
-export const EXPORT_DATASET = 'v_monthly_business_cycle_indicators'; // = export view 名（詞彙表：鍵跟著 view 改名）
+// = export view 名（詞彙表：鍵跟著 view 改名）。構成項目（v_monthly_business_cycle_components）同一次匯入寫，沒有自己的紀錄，做法同 v_monthly_cpi_items。
+export const EXPORT_DATASET = 'v_monthly_business_cycle_indicators';
 
 export interface IngestMonthlyBusinessCycleIndicatorResult {
   success: boolean;
@@ -21,17 +22,19 @@ const recordRun = (status: RunStatus, points: MonthlyBusinessCycleIndicatorPoint
 // 不 force 時同鍵覆寫（shared/upsertRows.ts）：國發會每個月重算整段指標，舊月份的值會變。force 時整表刪除重建。
 // 每次 ingest 約 540 筆（一個月一列，沒有 category 維度）。
 export const ingestMonthlyBusinessCycleIndicator = async (force = false): Promise<IngestMonthlyBusinessCycleIndicatorResult> => {
-  let csv: string;
+  let files: BusinessCycleFiles;
   try {
-    csv = await fetchBusinessCycleIndicatorCsv();
+    files = await fetchBusinessCycleIndicatorFiles();
   } catch (error) {
     await recordRun('failed', []);
     return { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: error instanceof Error ? error.message : String(error) };
   }
 
   let points: MonthlyBusinessCycleIndicatorPoint[];
+  let components: MonthlyBusinessCycleComponentPoint[];
   try {
-    points = parseMonthlyBusinessCycleIndicator(csv);
+    points = parseMonthlyBusinessCycleIndicator(files.indicators);
+    components = parseMonthlyBusinessCycleComponents(files);
   } catch (error) {
     await recordRun('failed', []);
     return { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: error instanceof Error ? error.message : String(error) };
@@ -53,13 +56,22 @@ export const ingestMonthlyBusinessCycleIndicator = async (force = false): Promis
   let fetched: number;
   let skipped: number;
   if (force) {
-    await prisma.$transaction([prisma.monthlyBusinessCycleIndicator.deleteMany({}), prisma.monthlyBusinessCycleIndicator.createMany({ data })], { timeout: 30000 });
+    await prisma.$transaction(
+      [
+        prisma.monthlyBusinessCycleIndicator.deleteMany({}),
+        prisma.monthlyBusinessCycleIndicator.createMany({ data }),
+        prisma.monthlyBusinessCycleComponent.deleteMany({}),
+        prisma.monthlyBusinessCycleComponent.createMany({ data: components }),
+      ],
+      { timeout: 30000 }
+    );
     fetched = points.length;
     skipped = 0;
   } else {
     const { inserted, updated } = await upsertRows('MonthlyBusinessCycleIndicator', ['year', 'month'], data);
     fetched = inserted + updated;
     skipped = points.length - fetched;
+    await upsertRows('MonthlyBusinessCycleComponent', ['year', 'month'], components);
   }
 
   await recordRun('success', points);
