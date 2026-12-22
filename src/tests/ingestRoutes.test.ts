@@ -102,7 +102,7 @@ const rebuildRoutes = [
   ['/business-cycle-reference-date', 'Failed to fetch business cycle reference dates from NDC.', 'Rebuilt business cycle reference dates', 'cycles', 'Business cycle reference date ingestion failed:'],
   ['/financial-institution-posted-rate', 'Failed to fetch posted deposit and lending rates from CBC.', 'Rebuilt posted deposit and lending rates', 'rows', 'Posted rate ingestion failed:'],
   ['/monthly-new-loan', 'Failed to fetch new mortgage and personal loan statistics from JCIC.', 'Rebuilt monthly new loan statistics', 'rows', 'Monthly new loan ingestion failed:'],
-  ['/bank-prepayment-penalty', 'Failed to fetch bank prepayment penalty terms from the Banking Bureau.', 'Rebuilt bank prepayment penalty terms', 'banks', 'Bank prepayment penalty ingestion failed:'],
+  ['/bank-prepayment-penalty', 'Failed to read the bundled bank prepayment penalty file.', 'Rebuilt bank prepayment penalty terms', 'banks', 'Bank prepayment penalty ingestion failed:'],
 ] as const;
 
 const failure = { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: 'HTTP 502' };

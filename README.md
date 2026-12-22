@@ -57,7 +57,7 @@ src/
     swagger/              # OpenAPI registry (zod-to-openapi); each route.ts registers its own path
     gcs/                  # object storage for the bronze layer
     cbc/                  # fetchCbcItem(itemCode) — the one place that talks to the CBC API
-    openData/             # fetchOpenDataCsv(url) — fixed-URL CSVs registered on data.gov.tw (JCIC, Banking Bureau, CBC posted rates; sitca re-exports it)
+    openData/             # fetchOpenDataCsv(url) — fixed-URL CSVs registered on data.gov.tw (JCIC, CBC posted rates; sitca re-exports it)
     <agency>/             # one folder per external data source: dgbas, ndc, sitca, bea, fed, ecb
   shared/
     bronze.ts             # stores every upstream response before parsing; replays stored ones
@@ -436,7 +436,7 @@ tuning the pg pool size, which is currently not worth doing (see
 
 ## 待辦
 
-### 進行中（2026-12-07 整理）
+### 進行中（2026-12-22 整理）
 
 使用者 11-24 要各 agent 整理待辦，11-25 要各 session 直接跟他回報（管理站轉達）。日期是台北時間。有日期的提醒只活在政府資料後台那個 Claude session 裡，session 斷了就照這張表手動做。細節記在那個 session 的記憶。
 
@@ -446,7 +446,7 @@ tuning the pg pool size, which is currently not worth doing (see
 
 **排了日期**
 
-- 沒有。
+- 2027-03-22：看銀行局提前清償違約金有沒有新版，做法見 [data/README.md](data/README.md)，之後每季一次。
 
 **沒排日期**
 

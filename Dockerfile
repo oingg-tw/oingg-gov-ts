@@ -44,6 +44,7 @@ ENV NODE_ENV=production
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/package.json ./package.json
+COPY data ./data
 
 # 只是文件用途——實際監聽的 port 由 PORT 環境變數決定（src/shared/config.ts 預設 8084，
 # Cloud Run 會注入 8080）。

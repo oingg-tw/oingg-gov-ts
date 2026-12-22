@@ -1,4 +1,5 @@
-import { describe, it, expect, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { parseBankPrepaymentPenalty } from '@/domains/bankPrepaymentPenalty/parser';
 
 const HEADER = '序號,銀行,房貸,車貸,信貸,資料更新年,資料更新月,資料更新日';
@@ -6,6 +7,7 @@ const row = (name: string, mortgage: string, personal = '未收取') => `1,${nam
 const filler = Array.from({ length: 20 }, (_, i) => row(`測試${i}`, '未收取'));
 const file = (...rows: string[]) => [HEADER, ...rows, ...filler, ''].join('\r\n');
 const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+beforeEach(() => warn.mockClear());
 
 describe('parseBankPrepaymentPenalty', () => {
   it('reads quoted multi-line terms as they are', () => {
@@ -28,6 +30,14 @@ describe('parseBankPrepaymentPenalty', () => {
     expect(points.slice(0, 4).map((p) => p.mortgagePenaltyTerms)).toEqual(['1.一般利率，無須支付\n違約金。\n2.優惠利率，計付違約金。', null, null, '未收取']);
     expect(points[1]).toMatchObject({ autoLoanPenaltyTerms: '未承作', personalLoanPenaltyTerms: '未收取' });
     expect(warn).toHaveBeenCalledTimes(2);
+  });
+
+  // 換新版的檔時這裡會先擋：讀不了，或又有哪幾家被別家的文字蓋掉
+  it('reads the bundled source file', () => {
+    const points = parseBankPrepaymentPenalty(readFileSync('data/banking11828.csv', 'utf8').replace(/^\uFEFF/, ''));
+    expect(points).toHaveLength(37);
+    expect(points.filter((p) => p.mortgagePenaltyTerms === null).map((p) => p.bankName)).toEqual(['國泰世華銀行', '台新銀行']);
+    expect(points.filter((p) => p.autoLoanPenaltyTerms === null || p.personalLoanPenaltyTerms === null)).toEqual([]);
   });
 
   it.each([

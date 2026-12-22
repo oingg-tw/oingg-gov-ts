@@ -117,6 +117,7 @@ export const schedulerConfig = {
     // 聯徵中心每 3 個月、銀行局不定期才換檔，每週二跟基金基本資料一起跑一次就夠。
     { name: 'financial-institution-posted-rate-daily', path: '/api/ingest/financial-institution-posted-rate', schedule: '19 3 * * 1-6' },
     { name: 'monthly-new-loan-weekly', path: '/api/ingest/monthly-new-loan', schedule: '20 3 * * 2' },
+    // 違約金這支不連來源，讀隨映像部署的 data/banking11828.csv（銀行局擋 Cloud Run，見 data/README.md）；換新版的檔後，下一個週二寫進資料庫。
     { name: 'bank-prepayment-penalty-weekly', path: '/api/ingest/bank-prepayment-penalty', schedule: '21 3 * * 2' },
   ] satisfies SchedulerJobConfig[],
 };
