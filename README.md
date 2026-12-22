@@ -57,7 +57,7 @@ src/
     swagger/              # OpenAPI registry (zod-to-openapi); each route.ts registers its own path
     gcs/                  # object storage for the bronze layer
     cbc/                  # fetchCbcItem(itemCode) — the one place that talks to the CBC API
-    openData/             # fetchOpenDataCsv(url) — fixed-URL CSVs registered on data.gov.tw (JCIC, Banking Bureau, CBC posted rates; sitca re-exports it)
+    openData/             # fetchOpenDataCsv(url) — fixed-URL CSVs registered on data.gov.tw (JCIC, CBC posted rates; sitca re-exports it)
     <agency>/             # one folder per external data source: dgbas, ndc, sitca, bea, fed, ecb
   shared/
     bronze.ts             # stores every upstream response before parsing; replays stored ones
@@ -442,12 +442,11 @@ tuning the pg pool size, which is currently not worth doing (see
 
 **等使用者決定**
 
-- 提前清償違約金（11828，`v_bank_prepayment_penalties`）在 PRD 是空的：銀行局網站對 Cloud Run（新加坡機房）回 403，從台灣的網路抓是 200，排程 `bank-prepayment-penalty-weekly` 12-22 起暫停。選項是把檔案放進 repo、有新版再換，或把這支改到台灣機房（asia-east1）跑，先試通不通。
-- 金鑰輪替 12-07 結案：使用者說「本機不要這樣換，這樣只是消耗我人工而已」，本機的 gcloud、Neon 金鑰不排定期更換，疑似外洩時才照 CLAUDE.md 的步驟換。
+- 沒有。金鑰輪替 12-07 結案：使用者說「本機不要這樣換，這樣只是消耗我人工而已」，本機的 gcloud、Neon 金鑰不排定期更換，疑似外洩時才照 CLAUDE.md 的步驟換。
 
 **排了日期**
 
-- 沒有。
+- 2027-03-22：看銀行局提前清償違約金有沒有新版，做法見 [data/README.md](data/README.md)，之後每季一次。
 
 **沒排日期**
 

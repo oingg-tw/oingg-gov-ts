@@ -3,3 +3,5 @@
 # Git hook 是 CRLF 會直接失敗，sh 讀到 "set -e\r"（twse-ts 2026-10-14 實測，mops-ts 5d558a5）。
 # repo 裡沒有非 CRLF 不可的檔案（.cmd、.bat），以後加了要另寫一行 eol=crlf。
 * text=auto eol=lf
+# 來源原檔，一個位元組都不能動，才能拿雜湊跟來源比有沒有新版（見 data/README.md）
+data/*.csv -text
