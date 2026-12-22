@@ -52,7 +52,8 @@ export const ingestEcbPolicyRate = async (): Promise<IngestEcbPolicyRateResult> 
 
   await prisma.$transaction(
     async (tx) => {
-      await tx.ecbPolicyRate.deleteMany({});
+      // 只換來源還有的那一段：來源哪天縮短可查年限，更早的歷史要留著
+      await tx.ecbPolicyRate.deleteMany({ where: { effectiveDate: { gte: points[0]!.effectiveDate } } });
       for (let offset = 0; offset < points.length; offset += 500) {
         await tx.ecbPolicyRate.createMany({ data: points.slice(offset, offset + 500) });
       }
