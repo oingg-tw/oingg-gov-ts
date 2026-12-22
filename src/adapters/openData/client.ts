@@ -1,0 +1,22 @@
+import { OUTBOUND_USER_AGENT } from '@/shared/config';
+import { fetchUpstream, lastModifiedOf } from '@/shared/bronze';
+
+// data.gov.tw 登記的固定網址 CSV（UTF-8 with BOM，不帶查詢參數）：投信投顧公會、央行牌告利率、聯徵中心、銀行局共用。
+
+export interface OpenDataCsv {
+  content: string;
+  // 伺服器回應的 Last-Modified header，轉成的日期——這是「來源那邊實際更新這個檔案的時間」，
+  // 不是我們 ingest 的時間。實測發現 fund_basic_info 這份月快照的真實發布時間跟月底有明顯落差
+  // （7月資料的 Last-Modified 是8月18日），累積多次這個欄位的紀錄，才能之後回頭校準排程時間，
+  // 不用每次都手動 curl -I 去查。可能是 null——不是每個回應都保證有這個 header。
+  lastModified: Date | null;
+}
+
+export const fetchOpenDataCsv = async (url: string): Promise<OpenDataCsv> => {
+  const response = await fetchUpstream(url, 'csv', { headers: { 'User-Agent': OUTBOUND_USER_AGENT } });
+  if (!response.ok) {
+    throw new Error(`開放資料 CSV 下載失敗：HTTP ${response.status}（url=${url}）`);
+  }
+  const content = response.body.toString('utf8').replace(/^\uFEFF/, ''); // 去掉 BOM，避免第一欄位名稱比對失敗
+  return { content, lastModified: lastModifiedOf(response) };
+};

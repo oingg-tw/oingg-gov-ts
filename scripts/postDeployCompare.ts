@@ -15,7 +15,7 @@ import prisma from '../src/adapters/prisma/index';
 import { CELL, compareSnapshots, NULL_CELL, VIEW_KEYS, type Snapshot, type ViewSnapshot } from '../src/shared/postDeployCompare';
 
 const quote = (column: string) => `"${column}"`;
-const joined = (columns: string[]) => (columns.length > 0 ? columns.map((c) => `${quote(c)}::text`).join(` || '|' || `) : `''`);
+const joined = (columns: string[]) => (columns.length > 0 ? columns.map((c) => `coalesce(${quote(c)}::text, '')`).join(` || '|' || `) : `''`);
 
 /** 每個 view 一列一筆：自然鍵、期別、各欄 md5 前幾碼接起來。欄名來自 information_schema 和 VIEW_KEYS，不是外部輸入 */
 const fetchSnapshot = () =>

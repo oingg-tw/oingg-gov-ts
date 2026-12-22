@@ -35,8 +35,9 @@
  * - fund-daily-nav 每天 22:00：SITCA 的 nav.csv 是 T 日晚間陸續發布，22:00 抓到的是 T 日部分
  *   （實測 2026-09-21 當天 467 檔）；檔案本身是 2 個交易日的滾動窗口，隔天 22:00 那次會把 T 日補齊
  *   （09-18 最後是 4445 檔），所以不用另外排隔天早上的補抓。
- * - 全部 job 都在 20 秒內完成，attemptDeadline 用預設 180s（2026-11-19 看近 7 天的請求紀錄：最久的是 ECB 和淨值，
- *   約 19 秒，其他都在 10 秒內）。原本唯一的 long-running job 是每月 3 日的
+ * - job 平常都在 30 秒內完成，attemptDeadline 用預設 180s（2026-11-19 看近 7 天的請求紀錄：最久的是 ECB 和淨值，
+ *   約 19 秒，其他都在 10 秒內）。上游卡住時由 shared/bronze.ts 的 40 秒逾時先放棄（2026-12-22 ECB 有一次跑了
+ *   177.8 秒，差一點被切斷）。原本唯一的 long-running job 是每月 3 日的
  *   labor-broker-tax-registration（串流掃財政部 322MB 稅籍檔，設到上限 1800s），2026-11-13 隨仲介三支刪掉；
  *   2026-10-07 之前還有兩支（company-profile-refresh-tracked-weekly 與
  *   company-industry-classification-monthly）隨公司產業分類整組移除。
@@ -112,5 +113,10 @@ export const schedulerConfig = {
     // 配息資料（160547，2026-12-21 從基金後台接過來）只放約最近一個月的配息基準日，停一段就少一段，所以每天抓。
     // 排在淨值後一分鐘：Neon 已經醒著，不多醒；檔案多在平日下午更新，當晚就進來。週日照其他支不跑。
     { name: 'fund-distribution-daily', path: '/api/ingest/fund-distribution', schedule: '3 22 * * 1-6' },
+    // 利率健檢的三個來源（使用者 2026-12-22 決定收），接在清晨那批後面，Neon 還醒著。央行牌告利率工作日傍晚換檔，天天抓；
+    // 聯徵中心每 3 個月、銀行局不定期才換檔，每週二跟基金基本資料一起跑一次就夠。
+    { name: 'financial-institution-posted-rate-daily', path: '/api/ingest/financial-institution-posted-rate', schedule: '19 3 * * 1-6' },
+    { name: 'monthly-new-loan-weekly', path: '/api/ingest/monthly-new-loan', schedule: '20 3 * * 2' },
+    { name: 'bank-prepayment-penalty-weekly', path: '/api/ingest/bank-prepayment-penalty', schedule: '21 3 * * 2' },
   ] satisfies SchedulerJobConfig[],
 };

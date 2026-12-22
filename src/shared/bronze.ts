@@ -185,16 +185,21 @@ export const keepUpstream = async (
   return response;
 };
 
+// 排程每次嘗試的上限是 180 秒，Node 的 fetch 自己要等 300 秒才放棄：上游卡住時請求被排程切斷，這次就沒有失敗紀錄，錯誤也查不到
+// 是哪個網址（2026-12-22 ECB 那次跑了 177.8 秒）。一次匯入最多連抓 4 個網址（ECB），40 秒 × 4 還在 180 秒裡；平常每個都在 10 秒內。
+const FETCH_TIMEOUT_MS = 40_000;
+
 export const fetchUpstream = (url: string, ext: string, init?: RequestInit, comparable?: Comparable): Promise<UpstreamResponse> =>
   keepUpstream(
     url,
     ext,
     async () => {
       try {
-        const response = await fetch(url, init);
+        const response = await fetch(url, { ...init, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
         return { ok: response.ok, status: response.status, headers: response.headers, body: Buffer.from(await response.arrayBuffer()) };
       } catch (error) {
         // Node 的 fetch 只說「fetch failed」，逾時、連線被重設、DNS 這些原因在 cause 裡；不帶出來，502 的 log 查不到根因
+        if (error instanceof Error && error.name === 'TimeoutError') throw new Error(`上游超過 ${FETCH_TIMEOUT_MS / 1000} 秒沒回完（${url}）`, { cause: error });
         const cause = error instanceof Error ? error.cause : undefined;
         if (!(cause instanceof Error)) throw error;
         const code = (cause as NodeJS.ErrnoException).code;

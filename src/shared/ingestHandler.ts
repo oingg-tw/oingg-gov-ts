@@ -17,7 +17,7 @@ interface IngestHandlerSpec {
   logLabel: string; // 丟例外時 console.error 的前綴
 }
 
-// 18 支匯入端點共用的 handler：排程只看狀態碼，訊息是查問題時看的。
+// 匯入端點共用的 handler：排程只看狀態碼，訊息是查問題時看的。
 export const ingestHandler =
   <R extends IngestResult>(ingest: (force?: boolean) => Promise<R>, { takesForce, failed, done, unit, logLabel }: IngestHandlerSpec) =>
   async (req: Request, res: Response, next: NextFunction) => {

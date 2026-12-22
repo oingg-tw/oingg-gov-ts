@@ -19,6 +19,9 @@ import businessCycleReferenceDateRouter from '@/domains/businessCycleReferenceDa
 import fundBasicInfoRouter from '@/domains/fundBasicInfo/route';
 import fundDailyNavRouter from '@/domains/fundDailyNav/route';
 import fundDistributionRouter from '@/domains/fundDistribution/route';
+import financialInstitutionPostedRateRouter from '@/domains/financialInstitutionPostedRate/route';
+import monthlyNewLoanRouter from '@/domains/monthlyNewLoan/route';
+import bankPrepaymentPenaltyRouter from '@/domains/bankPrepaymentPenalty/route';
 import { requireTaskSecret } from '@/shared/middleware';
 import { ingestRateLimit } from '@/shared/rateLimiter';
 import { bronzeRun } from '@/shared/bronzeRun';
@@ -71,6 +74,9 @@ ingestRouter.use(businessCycleReferenceDateRouter);
 ingestRouter.use(fundBasicInfoRouter);
 ingestRouter.use(fundDailyNavRouter);
 ingestRouter.use(fundDistributionRouter);
+ingestRouter.use(financialInstitutionPostedRateRouter);
+ingestRouter.use(monthlyNewLoanRouter);
+ingestRouter.use(bankPrepaymentPenaltyRouter);
 
 router.use('/api/ingest', ingestRouter);
 

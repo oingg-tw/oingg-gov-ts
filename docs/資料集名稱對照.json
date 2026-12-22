@@ -1,5 +1,5 @@
 {
-  "說明": "gov-ts 每支 export view（2026-12-21 加 v_fund_distributions，共 22 支） 的來源名稱、政府資料開放平臺登記，以及看到的登記錯誤。給數據中台盤點網站出處的資料集名稱和提供機關用（2026-12-21 請求）。平臺欄位取自 data.gov.tw 目錄匯出（https://data.gov.tw/datasets/export/csv，2026-12-21 下載）和 https://data.gov.tw/api/v2/rest/dataset/<id>；來源名稱取自 2026-12-21 實際回應。export.ingestion_runs 不是資料 view，不列。",
+  "說明": "gov-ts 每支 export view（2026-12-21 加 v_fund_distributions、12-22 加利率健檢四支，共 26 支） 的來源名稱、政府資料開放平臺登記，以及看到的登記錯誤。給數據中台盤點網站出處的資料集名稱和提供機關用（2026-12-21 請求）。平臺欄位取自 data.gov.tw 目錄匯出（https://data.gov.tw/datasets/export/csv，2026-12-21 下載）和 https://data.gov.tw/api/v2/rest/dataset/<id>；來源名稱取自 2026-12-21 實際回應。export.ingestion_runs 不是資料 view，不列。",
   "查核日期": "2026-12-21",
   "欄位": {
     "export_view": "export 下的 view 名",
@@ -196,7 +196,79 @@
       "registration_issues": [
         "平臺登記的提供機關是證期局，檔案放在投信投顧公會網站，同 11109、43476。"
       ],
-      "notes": "2026-12-21 起由 gov 收（使用者決定，之前在基金後台、只存 ETF、10-30 起停）。來源只放約最近一個月的配息基準日，歷史從 2026-12-21 那份檔（配息基準日 2026-10-30）起累積。"
+      "notes": "2026-12-22 起由 gov 收（使用者決定，之前在基金後台、只存 ETF、10-30 起停）。來源只放約最近一個月的配息基準日，歷史從 2026-12-21 那份檔（配息基準日 2026-10-30）起累積。"
+    },
+    {
+      "export_view": "v_financial_institution_posted_rates",
+      "source_agency": "中央銀行",
+      "source_url": "https://www.cbc.gov.tw/public/data/OpenData/Rate.csv",
+      "source_name": "Rate.csv（檔名；檔案本身沒有表名）",
+      "platform_dataset_id": "9464",
+      "platform_title": "金融機構牌告存放款利率",
+      "platform_publisher": "中央銀行",
+      "platform_links_to": {
+        "download": "www.cbc.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "只有當天的現行牌告，每次整批換掉。歷年每日牌告是央行的年度 ZIP（OpenData/<民國年>Rate.zip），平臺 13680「個別金融機構牌告存放款利率」只登記到 111 年，沒有收。"
+    },
+    {
+      "export_view": "v_monthly_new_loans_by_age",
+      "source_agency": "財團法人金融聯合徵信中心",
+      "source_url": "https://www.jcic.org.tw/jcweb/en/services/inquiry/public/files/NewMortgage_Age.CSV；https://www.jcic.org.tw/jcweb/en/services/inquiry/public/files/Credit_New_Age.CSV",
+      "source_name": "NewMortgage_Age.CSV、Credit_New_Age.CSV（檔名；檔案本身沒有表名）",
+      "platform_dataset_id": "21946、24633",
+      "platform_title": "金融聯合徵信中心房貸借款人各年齡層下的新增授信金額及利率統計表、金融聯合徵信中心信貸借款人各年齡層下的新增授信金額及利率統計表",
+      "platform_publisher": "金融監督管理委員會銀行局",
+      "platform_links_to": {
+        "download": "www.jcic.org.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [
+        "平臺登記的提供機關是銀行局，檔案放在聯徵中心網站。",
+        "平臺登記每 3 個月更新，2026-12-22 抓到的還是 2026-09-14、09-16 的檔。"
+      ],
+      "notes": "loan_type 是 mortgage 的來自 21946，personal_loan 的來自 24633。"
+    },
+    {
+      "export_view": "v_monthly_new_mortgages_by_county",
+      "source_agency": "財團法人金融聯合徵信中心",
+      "source_url": "https://www.jcic.org.tw/jcweb/en/services/inquiry/public/files/NewMortgage_Location.CSV",
+      "source_name": "NewMortgage_Location.CSV（檔名；檔案本身沒有表名）",
+      "platform_dataset_id": "21948",
+      "platform_title": "金融聯合徵信中心房貸擔保品所在地區別下的新增授信金額及利率統計表",
+      "platform_publisher": "金融監督管理委員會銀行局",
+      "platform_links_to": {
+        "download": "www.jcic.org.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [
+        "平臺登記的提供機關是銀行局，檔案放在聯徵中心網站。",
+        "來源把舊高雄縣（S）也標成「高雄市」，2012-01～2013-09 跟 E 高雄市並存。"
+      ],
+      "notes": "跟 v_monthly_new_loans_by_age 同一次匯入。"
+    },
+    {
+      "export_view": "v_bank_prepayment_penalties",
+      "source_agency": "金融監督管理委員會銀行局",
+      "source_url": "https://www.banking.gov.tw/webdowndoc?file=/stat/itopendata/banking11828.csv",
+      "source_name": "banking11828.csv（檔名；檔案本身沒有表名）",
+      "platform_dataset_id": "11828",
+      "platform_title": "銀行辦理各項消費性貸款提前清償違約金收費標準",
+      "platform_publisher": "金融監督管理委員會銀行局",
+      "platform_links_to": {
+        "download": "www.banking.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [
+        "2025-09-30 版的房貸欄，國泰世華、台新兩格是中國信託那一格的第二、三行（彙整時溢位），gov 存 null。"
+      ],
+      "notes": "內容由銀行公會彙整（平臺的資料集說明）。"
     },
     {
       "export_view": "v_cbc_policy_rates",
@@ -402,7 +474,7 @@
       {
         "platform_dataset_id": "160547",
         "內容": "投信投顧公會境內基金配息資料；平臺登記機關證期局，檔案在 www.sitca.org.tw",
-        "誰在收": "gov-ts（v_fund_distributions，2026-12-21 起）；基金後台的舊程式和表等 gov 上線後由它收掉",
+        "誰在收": "gov-ts（v_fund_distributions，2026-12-22 起）；基金後台 2026-12-22 收掉了舊程式和表 etf_dividends（oingg-fundclear-ts 0654d64，該表從沒有 export view）",
         "跟規則的關係": "使用者 12-21 決定歸 gov：平臺登記的網址就是公會的檔，沒有時效差。基金後台存的 302 列只有 ETF、7～9 月，原檔已不在，不補。"
       },
       {

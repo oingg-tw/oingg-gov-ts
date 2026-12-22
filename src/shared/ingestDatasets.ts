@@ -1,7 +1,9 @@
+import { EXPORT_DATASET as bankPrepaymentPenalty } from '@/domains/bankPrepaymentPenalty/service';
 import { EXPORT_DATASET as businessCycleReferenceDate } from '@/domains/businessCycleReferenceDate/service';
 import { EXPORT_DATASET as cbcPolicyRate } from '@/domains/cbcPolicyRate/service';
 import { EXPORT_DATASET as dailyUsdTwdRate } from '@/domains/dailyUsdTwdRate/service';
 import { EXPORT_DATASET as ecbPolicyRate } from '@/domains/ecbPolicyRate/service';
+import { EXPORT_DATASET as financialInstitutionPostedRate } from '@/domains/financialInstitutionPostedRate/service';
 import { EXPORT_DATASET as fundBasicInfo } from '@/domains/fundBasicInfo/service';
 import { EXPORT_DATASET as fundDailyNav } from '@/domains/fundDailyNav/service';
 import { EXPORT_DATASET as fundDistribution } from '@/domains/fundDistribution/service';
@@ -11,6 +13,7 @@ import { EXPORT_DATASET as monthlyCpi } from '@/domains/monthlyCpi/service';
 import { EXPORT_DATASET as monthlyFiveMajorBankRate } from '@/domains/monthlyFiveMajorBankRate/service';
 import { EXPORT_DATASET as monthlyMonetaryAggregate } from '@/domains/monthlyMonetaryAggregate/service';
 import { EXPORT_DATASET as monthlyMoneyMarketRate } from '@/domains/monthlyMoneyMarketRate/service';
+import { EXPORT_DATASET as monthlyNewLoan } from '@/domains/monthlyNewLoan/service';
 import { EXPORT_DATASET as monthlyStockMarketSummary } from '@/domains/monthlyStockMarketSummary/service';
 import { EXPORT_DATASET as monthlyUnemploymentRate } from '@/domains/monthlyUnemploymentRate/service';
 import { EXPORT_DATASET as quarterlyGdp } from '@/domains/quarterlyGdp/service';
@@ -22,10 +25,12 @@ import { EXPORT_DATASET as usPolicyRate } from '@/domains/usPolicyRate/service';
 // 銅層寫入失敗的 log 用它標資料集，shared/bronzeRun.ts 用它驗證重跑的紀錄是這個 job 的，
 // scripts/replayIngest.ts 用它從資料集找回端點。
 export const DATASET_BY_JOB: Record<string, string> = {
+  'bank-prepayment-penalty': bankPrepaymentPenalty,
   'business-cycle-reference-date': businessCycleReferenceDate,
   'cbc-policy-rate': cbcPolicyRate,
   'daily-usd-twd-rate': dailyUsdTwdRate,
   'ecb-policy-rate': ecbPolicyRate,
+  'financial-institution-posted-rate': financialInstitutionPostedRate,
   'fund-basic-info': fundBasicInfo,
   'fund-daily-nav': fundDailyNav,
   'fund-distribution': fundDistribution,
@@ -35,6 +40,7 @@ export const DATASET_BY_JOB: Record<string, string> = {
   'five-major-bank-rate': monthlyFiveMajorBankRate,
   'monthly-monetary-aggregate': monthlyMonetaryAggregate,
   'monthly-money-market-rate': monthlyMoneyMarketRate,
+  'monthly-new-loan': monthlyNewLoan,
   'monthly-stock-market-summary': monthlyStockMarketSummary,
   'monthly-unemployment-rate': monthlyUnemploymentRate,
   'quarterly-gdp': quarterlyGdp,
