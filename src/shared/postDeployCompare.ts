@@ -6,10 +6,15 @@
 
 /** 每個 export view 的自然鍵（對應 prisma/schema.prisma 的 @id／@@unique）：period 是期別欄，key 是期別以外的鍵 */
 export const VIEW_KEYS: Record<string, { period?: string[]; key?: string[] }> = {
+  v_bank_prepayment_penalties: { key: ['bank_name'] },
   v_business_cycle_reference_dates: { key: ['cycle_no'] },
   v_cbc_policy_rates: { period: ['effective_date'] },
   v_daily_usd_twd_rates: { period: ['trade_date'] },
   v_ecb_policy_rates: { period: ['effective_date'] },
+  v_financial_institution_posted_rates: {
+    period: ['effective_date'],
+    key: ['institution_code', 'rate_item_code', 'term_from_days', 'term_to_days', 'amount_tier_million_ntd'],
+  },
   v_fund_daily_navs: { period: ['trade_date'], key: ['beneficiary_code'] },
   v_fund_distributions: { period: ['rights_record_date'], key: ['fund_tax_id'] },
   v_fund_profiles: { period: ['year_month'], key: ['isin_code'] },
@@ -22,6 +27,8 @@ export const VIEW_KEYS: Record<string, { period?: string[]; key?: string[] }> = 
   v_monthly_monetary_aggregate_components: { period: ['year_month'], key: ['category'] },
   v_monthly_monetary_aggregates: { period: ['year_month'] },
   v_monthly_money_market_rates: { period: ['year_month'], key: ['category'] },
+  v_monthly_new_loans_by_age: { period: ['year_month'], key: ['loan_type', 'age_group'] },
+  v_monthly_new_mortgages_by_county: { period: ['year_month'], key: ['county_code'] },
   v_monthly_stock_market_summaries: { period: ['year_month'] },
   v_monthly_unemployment_rates: { period: ['year_month'], key: ['category'] },
   v_quarterly_gdp_expenditures: { period: ['year', 'quarter'], key: ['category'] },

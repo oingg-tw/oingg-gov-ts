@@ -637,3 +637,84 @@ model BusinessCycleReferenceDate {
   @@map("business_cycle_reference_date")
   @@schema("public")
 }
+
+/// 金融機構現行牌告存放款利率，由 /api/ingest/financial-institution-posted-rate 觸發向央行抓取
+/// （data.gov.tw/dataset/9464，固定路徑 CSV，GODL v1）。一家一個項目、存期、額度一列，只有現況，每次整批重建。
+model FinancialInstitutionPostedRate {
+  institutionCode      String @map("institution_code") // 7 碼，前 3 碼是銀行代碼
+  rateItemCode         String @map("rate_item_code") // 2 碼
+  termFromDays         Int    @map("term_from_days") // 沒有存期是 0（主鍵不能是 null），view 轉成 null
+  termToDays           Int    @map("term_to_days") // 9999、99999 是沒有上限，view 轉成 null
+  amountTierMillionNtd Int    @map("amount_tier_million_ntd") // 0 是一般額度，view 轉成 null
+
+  institutionName String   @map("institution_name")
+  rateItemName    String   @map("rate_item_name")
+  termName        String?  @map("term_name")
+  effectiveDate   DateTime @map("effective_date") @db.Date
+  fixedRatePct    Decimal? @map("fixed_rate_pct") @db.Decimal(8, 4)
+  floatingRatePct Decimal? @map("floating_rate_pct") @db.Decimal(8, 4)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([institutionCode, rateItemCode, termFromDays, termToDays, amountTierMillionNtd])
+  @@map("financial_institution_posted_rate")
+  @@schema("public")
+}
+
+/// 每月新增房貸、個人信貸的人數、金額、平均利率（借款人年齡別），由 /api/ingest/monthly-new-loan 觸發向聯徵中心抓取
+/// （data.gov.tw/dataset/21946、24633，固定路徑 CSV，GODL v1），2012-01 起，每次整批重建。
+model MonthlyNewLoanByAge {
+  year     Int // 西元年
+  month    Int // 1-12
+  loanType String @map("loan_type") // mortgage | personal_loan
+  ageGroup String @map("age_group") // 見 monthlyNewLoan/types.ts 的 BorrowerAgeGroup
+
+  borrowerCount         Int     @map("borrower_count")
+  loanAmountThousandNtd Int     @map("loan_amount_thousand_ntd")
+  averageRatePct        Decimal @map("average_rate_pct") @db.Decimal(13, 10) // 來源有 10 位小數
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, loanType, ageGroup])
+  @@map("monthly_new_loan_by_age")
+  @@schema("public")
+}
+
+/// 每月新增房貸（擔保品所在縣市別），跟 MonthlyNewLoanByAge 同一次匯入寫（data.gov.tw/dataset/21948）。
+model MonthlyNewMortgageByCounty {
+  year       Int // 西元年
+  month      Int // 1-12
+  countyCode String @map("county_code") // 來源的英文字母代碼；S 是舊高雄縣（來源也標「高雄市」），所以鍵用代碼
+
+  countyName            String  @map("county_name")
+  borrowerCount         Int     @map("borrower_count")
+  loanAmountThousandNtd Int     @map("loan_amount_thousand_ntd")
+  averageRatePct        Decimal @map("average_rate_pct") @db.Decimal(13, 10)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, countyCode])
+  @@map("monthly_new_mortgage_by_county")
+  @@schema("public")
+}
+
+/// 銀行消費性貸款提前清償違約金條件（原文），由 /api/ingest/bank-prepayment-penalty 觸發向金管會銀行局抓取
+/// （data.gov.tw/dataset/11828，固定網址 CSV，GODL v1），只有現況，每次整批重建。
+model BankPrepaymentPenalty {
+  bankName String @id @map("bank_name")
+
+  // null 是來源把別家銀行的文字貼進來的格子，見 bankPrepaymentPenalty/parser.ts
+  mortgagePenaltyTerms     String?  @map("mortgage_penalty_terms")
+  autoLoanPenaltyTerms     String?  @map("auto_loan_penalty_terms")
+  personalLoanPenaltyTerms String?  @map("personal_loan_penalty_terms")
+  dataDate                 DateTime @map("data_date") @db.Date // 來源的資料更新年月日
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("bank_prepayment_penalty")
+  @@schema("public")
+}

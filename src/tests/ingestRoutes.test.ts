@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-// 18 支匯入端點的回應：狀態碼、訊息、收不收 force。排程只看狀態碼，訊息和 log 前綴是查問題時看的。
+// 匯入端點的回應：狀態碼、訊息、收不收 force。排程只看狀態碼，訊息和 log 前綴是查問題時看的。
 type Handler = (req: { body?: unknown }, res: FakeRes, next: (error?: unknown) => void) => Promise<unknown>;
 const { handlers, ingest } = vi.hoisted(() => ({ handlers: new Map<string, Handler>(), ingest: vi.fn() }));
 
@@ -27,6 +27,9 @@ vi.mock('@/domains/businessCycleReferenceDate/service', () => ({ ingestBusinessC
 vi.mock('@/domains/fundBasicInfo/service', () => ({ ingestFundBasicInfo: ingest }));
 vi.mock('@/domains/fundDailyNav/service', () => ({ ingestFundDailyNav: ingest }));
 vi.mock('@/domains/fundDistribution/service', () => ({ ingestFundDistribution: ingest }));
+vi.mock('@/domains/financialInstitutionPostedRate/service', () => ({ ingestFinancialInstitutionPostedRate: ingest }));
+vi.mock('@/domains/monthlyNewLoan/service', () => ({ ingestMonthlyNewLoan: ingest }));
+vi.mock('@/domains/bankPrepaymentPenalty/service', () => ({ ingestBankPrepaymentPenalty: ingest }));
 
 // 不載入 @/routes：那邊的 bronzeRun 會連帶建 Prisma，測試環境沒有 DATABASE_URL
 import '@/domains/govBondYield10y/route';
@@ -48,6 +51,9 @@ import '@/domains/businessCycleReferenceDate/route';
 import '@/domains/fundBasicInfo/route';
 import '@/domains/fundDailyNav/route';
 import '@/domains/fundDistribution/route';
+import '@/domains/financialInstitutionPostedRate/route';
+import '@/domains/monthlyNewLoan/route';
+import '@/domains/bankPrepaymentPenalty/route';
 
 interface FakeRes {
   statusCode: number;
@@ -94,6 +100,9 @@ const rebuildRoutes = [
   ['/us-policy-rate', 'Failed to fetch US federal funds target rate from the Federal Reserve.', 'Rebuilt US policy rate changes', 'events', 'US policy rate ingestion failed:'],
   ['/ecb-policy-rate', 'Failed to fetch ECB key interest rates from the ECB Data Portal.', 'Rebuilt ECB policy rate changes', 'events', 'ECB policy rate ingestion failed:'],
   ['/business-cycle-reference-date', 'Failed to fetch business cycle reference dates from NDC.', 'Rebuilt business cycle reference dates', 'cycles', 'Business cycle reference date ingestion failed:'],
+  ['/financial-institution-posted-rate', 'Failed to fetch posted deposit and lending rates from CBC.', 'Rebuilt posted deposit and lending rates', 'rows', 'Posted rate ingestion failed:'],
+  ['/monthly-new-loan', 'Failed to fetch new mortgage and personal loan statistics from JCIC.', 'Rebuilt monthly new loan statistics', 'rows', 'Monthly new loan ingestion failed:'],
+  ['/bank-prepayment-penalty', 'Failed to fetch bank prepayment penalty terms from the Banking Bureau.', 'Rebuilt bank prepayment penalty terms', 'banks', 'Bank prepayment penalty ingestion failed:'],
 ] as const;
 
 const failure = { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: 'HTTP 502' };

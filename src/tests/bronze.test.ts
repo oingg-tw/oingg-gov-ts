@@ -184,6 +184,17 @@ describe('bronze layer', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('gives up on a stuck upstream before the scheduler does, and says which URL', async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new DOMException('The operation was aborted due to timeout', 'TimeoutError'));
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      await expect(inRun(() => fetchUpstream(NAV_URL, 'csv'))).rejects.toThrow(`上游超過 40 秒沒回完（${NAV_URL}）`);
+      expect(fetchMock.mock.calls[0]![1].signal).toBeInstanceOf(AbortSignal);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 describe('job and dataset mapping', () => {

@@ -7,8 +7,8 @@ style as its sibling
 limited to any one agency — any Taiwan government data source is fair game,
 and so are official statistics agencies abroad.
 
-18 ingest domains are live, all of them scheduled, drawing on 7 sources
-(CBC, DGBAS, NDC, SITCA, plus BEA and the Federal Reserve for US series and
+22 ingest domains are live, all of them scheduled, drawing on 9 sources
+(CBC, DGBAS, NDC, SITCA, JCIC, the FSC Banking Bureau, plus BEA and the Federal Reserve for US series and
 the ECB for euro-area ones; the two US series came from FRED until 2026-12-21). Interactive docs at
 `/api-docs`. New domains get added one at a time, from whichever agency has
 the data; `docs/資料來源合規對照表.md` records each source's licence and the
@@ -57,6 +57,7 @@ src/
     swagger/              # OpenAPI registry (zod-to-openapi); each route.ts registers its own path
     gcs/                  # object storage for the bronze layer
     cbc/                  # fetchCbcItem(itemCode) — the one place that talks to the CBC API
+    openData/             # fetchOpenDataCsv(url) — fixed-URL CSVs registered on data.gov.tw (JCIC, Banking Bureau, CBC posted rates; sitca re-exports it)
     <agency>/             # one folder per external data source: dgbas, ndc, sitca, bea, fed, ecb
   shared/
     bronze.ts             # stores every upstream response before parsing; replays stored ones
@@ -66,6 +67,7 @@ src/
     ingestHandler.ts      # the HTTP handler every ingest route uses: reads force, answers 400/502/200
     upsertRows.ts         # same-key overwrite (insert new keys, update changed rows)
     ingestDatasets.ts     # job path → dataset (export view name), for bronze labels and replays
+    parseCsv.ts           # CSV with quoted fields; files without quotes just use split(',')
     postDeployCompare.ts  # natural keys for scripts/postDeployCompare.ts
     config.ts             # env-derived config
     errorHandler.ts       # last-resort express error handler
@@ -411,15 +413,16 @@ time only two jobs ran daily, and the rest were aligned to release dates spread 
 month.
 
 Since 2026-10-30 the small CBC/DGBAS/NDC/BEA/Fed/ECB jobs run early each morning; since 2026-12-19 one a
-minute from 03:02 to 03:18 (five minutes apart before that), so they share a warm instance in sequence rather than in
-parallel; there have been fifteen of them since 2026-11-23. They ran every day at first
+minute from 03:02 to 03:21 (five minutes apart before that), so they share a warm instance in sequence rather than in
+parallel; there were fifteen of them from 2026-11-23, and the CBC posted rates joined on 2026-12-22. They ran every day at first
 and have skipped Sundays since 2026-11-22. The
 Saturday run stays so that a release from Friday evening is visible over the weekend;
 no Sunday run had ever brought a newer data date, and these sources keep their full
 history. A month-aligned job that hit a late file or a failed fetch waited a whole month
 for its next try; see the header of `scripts/scheduler.config.ts`. The exception since
 2026-11-12 is the business-cycle reference dates: NDC adds a turning point once every few
-years, so that job runs on the 1st of each month. Most runs write
+years, so that job runs on the 1st of each month. JCIC and the Banking Bureau publish every
+few months, so those two run weekly, on Tuesdays. Most runs write
 nothing: since 2026-11-17 the write is an upsert that touches only new keys and rows whose
 values changed (`src/shared/upsertRows.ts`). The heaviest of them is now CPI: since
 2026-11-23 it also parses all 81 items, about 48,000 rows a run, which is more than the
