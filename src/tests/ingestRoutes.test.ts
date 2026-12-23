@@ -35,6 +35,12 @@ vi.mock('@/domains/monthlyExportOrder/service', () => ({ ingestMonthlyExportOrde
 vi.mock('@/domains/monthlyExchangeRate/service', () => ({ ingestMonthlyExchangeRate: ingest }));
 vi.mock('@/domains/dailyUsTreasuryYield10y/service', () => ({ ingestDailyUsTreasuryYield10y: ingest }));
 vi.mock('@/domains/dailyWtiCrudeOilPrice/service', () => ({ ingestDailyWtiCrudeOilPrice: ingest }));
+vi.mock('@/domains/dailyFuturesInstitutionalPosition/service', () => ({ ingestDailyFuturesInstitutionalPosition: ingest }));
+vi.mock('@/domains/dailyFuturesLargeTraderPosition/service', () => ({ ingestDailyFuturesLargeTraderPosition: ingest }));
+vi.mock('@/domains/dailyTaiexOptionPutCallRatio/service', () => ({ ingestDailyTaiexOptionPutCallRatio: ingest }));
+vi.mock('@/domains/quarterlyInsurerDispute/service', () => ({ ingestQuarterlyInsurerDispute: ingest }));
+vi.mock('@/domains/monthlyLaborPensionFundReturn/service', () => ({ ingestMonthlyLaborPensionFundReturn: ingest }));
+vi.mock('@/domains/monthlyLaborFundSectorWeight/service', () => ({ ingestMonthlyLaborFundSectorWeight: ingest }));
 
 // 不載入 @/routes：那邊的 bronzeRun 會連帶建 Prisma，測試環境沒有 DATABASE_URL
 import '@/domains/govBondYield10y/route';
@@ -64,6 +70,12 @@ import '@/domains/monthlyExportOrder/route';
 import '@/domains/monthlyExchangeRate/route';
 import '@/domains/dailyUsTreasuryYield10y/route';
 import '@/domains/dailyWtiCrudeOilPrice/route';
+import '@/domains/dailyFuturesInstitutionalPosition/route';
+import '@/domains/dailyFuturesLargeTraderPosition/route';
+import '@/domains/dailyTaiexOptionPutCallRatio/route';
+import '@/domains/quarterlyInsurerDispute/route';
+import '@/domains/monthlyLaborPensionFundReturn/route';
+import '@/domains/monthlyLaborFundSectorWeight/route';
 
 interface FakeRes {
   statusCode: number;
@@ -118,6 +130,12 @@ const rebuildRoutes = [
   ['/monthly-exchange-rate', 'Failed to fetch exchange rates from BIS.', 'Ingested effective and USD exchange rates', 'rows', 'Exchange rate ingestion failed:'],
   ['/daily-us-treasury-yield-10y', 'Failed to fetch the 10-year Treasury yield from the US Treasury.', 'Ingested US 10-year Treasury yields', 'days', 'US Treasury yield ingestion failed:'],
   ['/daily-wti-crude-oil-price', 'Failed to fetch the WTI crude oil price from EIA.', 'Ingested WTI crude oil prices', 'days', 'WTI crude oil price ingestion failed:'],
+  ['/daily-futures-institutional-position', 'Failed to fetch institutional futures positions from TAIFEX.', 'Ingested institutional futures positions', 'rows', 'Institutional futures position ingestion failed:'],
+  ['/daily-futures-large-trader-position', 'Failed to fetch large trader futures positions from TAIFEX.', 'Ingested large trader futures positions', 'rows', 'Large trader futures position ingestion failed:'],
+  ['/daily-taiex-option-put-call-ratio', 'Failed to fetch the TAIEX option put/call ratio from TAIFEX.', 'Ingested TAIEX option put/call ratios', 'days', 'TAIEX option put/call ratio ingestion failed:'],
+  ['/quarterly-insurer-dispute', 'Failed to fetch insurer disputes from the Financial Ombudsman Institution.', 'Ingested insurer disputes', 'insurers', 'Insurer dispute ingestion failed:'],
+  ['/monthly-labor-pension-fund-return', 'Failed to fetch labor pension fund returns from the Ministry of Labor.', 'Ingested labor pension fund returns', 'months', 'Labor pension fund return ingestion failed:'],
+  ['/monthly-labor-fund-sector-weight', 'Failed to fetch labor fund sector weights from the Ministry of Labor.', 'Ingested labor fund sector weights', 'sectors', 'Labor fund sector weight ingestion failed:'],
 ] as const;
 
 const failure = { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: 'HTTP 502' };

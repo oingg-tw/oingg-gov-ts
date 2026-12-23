@@ -1,5 +1,5 @@
 {
-  "說明": "gov-ts 每支 export view（2026-12-21 加 v_fund_distributions、12-22 加利率健檢四支、12-23 加總經歷史七支，共 33 支） 的來源名稱、政府資料開放平臺登記，以及看到的登記錯誤。給數據中台盤點網站出處的資料集名稱和提供機關用（2026-12-21 請求）。平臺欄位取自 data.gov.tw 目錄匯出（https://data.gov.tw/datasets/export/csv，2026-12-21 下載）和 https://data.gov.tw/api/v2/rest/dataset/<id>；來源名稱取自 2026-12-21 實際回應。export.ingestion_runs 不是資料 view，不列。",
+  "說明": "gov-ts 每支 export view（2026-12-21 加 v_fund_distributions、12-22 加利率健檢四支、12-23 加總經歷史七支和期交所、評議中心、勞退基金六支，共 39 支） 的來源名稱、政府資料開放平臺登記，以及看到的登記錯誤。給數據中台盤點網站出處的資料集名稱和提供機關用（2026-12-21 請求）。平臺欄位取自 data.gov.tw 目錄匯出（https://data.gov.tw/datasets/export/csv，2026-12-21 下載）和 https://data.gov.tw/api/v2/rest/dataset/<id>；來源名稱取自 2026-12-21 實際回應。export.ingestion_runs 不是資料 view，不列。",
   "查核日期": "2026-12-21",
   "欄位": {
     "export_view": "export 下的 view 名",
@@ -555,6 +555,104 @@
       "same_url_as_platform": null,
       "registration_issues": [],
       "notes": "公有領域，請標示「U.S. Energy Information Administration」和發布年月。"
+    },
+    {
+      "export_view": "v_daily_futures_institutional_positions",
+      "source_agency": "臺灣期貨交易所",
+      "source_url": "https://www.taifex.com.tw/data_gov/taifex_open_data.asp?data_name=MarketDataOfMajorInstitutionalTradersDetailsOfFuturesContractsBytheDate",
+      "source_name": "期貨市場三大法人-區分各期貨契約-依日期（檔案本身沒有表名，用平臺登記名）",
+      "platform_dataset_id": "11596",
+      "platform_title": "期貨市場三大法人-區分各期貨契約-依日期",
+      "platform_publisher": "金融監督管理委員會證券期貨局",
+      "platform_links_to": {
+        "download": "www.taifex.com.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "檔案只有最新一個交易日，2026-12-22 起累積。"
+    },
+    {
+      "export_view": "v_daily_futures_large_trader_positions",
+      "source_agency": "臺灣期貨交易所",
+      "source_url": "https://www.taifex.com.tw/data_gov/taifex_open_data.asp?data_name=OpenInterestOfLargeTradersFutures",
+      "source_name": "期貨大額交易人未沖銷部位資料（檔案本身沒有表名，用平臺登記名）",
+      "platform_dataset_id": "11337",
+      "platform_title": "期貨大額交易人未沖銷部位資料",
+      "platform_publisher": "金融監督管理委員會證券期貨局",
+      "platform_links_to": {
+        "download": "www.taifex.com.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [
+        "平臺寫每 1 月更新，實際每個交易日換檔。"
+      ],
+      "notes": "檔案只有最新一個交易日，2026-12-22 起累積。檔案裡臺股期貨的契約名稱寫「TX+MTX/4」，期交所網頁寫「TX+MTX/4+TMF/20」，數字相同，以網頁為準。"
+    },
+    {
+      "export_view": "v_daily_taiex_option_put_call_ratios",
+      "source_agency": "臺灣期貨交易所",
+      "source_url": "https://www.taifex.com.tw/data_gov/taifex_open_data.asp?data_name=PutCallRatio",
+      "source_name": "臺指選擇權Put/Call比（檔案本身沒有表名，用平臺登記名）",
+      "platform_dataset_id": "11322",
+      "platform_title": "臺指選擇權Put/Call比",
+      "platform_publisher": "金融監督管理委員會證券期貨局",
+      "platform_links_to": {
+        "download": "www.taifex.com.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "檔案是最近約一個月，2026-11-23 起累積。"
+    },
+    {
+      "export_view": "v_quarterly_insurer_disputes",
+      "source_agency": "財團法人金融消費評議中心",
+      "source_url": "https://www.foi.org.tw/infoshare/opendata/foiopendata.aspx?filetype=211",
+      "source_name": "申訴案件及申訴率統計表（211 壽險、212 產險）、申請評議案件及比率統計表（221 壽險、222 產險）",
+      "platform_dataset_id": "11899、11903",
+      "platform_title": "金融消費評議中心申訴案件及申訴率統計表、金融消費評議中心申請評議案件及比率統計表",
+      "platform_publisher": "金融監督管理委員會",
+      "platform_links_to": {
+        "download": "www.foi.org.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "四個檔合成一個 view；只有最新一季，2026Q3 起累積。"
+    },
+    {
+      "export_view": "v_monthly_labor_pension_fund_returns",
+      "source_agency": "勞動部勞動基金運用局",
+      "source_url": "https://apiservice.mol.gov.tw/OdService/download/A17000000J-020044-Wkt",
+      "source_name": "新制勞工退休基金歷年最近月份收益率（檔案本身沒有表名，用平臺登記名）",
+      "platform_dataset_id": "6449",
+      "platform_title": "新制勞工退休基金歷年最近月份收益率",
+      "platform_publisher": "勞動部勞動基金運用局",
+      "platform_links_to": {
+        "download": "apiservice.mol.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": null
+    },
+    {
+      "export_view": "v_monthly_labor_fund_sector_weights",
+      "source_agency": "勞動部勞動基金運用局",
+      "source_url": "https://apiservice.mol.gov.tw/OdService/download/A17030000J-000036-HNR",
+      "source_name": "勞工退休基金國內投資股票類別（檔案本身沒有表名，用平臺登記名）",
+      "platform_dataset_id": "30814",
+      "platform_title": "勞工退休基金國內投資股票類別",
+      "platform_publisher": "勞動部勞動基金運用局",
+      "platform_links_to": {
+        "download": "apiservice.mol.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "檔案只有最新一個月，2026-10 起累積。"
     }
   ],
   "歸屬邊界": {

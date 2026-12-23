@@ -840,3 +840,126 @@ model BankPrepaymentPenalty {
   @@map("bank_prepayment_penalty")
   @@schema("public")
 }
+
+/// 三大法人在各期貨商品的交易量和未平倉部位，由 /api/ingest/daily-futures-institutional-position 觸發向期交所抓取
+/// （data.gov.tw/dataset/11596，GODL v1）。檔案只有最新一個交易日，2026-12-22 起累積。
+model DailyFuturesInstitutionalPosition {
+  tradeDate    DateTime @map("trade_date") @db.Date
+  productName  String   @map("product_name") // 來源沒有商品代碼
+  investorType String   @map("investor_type") // dealer | investment_trust | foreign_and_mainland
+
+  longTradeContracts                 Int     @map("long_trade_contracts")
+  longTradeAmountThousandNtd         Decimal @map("long_trade_amount_thousand_ntd") @db.Decimal(14, 0)
+  shortTradeContracts                Int     @map("short_trade_contracts")
+  shortTradeAmountThousandNtd        Decimal @map("short_trade_amount_thousand_ntd") @db.Decimal(14, 0)
+  longOpenInterestContracts          Int     @map("long_open_interest_contracts")
+  longOpenInterestAmountThousandNtd  Decimal @map("long_open_interest_amount_thousand_ntd") @db.Decimal(14, 0)
+  shortOpenInterestContracts         Int     @map("short_open_interest_contracts")
+  shortOpenInterestAmountThousandNtd Decimal @map("short_open_interest_amount_thousand_ntd") @db.Decimal(14, 0)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([tradeDate, productName, investorType])
+  @@map("daily_futures_institutional_position")
+  @@schema("public")
+}
+
+/// 期貨前五大、前十大交易人的未沖銷部位，由 /api/ingest/daily-futures-large-trader-position 觸發向期交所抓取
+/// （data.gov.tw/dataset/11337，GODL v1）。檔案只有最新一個交易日，2026-12-22 起累積；含個股期貨，一天約 1,400 列。
+model DailyFuturesLargeTraderPosition {
+  tradeDate    DateTime @map("trade_date") @db.Date
+  contractCode String   @map("contract_code")
+  expiryCode   String   @map("expiry_code") // YYYYMM；666666 週契約合計，999912 所有契約合計
+  traderType   String   @map("trader_type") // all | specific_institution（特定法人，all 裡的一部分）
+
+  contractName               String @map("contract_name")
+  top5LongContracts          Int?   @map("top5_long_contracts")
+  top5ShortContracts         Int?   @map("top5_short_contracts")
+  top10LongContracts         Int?   @map("top10_long_contracts")
+  top10ShortContracts        Int?   @map("top10_short_contracts")
+  totalOpenInterestContracts Int?   @map("total_open_interest_contracts")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([tradeDate, contractCode, expiryCode, traderType])
+  @@map("daily_futures_large_trader_position")
+  @@schema("public")
+}
+
+/// 臺指選擇權賣權對買權的比率，由 /api/ingest/daily-taiex-option-put-call-ratio 觸發向期交所抓取
+/// （data.gov.tw/dataset/11322，GODL v1）。檔案是最近約一個月，2026-11-23 起累積。
+model DailyTaiexOptionPutCallRatio {
+  tradeDate DateTime @id @map("trade_date") @db.Date
+
+  putVolumeContracts              Int     @map("put_volume_contracts")
+  callVolumeContracts             Int     @map("call_volume_contracts")
+  putCallVolumeRatioPercent       Decimal @map("put_call_volume_ratio_percent") @db.Decimal(8, 2) // 賣權 ÷ 買權 × 100
+  putOpenInterestContracts        Int     @map("put_open_interest_contracts")
+  callOpenInterestContracts       Int     @map("call_open_interest_contracts")
+  putCallOpenInterestRatioPercent Decimal @map("put_call_open_interest_ratio_percent") @db.Decimal(8, 2)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("daily_taiex_option_put_call_ratio")
+  @@schema("public")
+}
+
+/// 各保險公司每季的申訴和申請評議件數、比率，由 /api/ingest/quarterly-insurer-dispute 觸發向金融消費評議中心抓取
+/// （data.gov.tw/dataset/11899、11903，GODL v1）。檔案只有最新一季，2026Q3 起累積。
+model QuarterlyInsurerDispute {
+  year        Int // 西元年
+  quarter     Int // 1-4
+  insurerName String @map("insurer_name") // 來源沒有代碼
+
+  insuranceType           String  @map("insurance_type") // life | non_life
+  contractCount           Int     @map("contract_count") // 簽單契約總件（人）數
+  complaintCount          Int     @map("complaint_count") // 申訴
+  complaintRatePer10k     Decimal @map("complaint_rate_per_10k") @db.Decimal(14, 8)
+  ombudsmanCaseCount      Int     @map("ombudsman_case_count") // 申請評議
+  ombudsmanCaseRatePer10k Decimal @map("ombudsman_case_rate_per_10k") @db.Decimal(14, 8)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, quarter, insurerName])
+  @@map("quarterly_insurer_dispute")
+  @@schema("public")
+}
+
+/// 新制勞退基金的當年累計收益率，由 /api/ingest/monthly-labor-pension-fund-return 觸發向勞動部抓取
+/// （data.gov.tw/dataset/6449，GODL v1），2012-10 起，檔案是整段歷史。
+model MonthlyLaborPensionFundReturn {
+  year  Int // 西元年
+  month Int // 1-12
+
+  ytdReturnRatePercent Decimal  @map("ytd_return_rate_percent") @db.Decimal(8, 4) // 每年 1 月重新算
+  announcementDate     DateTime @map("announcement_date") @db.Date
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month])
+  @@map("monthly_labor_pension_fund_return")
+  @@schema("public")
+}
+
+/// 新制、舊制勞退基金國內股票各投資類別的比重，由 /api/ingest/monthly-labor-fund-sector-weight 觸發向勞動部抓取
+/// （data.gov.tw/dataset/30814，GODL v1）。檔案只有最新一個月，2026-10 起累積。
+model MonthlyLaborFundSectorWeight {
+  year     Int // 西元年
+  month    Int // 1-12
+  category String // 勞動部自己的投資類別，跟證交所類股不同
+
+  laborPensionFundWeightPercent    Decimal @map("labor_pension_fund_weight_percent") @db.Decimal(6, 2) // 新制
+  laborRetirementFundWeightPercent Decimal @map("labor_retirement_fund_weight_percent") @db.Decimal(6, 2) // 舊制
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, category])
+  @@map("monthly_labor_fund_sector_weight")
+  @@schema("public")
+}

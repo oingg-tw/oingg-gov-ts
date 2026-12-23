@@ -1,7 +1,7 @@
 /**
  * 從銅層重跑匯入（銅層 v1 第 7 點）：找出某個資料集在日期區間內（completed_at 的台北日期）有存原始回應的
  * ingestion_runs，依序帶 { force: true, replayRunId } 打匯入端點，用現在的解析程式同鍵覆寫。重跑那次也會記一筆
- * ingestion_runs，raw_objects 指向讀的原始檔。SITCA 兩支重跑區間裡的每一次，其他只重跑最後一次
+ * ingestion_runs，raw_objects 指向讀的原始檔。檔案只有最近一段的來源（SITCA、期交所……）重跑區間裡的每一次，其他只重跑最後一次
  * （見 src/shared/ingestDatasets.ts 的 pickRunsToReplay）。
  *
  * 用法（預設只列出會重跑哪幾次，加 --apply 才真的寫）：
