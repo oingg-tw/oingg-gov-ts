@@ -1,7 +1,7 @@
 import { OUTBOUND_USER_AGENT } from '@/shared/config';
 import { fetchUpstream, lastModifiedOf } from '@/shared/bronze';
 
-// 固定網址的 CSV（UTF-8，有沒有 BOM 都可以），不用金鑰：投信投顧公會、央行牌告利率、聯徵中心、經濟部、國發會 PMI、美國財政部共用。
+// 固定網址的 CSV（UTF-8，有沒有 BOM 都可以），不用金鑰：投信投顧公會、央行牌告利率、聯徵中心、經濟部、國發會 PMI、期交所、評議中心、勞動部、美國財政部共用。
 
 export interface OpenDataCsv {
   content: string;

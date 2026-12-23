@@ -126,5 +126,13 @@ export const schedulerConfig = {
     { name: 'monthly-purchasing-managers-index-weekly', path: '/api/ingest/monthly-purchasing-managers-index', schedule: '24 3 * * 2' },
     { name: 'monthly-exchange-rate-weekly', path: '/api/ingest/monthly-exchange-rate', schedule: '25 3 * * 2' },
     { name: 'daily-wti-crude-oil-price-weekly', path: '/api/ingest/daily-wti-crude-oil-price', schedule: '23 3 * * 4' },
+    // 期交所、評議中心、勞退基金（使用者 2026-12-23 決定收）。期交所的部位檔只有最新一個交易日，漏一天就少一天，所以排在離更新時間最遠的
+    // 清晨：前一個交易日的檔到隔天下午才會被換掉，清晨失敗的話當天中午前補跑都來得及。評議中心每季、勞動部每月 1 日前後更新，一週抓一次。
+    { name: 'daily-futures-institutional-position-daily', path: '/api/ingest/daily-futures-institutional-position', schedule: '26 3 * * 1-6' },
+    { name: 'daily-futures-large-trader-position-daily', path: '/api/ingest/daily-futures-large-trader-position', schedule: '27 3 * * 1-6' },
+    { name: 'daily-taiex-option-put-call-ratio-daily', path: '/api/ingest/daily-taiex-option-put-call-ratio', schedule: '28 3 * * 1-6' },
+    { name: 'monthly-labor-pension-fund-return-weekly', path: '/api/ingest/monthly-labor-pension-fund-return', schedule: '29 3 * * 4' },
+    { name: 'monthly-labor-fund-sector-weight-weekly', path: '/api/ingest/monthly-labor-fund-sector-weight', schedule: '30 3 * * 4' },
+    { name: 'quarterly-insurer-dispute-weekly', path: '/api/ingest/quarterly-insurer-dispute', schedule: '31 3 * * 4' },
   ] satisfies SchedulerJobConfig[],
 };

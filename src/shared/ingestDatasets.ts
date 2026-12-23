@@ -1,6 +1,9 @@
 import { EXPORT_DATASET as bankPrepaymentPenalty } from '@/domains/bankPrepaymentPenalty/service';
 import { EXPORT_DATASET as businessCycleReferenceDate } from '@/domains/businessCycleReferenceDate/service';
 import { EXPORT_DATASET as cbcPolicyRate } from '@/domains/cbcPolicyRate/service';
+import { EXPORT_DATASET as dailyFuturesInstitutionalPosition } from '@/domains/dailyFuturesInstitutionalPosition/service';
+import { EXPORT_DATASET as dailyFuturesLargeTraderPosition } from '@/domains/dailyFuturesLargeTraderPosition/service';
+import { EXPORT_DATASET as dailyTaiexOptionPutCallRatio } from '@/domains/dailyTaiexOptionPutCallRatio/service';
 import { EXPORT_DATASET as dailyUsdTwdRate } from '@/domains/dailyUsdTwdRate/service';
 import { EXPORT_DATASET as dailyUsTreasuryYield10y } from '@/domains/dailyUsTreasuryYield10y/service';
 import { EXPORT_DATASET as dailyWtiCrudeOilPrice } from '@/domains/dailyWtiCrudeOilPrice/service';
@@ -15,6 +18,8 @@ import { EXPORT_DATASET as monthlyCpi } from '@/domains/monthlyCpi/service';
 import { EXPORT_DATASET as monthlyExchangeRate } from '@/domains/monthlyExchangeRate/service';
 import { EXPORT_DATASET as monthlyExportOrder } from '@/domains/monthlyExportOrder/service';
 import { EXPORT_DATASET as monthlyFiveMajorBankRate } from '@/domains/monthlyFiveMajorBankRate/service';
+import { EXPORT_DATASET as monthlyLaborFundSectorWeight } from '@/domains/monthlyLaborFundSectorWeight/service';
+import { EXPORT_DATASET as monthlyLaborPensionFundReturn } from '@/domains/monthlyLaborPensionFundReturn/service';
 import { EXPORT_DATASET as monthlyMonetaryAggregate } from '@/domains/monthlyMonetaryAggregate/service';
 import { EXPORT_DATASET as monthlyMoneyMarketRate } from '@/domains/monthlyMoneyMarketRate/service';
 import { EXPORT_DATASET as monthlyNewLoan } from '@/domains/monthlyNewLoan/service';
@@ -23,6 +28,7 @@ import { EXPORT_DATASET as monthlyStockMarketSummary } from '@/domains/monthlySt
 import { EXPORT_DATASET as monthlyUnemploymentRate } from '@/domains/monthlyUnemploymentRate/service';
 import { EXPORT_DATASET as quarterlyGdp } from '@/domains/quarterlyGdp/service';
 import { EXPORT_DATASET as quarterlyGdpExpenditure } from '@/domains/quarterlyGdpExpenditure/service';
+import { EXPORT_DATASET as quarterlyInsurerDispute } from '@/domains/quarterlyInsurerDispute/service';
 import { EXPORT_DATASET as quarterlyUsGnpDeflator } from '@/domains/quarterlyUsGnpDeflator/service';
 import { EXPORT_DATASET as usPolicyRate } from '@/domains/usPolicyRate/service';
 
@@ -33,6 +39,9 @@ export const DATASET_BY_JOB: Record<string, string> = {
   'bank-prepayment-penalty': bankPrepaymentPenalty,
   'business-cycle-reference-date': businessCycleReferenceDate,
   'cbc-policy-rate': cbcPolicyRate,
+  'daily-futures-institutional-position': dailyFuturesInstitutionalPosition,
+  'daily-futures-large-trader-position': dailyFuturesLargeTraderPosition,
+  'daily-taiex-option-put-call-ratio': dailyTaiexOptionPutCallRatio,
   'daily-usd-twd-rate': dailyUsdTwdRate,
   'daily-us-treasury-yield-10y': dailyUsTreasuryYield10y,
   'daily-wti-crude-oil-price': dailyWtiCrudeOilPrice,
@@ -47,6 +56,8 @@ export const DATASET_BY_JOB: Record<string, string> = {
   'monthly-exchange-rate': monthlyExchangeRate,
   'monthly-export-order': monthlyExportOrder,
   'five-major-bank-rate': monthlyFiveMajorBankRate,
+  'monthly-labor-fund-sector-weight': monthlyLaborFundSectorWeight,
+  'monthly-labor-pension-fund-return': monthlyLaborPensionFundReturn,
   'monthly-monetary-aggregate': monthlyMonetaryAggregate,
   'monthly-money-market-rate': monthlyMoneyMarketRate,
   'monthly-new-loan': monthlyNewLoan,
@@ -55,12 +66,23 @@ export const DATASET_BY_JOB: Record<string, string> = {
   'monthly-unemployment-rate': monthlyUnemploymentRate,
   'quarterly-gdp': quarterlyGdp,
   'quarterly-gdp-expenditure': quarterlyGdpExpenditure,
+  'quarterly-insurer-dispute': quarterlyInsurerDispute,
   'quarterly-us-gnp-deflator': quarterlyUsGnpDeflator,
   'us-policy-rate': usPolicyRate,
 };
 
-// 重跑一段日期（scripts/replayIngest.ts）：SITCA 三支的檔案只涵蓋最近 2 個交易日／當月／約一個月的配息基準日，區間裡每一次都要依序重跑；
+// 重跑一段日期（scripts/replayIngest.ts）：SITCA 三支的檔案只涵蓋最近 2 個交易日／當月／約一個月的配息基準日，期交所、評議中心、勞退
+// 投資類別只有最新一期（Put/Call 比約一個月），區間裡每一次都要依序重跑；
 // 其他來源每個檔就是整段歷史，只重跑最後一次就好（依序全跑，最後留下的也是最後那次）。
-const SNAPSHOT_WINDOW_DATASETS = new Set([fundDailyNav, fundBasicInfo, fundDistribution]);
+const SNAPSHOT_WINDOW_DATASETS = new Set([
+  fundDailyNav,
+  fundBasicInfo,
+  fundDistribution,
+  dailyFuturesInstitutionalPosition,
+  dailyFuturesLargeTraderPosition,
+  dailyTaiexOptionPutCallRatio,
+  monthlyLaborFundSectorWeight,
+  quarterlyInsurerDispute,
+]);
 export const pickRunsToReplay = <T>(dataset: string, runsInOrder: T[]): T[] =>
   SNAPSHOT_WINDOW_DATASETS.has(dataset) ? runsInOrder : runsInOrder.slice(-1);

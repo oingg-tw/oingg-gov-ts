@@ -27,6 +27,12 @@ import monthlyExportOrderRouter from '@/domains/monthlyExportOrder/route';
 import monthlyExchangeRateRouter from '@/domains/monthlyExchangeRate/route';
 import dailyUsTreasuryYield10yRouter from '@/domains/dailyUsTreasuryYield10y/route';
 import dailyWtiCrudeOilPriceRouter from '@/domains/dailyWtiCrudeOilPrice/route';
+import dailyFuturesInstitutionalPositionRouter from '@/domains/dailyFuturesInstitutionalPosition/route';
+import dailyFuturesLargeTraderPositionRouter from '@/domains/dailyFuturesLargeTraderPosition/route';
+import dailyTaiexOptionPutCallRatioRouter from '@/domains/dailyTaiexOptionPutCallRatio/route';
+import quarterlyInsurerDisputeRouter from '@/domains/quarterlyInsurerDispute/route';
+import monthlyLaborPensionFundReturnRouter from '@/domains/monthlyLaborPensionFundReturn/route';
+import monthlyLaborFundSectorWeightRouter from '@/domains/monthlyLaborFundSectorWeight/route';
 import { requireTaskSecret } from '@/shared/middleware';
 import { ingestRateLimit } from '@/shared/rateLimiter';
 import { bronzeRun } from '@/shared/bronzeRun';
@@ -87,6 +93,12 @@ ingestRouter.use(monthlyExportOrderRouter);
 ingestRouter.use(monthlyExchangeRateRouter);
 ingestRouter.use(dailyUsTreasuryYield10yRouter);
 ingestRouter.use(dailyWtiCrudeOilPriceRouter);
+ingestRouter.use(dailyFuturesInstitutionalPositionRouter);
+ingestRouter.use(dailyFuturesLargeTraderPositionRouter);
+ingestRouter.use(dailyTaiexOptionPutCallRatioRouter);
+ingestRouter.use(quarterlyInsurerDisputeRouter);
+ingestRouter.use(monthlyLaborPensionFundReturnRouter);
+ingestRouter.use(monthlyLaborFundSectorWeightRouter);
 
 router.use('/api/ingest', ingestRouter);
 
