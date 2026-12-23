@@ -1,5 +1,5 @@
 {
-  "說明": "gov-ts 每支 export view（2026-12-21 加 v_fund_distributions、12-22 加利率健檢四支、12-23 加總經歷史七支和期交所、評議中心、勞退基金六支，共 39 支） 的來源名稱、政府資料開放平臺登記，以及看到的登記錯誤。給數據中台盤點網站出處的資料集名稱和提供機關用（2026-12-21 請求）。平臺欄位取自 data.gov.tw 目錄匯出（https://data.gov.tw/datasets/export/csv，2026-12-21 下載）和 https://data.gov.tw/api/v2/rest/dataset/<id>；來源名稱取自 2026-12-21 實際回應。export.ingestion_runs 不是資料 view，不列。",
+  "說明": "gov-ts 每支 export view（2026-12-21 加 v_fund_distributions、12-22 加利率健檢四支、12-23 加總經歷史七支和期交所、評議中心、勞退基金六支、營建房市四支，共 43 支） 的來源名稱、政府資料開放平臺登記，以及看到的登記錯誤。給數據中台盤點網站出處的資料集名稱和提供機關用（2026-12-21 請求）。平臺欄位取自 data.gov.tw 目錄匯出（https://data.gov.tw/datasets/export/csv，2026-12-21 下載）和 https://data.gov.tw/api/v2/rest/dataset/<id>；來源名稱取自 2026-12-21 實際回應。export.ingestion_runs 不是資料 view，不列。",
   "查核日期": "2026-12-21",
   "欄位": {
     "export_view": "export 下的 view 名",
@@ -653,6 +653,76 @@
       "same_url_as_platform": true,
       "registration_issues": [],
       "notes": "檔案只有最新一個月，2026-10 起累積。"
+    },
+    {
+      "export_view": "v_monthly_building_permits",
+      "source_agency": "內政部",
+      "source_url": "https://statis.moi.gov.tw/micst/webMain.aspx?sys=220&kind=21&type=1&funid=c0850101…（建造執照）、&funid=c0850201…（使用執照）",
+      "source_name": "建造執照統計、使用執照統計（CSV 第一格）",
+      "platform_dataset_id": "13481、13488",
+      "platform_title": "核發建築物建造執照統計─按區域別及用途別分、核發建築物使用執照統計─按區域別及用途別分",
+      "platform_publisher": "統計處",
+      "platform_links_to": {
+        "download": "opdadm.moi.gov.tw（檔案停在 109 年 1～10 月）",
+        "related": null
+      },
+      "same_url_as_platform": false,
+      "registration_issues": [
+        "平臺登記的下載檔停在 109 年 10 月，沒有再更新；備註欄寫明其他期別用 statis.moi.gov.tw 的查詢網址、調整 ym 和 ymt 取得，我們用那個網址。",
+        "平臺的提供機關只寫「統計處」，是內政部統計處。"
+      ],
+      "notes": "2006-01 起，沒有全國和合計列。"
+    },
+    {
+      "export_view": "v_monthly_building_sale_registrations",
+      "source_agency": "內政部",
+      "source_url": "https://statis.moi.gov.tw/micst/webMain.aspx?sys=220&kind=21&type=1&funid=c0510302…",
+      "source_name": "建物所有權登記（CSV 第一格）",
+      "platform_dataset_id": "13898",
+      "platform_title": "建物所有權登記─按區域別登記項目別分",
+      "platform_publisher": "統計處",
+      "platform_links_to": {
+        "download": "https://statis.moi.gov.tw/micst/webMain.aspx?sys=220&kind=21&type=1&funid=c0510302…&ym=10901&ymt=10910（期別固定在 109 年 1～10 月）",
+        "related": null
+      },
+      "same_url_as_platform": false,
+      "registration_issues": [
+        "平臺登記的下載網址把期別固定在 109 年 1～10 月；備註欄寫明調整 ym 和 ymt 取得其他期別，我們照做，並只取「買賣」一項。",
+        "平臺的提供機關只寫「統計處」，是內政部統計處。"
+      ],
+      "notes": "1999-01 起。"
+    },
+    {
+      "export_view": "v_monthly_five_major_bank_new_loans",
+      "source_agency": "中央銀行",
+      "source_url": "https://www.cbc.gov.tw/public/data/OpenData/經研處/EH45M01.csv",
+      "source_name": "EH45M01.csv（檔名；檔案本身沒有表名）",
+      "platform_dataset_id": "6551",
+      "platform_title": "五大銀行新承做放款金額與利率",
+      "platform_publisher": "中央銀行",
+      "platform_links_to": {
+        "download": "www.cbc.gov.tw（同 source_url）",
+        "related": "http://www.cbc.gov.tw/content.asp?mp=1&CuItem=43023"
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "1997-01 起。"
+    },
+    {
+      "export_view": "v_monthly_construction_cost_indices",
+      "source_agency": "行政院主計總處",
+      "source_url": "https://ws.dgbas.gov.tw/001/Upload/461/relfile/11525/230553/pr0501a1m.xml",
+      "source_name": "營造工程物價指數（XML 的 Tab_NAME；Sender_NAME 是行政院主計總處）",
+      "platform_dataset_id": "8246",
+      "platform_title": "營造工程物價指數",
+      "platform_publisher": "行政院主計總處",
+      "platform_links_to": {
+        "download": "ws.dgbas.gov.tw（同 source_url）",
+        "related": "https://nstatdb.dgbas.gov.tw/dgbasAll/webMain.aspx?sys=210&funid=A030502015"
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "1991-01 起，29 項；公布後 3 個月內可能修正，換基期重算整段。"
     }
   ],
   "歸屬邊界": {

@@ -7,8 +7,8 @@ style as its sibling
 limited to any one agency — any Taiwan government data source is fair game,
 and so are official statistics agencies abroad.
 
-33 ingest domains are live, all of them scheduled, drawing on 16 sources
-(CBC, DGBAS, NDC, SITCA, JCIC, the FSC Banking Bureau, the MOEA, TAIFEX, the Financial Ombudsman Institution, the Bureau of Labor Funds, plus BEA, the Federal Reserve, the
+37 ingest domains are live, all of them scheduled, drawing on 17 sources
+(CBC, DGBAS, NDC, SITCA, JCIC, the FSC Banking Bureau, the MOEA, TAIFEX, the Financial Ombudsman Institution, the Bureau of Labor Funds, the Ministry of the Interior, plus BEA, the Federal Reserve, the
 US Treasury and the EIA for US series, the ECB for euro-area ones and the BIS for exchange rates; two US
 series came from FRED until 2026-12-21). Interactive docs at
 `/api-docs`. New domains get added one at a time, from whichever agency has
@@ -58,8 +58,9 @@ src/
     swagger/              # OpenAPI registry (zod-to-openapi); each route.ts registers its own path
     gcs/                  # object storage for the bronze layer
     cbc/                  # fetchCbcItem(itemCode) — the one place that talks to the CBC API
-    openData/             # fetchOpenDataCsv(url) — fixed-URL CSVs registered on data.gov.tw (JCIC, CBC posted rates, MOEA, PMI, TAIFEX, the ombudsman, labor funds, also the US Treasury; sitca re-exports it)
+    openData/             # fetchOpenDataCsv(url) — fixed-URL CSVs registered on data.gov.tw (JCIC, CBC posted rates, MOEA, PMI, TAIFEX, the ombudsman, labor funds, the interior ministry, also the US Treasury; sitca re-exports it)
     <agency>/             # one folder per external data source: dgbas, ndc, sitca, bea, fed, ecb, bis, eia
+    moi/                  # MOI_STATISTICS_URL and parseMoiMonthlyRows(csv, header) — the interior ministry's statistics query site
   shared/
     bronze.ts             # stores every upstream response before parsing; replays stored ones
     bronzeRun.ts          # opens the bronze context for one ingest request
@@ -415,7 +416,7 @@ time only two jobs ran daily, and the rest were aligned to release dates spread 
 month.
 
 Since 2026-10-30 the small CBC/DGBAS/NDC/BEA/Fed/ECB jobs run early each morning; since 2026-12-19 one a
-minute from 03:02 to 03:31 (five minutes apart before that), so they share a warm instance in sequence rather than in
+minute from 03:02 to 03:35 (five minutes apart before that), so they share a warm instance in sequence rather than in
 parallel; there were fifteen of them from 2026-11-23, the CBC posted rates joined on 2026-12-22 and the US Treasury yield on 2026-12-23. They ran every day at first
 and have skipped Sundays since 2026-11-22. The
 Saturday run stays so that a release from Friday evening is visible over the weekend;
@@ -425,12 +426,13 @@ for its next try; see the header of `scripts/scheduler.config.ts`. The exception
 2026-11-12 is the business-cycle reference dates: NDC adds a turning point once every few
 years, so that job runs on the 1st of each month. JCIC and the Banking Bureau publish every
 few months, so those two run weekly, on Tuesdays; so do the monthly export orders, PMI and BIS exchange rates,
-and the EIA oil price runs on Thursdays, after its Wednesday release, followed by the labor funds and the insurer disputes. The TAIFEX files hold only the
+and the EIA oil price runs on Thursdays, after its Wednesday release, followed by the labor funds, the insurer disputes and the construction and housing series. The TAIFEX files hold only the
 latest trading day (one month for the put/call ratio), so those three run every morning; a failed run has to be repeated before the next file replaces it that afternoon. Most runs write
 nothing: since 2026-11-17 the write is an upsert that touches only new keys and rows whose
-values changed (`src/shared/upsertRows.ts`). The heaviest of them is now CPI: since
-2026-11-23 it also parses all 81 items, about 48,000 rows a run, which is more than the
-~30,000 rows of the 2026-09-25 test above. Its peak memory has not been measured.
+values changed (`src/shared/upsertRows.ts`). The heaviest of them is now the weekly building
+permits (since 2026-12-23, 132,000 rows a run from six requests), then the daily CPI (all 81
+items, about 48,000 rows); both are more than the ~30,000 rows of the 2026-09-25 test above.
+Their peak memory has not been measured.
 
 `concurrency` is still Cloud Run's default of 80. In practice it is always 1 — jobs are
 minutes apart and each ingest route holds a per-dataset in-flight lock — but that is

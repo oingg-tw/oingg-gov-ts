@@ -13,10 +13,14 @@ import { EXPORT_DATASET as fundBasicInfo } from '@/domains/fundBasicInfo/service
 import { EXPORT_DATASET as fundDailyNav } from '@/domains/fundDailyNav/service';
 import { EXPORT_DATASET as fundDistribution } from '@/domains/fundDistribution/service';
 import { EXPORT_DATASET as govBondYield10y } from '@/domains/govBondYield10y/service';
+import { EXPORT_DATASET as monthlyBuildingPermit } from '@/domains/monthlyBuildingPermit/service';
+import { EXPORT_DATASET as monthlyBuildingSaleRegistration } from '@/domains/monthlyBuildingSaleRegistration/service';
 import { EXPORT_DATASET as monthlyBusinessCycleIndicator } from '@/domains/monthlyBusinessCycleIndicator/service';
+import { EXPORT_DATASET as monthlyConstructionCostIndex } from '@/domains/monthlyConstructionCostIndex/service';
 import { EXPORT_DATASET as monthlyCpi } from '@/domains/monthlyCpi/service';
 import { EXPORT_DATASET as monthlyExchangeRate } from '@/domains/monthlyExchangeRate/service';
 import { EXPORT_DATASET as monthlyExportOrder } from '@/domains/monthlyExportOrder/service';
+import { EXPORT_DATASET as monthlyFiveMajorBankNewLoan } from '@/domains/monthlyFiveMajorBankNewLoan/service';
 import { EXPORT_DATASET as monthlyFiveMajorBankRate } from '@/domains/monthlyFiveMajorBankRate/service';
 import { EXPORT_DATASET as monthlyLaborFundSectorWeight } from '@/domains/monthlyLaborFundSectorWeight/service';
 import { EXPORT_DATASET as monthlyLaborPensionFundReturn } from '@/domains/monthlyLaborPensionFundReturn/service';
@@ -51,11 +55,15 @@ export const DATASET_BY_JOB: Record<string, string> = {
   'fund-daily-nav': fundDailyNav,
   'fund-distribution': fundDistribution,
   'gov-bond-yield-10y': govBondYield10y,
+  'monthly-building-permit': monthlyBuildingPermit,
+  'monthly-building-sale-registration': monthlyBuildingSaleRegistration,
   'monthly-business-cycle-indicator': monthlyBusinessCycleIndicator,
+  'monthly-construction-cost-index': monthlyConstructionCostIndex,
   'monthly-cpi': monthlyCpi,
   'monthly-exchange-rate': monthlyExchangeRate,
   'monthly-export-order': monthlyExportOrder,
   'five-major-bank-rate': monthlyFiveMajorBankRate,
+  'monthly-five-major-bank-new-loan': monthlyFiveMajorBankNewLoan,
   'monthly-labor-fund-sector-weight': monthlyLaborFundSectorWeight,
   'monthly-labor-pension-fund-return': monthlyLaborPensionFundReturn,
   'monthly-monetary-aggregate': monthlyMonetaryAggregate,

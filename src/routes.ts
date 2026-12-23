@@ -33,6 +33,10 @@ import dailyTaiexOptionPutCallRatioRouter from '@/domains/dailyTaiexOptionPutCal
 import quarterlyInsurerDisputeRouter from '@/domains/quarterlyInsurerDispute/route';
 import monthlyLaborPensionFundReturnRouter from '@/domains/monthlyLaborPensionFundReturn/route';
 import monthlyLaborFundSectorWeightRouter from '@/domains/monthlyLaborFundSectorWeight/route';
+import monthlyBuildingPermitRouter from '@/domains/monthlyBuildingPermit/route';
+import monthlyBuildingSaleRegistrationRouter from '@/domains/monthlyBuildingSaleRegistration/route';
+import monthlyFiveMajorBankNewLoanRouter from '@/domains/monthlyFiveMajorBankNewLoan/route';
+import monthlyConstructionCostIndexRouter from '@/domains/monthlyConstructionCostIndex/route';
 import { requireTaskSecret } from '@/shared/middleware';
 import { ingestRateLimit } from '@/shared/rateLimiter';
 import { bronzeRun } from '@/shared/bronzeRun';
@@ -99,6 +103,10 @@ ingestRouter.use(dailyTaiexOptionPutCallRatioRouter);
 ingestRouter.use(quarterlyInsurerDisputeRouter);
 ingestRouter.use(monthlyLaborPensionFundReturnRouter);
 ingestRouter.use(monthlyLaborFundSectorWeightRouter);
+ingestRouter.use(monthlyBuildingPermitRouter);
+ingestRouter.use(monthlyBuildingSaleRegistrationRouter);
+ingestRouter.use(monthlyFiveMajorBankNewLoanRouter);
+ingestRouter.use(monthlyConstructionCostIndexRouter);
 
 router.use('/api/ingest', ingestRouter);
 
