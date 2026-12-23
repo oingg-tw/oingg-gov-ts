@@ -963,3 +963,79 @@ model MonthlyLaborFundSectorWeight {
   @@map("monthly_labor_fund_sector_weight")
   @@schema("public")
 }
+
+/// 各縣市每月核發的建造執照、使用執照（依用途），由 /api/ingest/monthly-building-permit 觸發向內政部統計查詢網抓取
+/// （data.gov.tw/dataset/13481、13488，GODL v1），2006-01 起，每次抓整段歷史。
+model MonthlyBuildingPermit {
+  year        Int // 西元年
+  month       Int // 1-12
+  permitType  String @map("permit_type") // construction 建造執照 | occupancy 使用執照
+  countyName  String @map("county_name") // 22 縣市，另有國家公園管理處、其他內政部指定特設主管建築機關
+  buildingUse String @map("building_use") // 見 monthlyBuildingPermit/parser.ts 的 BUILDING_USES
+
+  permitCount                 Int  @map("permit_count")
+  floorAreaSqm                Int  @map("floor_area_sqm")
+  constructionCostThousandNtd Int? @map("construction_cost_thousand_ntd") // null 是來源沒給（2006 年的「其他」、之後零星幾格）
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, permitType, countyName, buildingUse])
+  @@map("monthly_building_permit")
+  @@schema("public")
+}
+
+/// 各縣市每月的建物買賣移轉登記，由 /api/ingest/monthly-building-sale-registration 觸發向內政部統計查詢網抓取
+/// （data.gov.tw/dataset/13898，GODL v1），1999-01 起，每次抓整段歷史。
+model MonthlyBuildingSaleRegistration {
+  year       Int // 西元年
+  month      Int // 1-12
+  countyName String @map("county_name")
+
+  buildingCount Int     @map("building_count") // 棟數
+  floorAreaSqm  Decimal @map("floor_area_sqm") @db.Decimal(14, 2)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, countyName])
+  @@map("monthly_building_sale_registration")
+  @@schema("public")
+}
+
+/// 五大銀行每月新承做放款的金額和利率，由 /api/ingest/monthly-five-major-bank-new-loan 觸發向央行抓取
+/// （data.gov.tw/dataset/6551，GODL v1），1997-01 起，檔案是整段歷史。
+model MonthlyFiveMajorBankNewLoan {
+  year     Int // 西元年
+  month    Int // 1-12
+  loanType String @map("loan_type") // mortgage | capital_expenditure | working_capital | consumer | total
+
+  loanAmountMillionNtd Int     @map("loan_amount_million_ntd")
+  averageRatePercent   Decimal @map("average_rate_percent") @db.Decimal(8, 4)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, loanType])
+  @@map("monthly_five_major_bank_new_loan")
+  @@schema("public")
+}
+
+/// 營造工程物價指數 29 項，由 /api/ingest/monthly-construction-cost-index 觸發向主計總處抓取
+/// （data.gov.tw/dataset/8246，GODL v1），1991-01 起，檔案是整段歷史。公布後 3 個月內會修正，換基期會重算整段。
+model MonthlyConstructionCostIndex {
+  year     Int // 西元年
+  month    Int // 1-12
+  itemCode String @map("item_code") // gov 定的英文代碼，見 monthlyConstructionCostIndex/parser.ts
+
+  itemName         String   @map("item_name") // 官方名稱去掉編號和基期標註
+  indexValue       Decimal? @map("index_value") @db.Decimal(10, 4) // null 是那一項還沒開始編
+  yoyChangePercent Decimal? @map("yoy_change_percent") @db.Decimal(8, 4)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, itemCode])
+  @@map("monthly_construction_cost_index")
+  @@schema("public")
+}

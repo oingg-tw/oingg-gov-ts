@@ -134,5 +134,10 @@ export const schedulerConfig = {
     { name: 'monthly-labor-pension-fund-return-weekly', path: '/api/ingest/monthly-labor-pension-fund-return', schedule: '29 3 * * 4' },
     { name: 'monthly-labor-fund-sector-weight-weekly', path: '/api/ingest/monthly-labor-fund-sector-weight', schedule: '30 3 * * 4' },
     { name: 'quarterly-insurer-dispute-weekly', path: '/api/ingest/quarterly-insurer-dispute', schedule: '31 3 * * 4' },
+    // 營建、房市（使用者 2026-12-23 決定收，訓練營造股指標用），都是每月更新一次、每次抓整段歷史，一週抓一次。建照使照要抓 6 段、約 30 秒，排最後。
+    { name: 'monthly-construction-cost-index-weekly', path: '/api/ingest/monthly-construction-cost-index', schedule: '32 3 * * 4' },
+    { name: 'monthly-five-major-bank-new-loan-weekly', path: '/api/ingest/monthly-five-major-bank-new-loan', schedule: '33 3 * * 4' },
+    { name: 'monthly-building-sale-registration-weekly', path: '/api/ingest/monthly-building-sale-registration', schedule: '34 3 * * 4' },
+    { name: 'monthly-building-permit-weekly', path: '/api/ingest/monthly-building-permit', schedule: '35 3 * * 4' },
   ] satisfies SchedulerJobConfig[],
 };
