@@ -22,7 +22,7 @@ PRD 上線（使用者 2026-11-11 定的）：
   - Job 定義在 scripts/release-rollback.job.yaml、scripts/release-restore.job.yaml，改了要用使用者帳號 `gcloud run jobs replace` 重新套用。執行帳號 release-job 只有：專案 run.viewer、服務上的 run.developer、對 gov-ts-runtime 的 serviceAccountUser、映像倉庫 oingg-gov 的 artifactregistry.reader。
   - 退版是急救，當天要 revert 或修好再部署：映像清理只留最近 10 個加 prd 標籤，退版期間建置次數一多，退回那版的映像就可能被清掉。
   - Job 跑不動時才用使用者帳號手動切：`$env:CLOUDSDK_ACTIVE_CONFIG_NAME='default'; gcloud run services update-traffic oingg-gov-ts --project=oingg-gov --region=asia-southeast1 --to-revisions=<上一版>=100`。
-- 資料改壞用修好的版本重跑該資料集。不帶 force 是同鍵覆寫（2026-11-17 起，值變了才更新），重跑就會蓋掉舊值；淨值例外，只新增，要帶 force=true 才會蓋掉。force 是先刪再寫（基金兩支只刪檔案裡有的年月、日期）。ingestion_runs.revision 記了每次匯入是哪一版寫的，用來圈範圍。
+- 資料改壞用修好的版本重跑該資料集。不帶 force 是同鍵覆寫（2026-11-17 起，值變了才更新），重跑就會蓋掉舊值；淨值例外，只新增，要帶 force=true 才會蓋掉。force 是先刪再寫（基金基本資料、配息只刪檔案裡有的年月、日期；淨值不刪，是同鍵覆寫）。ingestion_runs.revision 記了每次匯入是哪一版寫的，用來圈範圍。
 
 本機 gcloud（使用者 2026-11-17 定的。使用者帳號每 16 小時要重新驗證，背景指令開不了瀏覽器）：session 裡的 gcloud 預設是服務帳號 gov-local-ops（設定檔 gov-ops），由 .claude/settings.local.json 的 env.CLOUDSDK_ACTIVE_CONFIG_NAME 指定。那是本機檔，用 .git/info/exclude 忽略。使用者自己的終端機照舊用個人帳號（default）。
 - 金鑰在 %USERPROFILE%\.gcp-keys\gov-local-ops.json。任何 session 都不讀、不印、不複製這個檔，也不傳給其他 session 或外部服務：內容一進對話就會送到模型 API、留在本機紀錄。要用就讓 gcloud 用。
