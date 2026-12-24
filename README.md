@@ -278,19 +278,19 @@ Two gaps these do **not** cover:
 Every upstream response, failed ones included, is stored as-is before it is parsed
 (`src/shared/bronze.ts`), in the format the five upstream services share (bronze v1,
 2026-11-11), unless it matches the last one stored for that URL (see below).
-`BRONZE_BUCKET` picks the bucket:
-
-- `gs://oingg-gov-bronze` for production. Objects are never overwritten or deleted and
-  stay in Standard storage.
-- `gs://oingg-gov-bronze-dev` for local runs that write DEV
-  (`scripts/bronze-dev-lifecycle.json` deletes objects after 30 days). Locally, set
-  `BRONZE_BUCKET=oingg-gov-bronze-dev` and `GCS_ACCESS_TOKEN=$(gcloud auth
-  print-access-token)`. Without a bucket, a local run stores nothing and warns.
+There is one bucket, `gs://oingg-gov-bronze`, for production and for local runs that write
+DEV (2026-12-24; the separate DEV bucket is being retired). Objects are never overwritten or
+deleted and stay in Standard storage. An object from a local run has no `revision` in its
+metadata. Locally, set `BRONZE_BUCKET=oingg-gov-bronze` and `GCS_ACCESS_TOKEN=$(gcloud auth
+print-access-token)`. Without a bucket, a local run stores nothing and warns.
 
 A local process connected to the production database refuses any ingest that would
-fetch upstream. Such a run would need the production bucket, which local runs must not
-write, while the DEV bucket deletes objects after 30 days. Run those ingests on Cloud
-Run. Replays still work locally because they only read stored objects.
+fetch upstream: production data is only written by Cloud Run, so that
+`ingestion_runs.revision` always names the version that wrote it. Replays still work
+locally because they only read stored objects.
+
+`plvr/` in the same bucket is not part of this format. It is a hand-made backup of the
+interior ministry's real-price archives (2026-12-24); its `README.md` describes it.
 
 The format:
 
@@ -444,11 +444,12 @@ tuning the pg pool size, which is currently not worth doing (see
 
 **等使用者決定**
 
-- 實價登錄歷史檔在 GCS 的備份要不要設成保留：12-24 放在 `oingg-gov-bronze-dev/plvr/`，那個 bucket 滿 30 天自動刪，不處理的話 2027-01-23 前後會被刪掉（本機 D 槽那份不受影響）。
+- 沒有。
 
 **排了日期**
 
 - 12-29～12-31：央行統計資料庫月更後，政策利率第一次拿資料庫跟「重貼現率」網頁比對重疊的日期；對不上會回 502 並告警。
+- 2027-01-25：測試用的 `oingg-gov-bronze-dev` 12-24 起不再寫入，裡面的檔滿 30 天自動刪完，確認空了就把 bucket 刪掉。
 - 2027-03-22：看銀行局提前清償違約金有沒有新版，做法見 [data/README.md](data/README.md)，之後每季一次。
 
 **沒排日期**

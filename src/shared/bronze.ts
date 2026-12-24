@@ -5,8 +5,8 @@ import { config, readCleanEnv } from '@/shared/config';
 
 // 銅層（使用者 2026-11-11 定的，格式照五個上游服務共用的 v1）：每次向上游抓的回應，不管成功失敗，都先原樣存進
 // GCS 再解析；2026-11-12 起跟同一網址上次存的一樣（sha256 和狀態碼都同）就不再存，記上次那個檔（見 reusableObject）。
-// BRONZE_BUCKET 決定寫哪裡：正式環境 oingg-gov-bronze（只增不刪、長期保留），本機寫 DEV 時
-// oingg-gov-bronze-dev（30 天刪除）。寫不進 GCS 不擋匯入：記一筆 [bronze-write-failed] ERROR，
+// BRONZE_BUCKET 決定寫哪裡：正式環境和本機寫 DEV 都是 oingg-gov-bronze（只增不刪、長期保留；使用者 2026-12-24 定，
+// 不另外留測試用的 bucket）。寫不進 GCS 不擋匯入：記一筆 [bronze-write-failed] ERROR，
 // log 指標 bronze_write_failures 會發告警（scripts/log-metric-bronze-write-failures.yaml）。
 //
 // 一個 /api/ingest 請求是一次匯入：shared/bronzeRun.ts 用 runRawContext 開範圍，這次存的 gs:// 網址由
@@ -143,8 +143,8 @@ export const keepUpstream = async (
 ): Promise<UpstreamResponse> => {
   const run = runs.getStore();
   if (run?.replay) return replayFrom(run, url);
-  // 使用者 2026-11-12 定的：本機寫 PRD 的匯入沒有銅層就拒跑。本機又不准寫正式 bucket（dev bucket 30 天會刪），
-  // 所以本機連 PRD 時一律不連上游；重跑只讀銅層，不受影響。
+  // 本機連 PRD 資料庫時一律不連上游：正式資料只由 Cloud Run 寫，ingestion_runs.revision 才查得到是哪一版寫的。
+  // 重跑只讀銅層，不受影響。
   if (!config.isProduction && usesPrdDatabase()) {
     throw new Error(`本機連的是 PRD 資料庫，不能連上游匯入（${url}）：這種匯入只能在 Cloud Run 跑，重跑請帶 replayRunId。`);
   }
@@ -153,7 +153,7 @@ export const keepUpstream = async (
   const bucket = readCleanEnv('BRONZE_BUCKET');
   if (!run || !bucket) {
     if (config.isProduction) logWriteFailure(run?.dataset ?? 'unknown', url, run ? '沒設 BRONZE_BUCKET' : '不在匯入範圍裡');
-    else if (run) console.warn('[bronze] 沒設 BRONZE_BUCKET，這次的原始回應沒存（寫 DEV 時設 oingg-gov-bronze-dev）');
+    else if (run) console.warn('[bronze] 沒設 BRONZE_BUCKET，這次的原始回應沒存（本機要設 oingg-gov-bronze）');
     return response;
   }
 
