@@ -26,8 +26,8 @@ PRD 上線（使用者 2026-11-11 定的）：
 
 本機 gcloud（使用者 2026-11-17 定的。使用者帳號每 16 小時要重新驗證，背景指令開不了瀏覽器）：session 裡的 gcloud 預設是服務帳號 gov-local-ops（設定檔 gov-ops），由 .claude/settings.local.json 的 env.CLOUDSDK_ACTIVE_CONFIG_NAME 指定。那是本機檔，用 .git/info/exclude 忽略。使用者自己的終端機照舊用個人帳號（default）。
 - 金鑰在 %USERPROFILE%\.gcp-keys\gov-local-ops.json。任何 session 都不讀、不印、不複製這個檔，也不傳給其他 session 或外部服務：內容一進對話就會送到模型 API、留在本機紀錄。要用就讓 gcloud 用。
-- 權限：自訂角色 govLocalOps（排程 get、list、run、pause、resume），加 run.viewer、cloudbuild.builds.viewer、logging.viewer。oingg-gov-bronze 只能讀；oingg-gov-bronze-dev 能讀、能新增，不能覆寫或刪。兩個退版 Job 上有 run.jobsExecutor：只能照定義執行，不能帶覆寫參數、不能改 Job。缺權限就加在自訂角色，不要換成 Editor。
-- 刻意不給 actAs、讀密鑰和改 IAM，金鑰外洩最多只能看設定、log 和銅層，觸發或暫停排程，退一版（接得回來），碰不到正式庫，也部署不了。排程的 describe 會回 X-Task-Secret 的值，所以查排程一律用 --format 只取要的欄位。
+- 權限：自訂角色 govLocalOps（排程 get、list、run、pause、resume），加 run.viewer、cloudbuild.builds.viewer、logging.viewer。oingg-gov-bronze 能讀、能新增，不能覆寫或刪（使用者 2026-12-24 核准加上新增，本機寫 DEV 時存原始檔用）。兩個退版 Job 上有 run.jobsExecutor：只能照定義執行，不能帶覆寫參數、不能改 Job。缺權限就加在自訂角色，不要換成 Editor。
+- 刻意不給 actAs、讀密鑰和改 IAM，金鑰外洩最多只能看設定、log 和銅層、往銅層新增檔案，觸發或暫停排程，退一版（接得回來），碰不到正式庫，也部署不了。排程的 describe 會回 X-Task-Secret 的值，所以查排程一律用 --format 只取要的欄位。
 - 下面這些事要用使用者帳號，在 PowerShell 指令前加 `$env:CLOUDSDK_ACTIVE_CONFIG_NAME='default';`。gcloud 指令要帶 --project=oingg-gov，因為 default 的專案不一定是 oingg-gov。
   - 開新 revision，以及退版 Job 跑不動時手動切流量
   - pnpm scheduler:apply（check 用服務帳號就可以）
