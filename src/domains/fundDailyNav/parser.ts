@@ -23,7 +23,8 @@ export const parseFundDailyNav = (csv: string): FundDailyNavPoint[] => {
     const beneficiaryCode = (fields[11] ?? '').trim();
     if (beneficiaryCode === '') continue; // 沒有可靠唯一鍵的列跳過，不勉強拼一個假的鍵
 
-    const num = (raw: string | undefined, field: string) => parseSourceNumber(raw, ['', '-'], `SITCA 每日淨值 ${dateRaw} ${beneficiaryCode} ${field}`);
+    // 沒有淨值的兩種標記，對照公會網頁 IN2106 的註：「-」是受益權單位數為 0，「*」是已終止贖回、無須公告淨值（清算中）。
+    const num = (raw: string | undefined, field: string) => parseSourceNumber(raw, ['', '-', '*'], `SITCA 每日淨值 ${dateRaw} ${beneficiaryCode} ${field}`);
     points.push({
       tradeDate: new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))),
       memberCode: fields[1] ?? '',
