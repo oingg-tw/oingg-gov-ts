@@ -26,8 +26,8 @@ PRD 上線（使用者 2026-11-11 定的）：
 
 本機 gcloud（使用者 2026-11-17 定的。使用者帳號每 16 小時要重新驗證，背景指令開不了瀏覽器）：session 裡的 gcloud 預設是服務帳號 gov-local-ops（設定檔 gov-ops），由 .claude/settings.local.json 的 env.CLOUDSDK_ACTIVE_CONFIG_NAME 指定。那是本機檔，用 .git/info/exclude 忽略。使用者自己的終端機照舊用個人帳號（default）。
 - 金鑰在 %USERPROFILE%\.gcp-keys\gov-local-ops.json。任何 session 都不讀、不印、不複製這個檔，也不傳給其他 session 或外部服務：內容一進對話就會送到模型 API、留在本機紀錄。要用就讓 gcloud 用。
-- 權限：自訂角色 govLocalOps（排程 get、list、run、pause、resume），加 run.viewer、cloudbuild.builds.viewer、logging.viewer。oingg-gov-bronze 只能讀；oingg-gov-bronze-dev 能讀、能新增，不能覆寫或刪。兩個退版 Job 上有 run.jobsExecutor：只能照定義執行，不能帶覆寫參數、不能改 Job。缺權限就加在自訂角色，不要換成 Editor。
-- 刻意不給 actAs、讀密鑰和改 IAM，金鑰外洩最多只能看設定、log 和銅層，觸發或暫停排程，退一版（接得回來），碰不到正式庫，也部署不了。排程的 describe 會回 X-Task-Secret 的值，所以查排程一律用 --format 只取要的欄位。
+- 權限：自訂角色 govLocalOps（排程 get、list、run、pause、resume），加 run.viewer、cloudbuild.builds.viewer、logging.viewer。oingg-gov-bronze 能讀、能新增，不能覆寫或刪（使用者 2026-12-24 核准加上新增，本機寫 DEV 時存原始檔用）。兩個退版 Job 上有 run.jobsExecutor：只能照定義執行，不能帶覆寫參數、不能改 Job。缺權限就加在自訂角色，不要換成 Editor。
+- 刻意不給 actAs、讀密鑰和改 IAM，金鑰外洩最多只能看設定、log 和銅層、往銅層新增檔案，觸發或暫停排程，退一版（接得回來），碰不到正式庫，也部署不了。排程的 describe 會回 X-Task-Secret 的值，所以查排程一律用 --format 只取要的欄位。
 - 下面這些事要用使用者帳號，在 PowerShell 指令前加 `$env:CLOUDSDK_ACTIVE_CONFIG_NAME='default';`。gcloud 指令要帶 --project=oingg-gov，因為 default 的專案不一定是 oingg-gov。
   - 開新 revision，以及退版 Job 跑不動時手動切流量
   - pnpm scheduler:apply（check 用服務帳號就可以）
@@ -54,4 +54,4 @@ Neon 金鑰（使用者 2026-11-17 定的）：session 用只限 oingg-gov 專�
 
 Neon 分支（使用者 2026-11-12 定的）：從 PRD（production）開出來的分支，DEV、演練、回補都算，開完先重設它的 neondb_owner 密碼。Neon 開分支會沿用上層的角色密碼，DEV 帳密能連 PRD 就是這樣來的（11-12 重設 PRD 後才分開）。重設用 `node scripts/neon-local.mjs api /projects/<專案>/branches/<分支>/roles/neondb_owner/reset_password -X POST`（見上面的「Neon 金鑰」），新密碼從回應的 role.password 直接寫進要用的 env 檔，不要印。之後要換成 PRD 的分支，換上去時 gov-database-url 加新版、推新 revision（Cloud Run 只在開機時讀 Secret）。
 
-銅層（使用者 2026-11-11 定的，格式照五個上游服務共用的 v1，細節見 README）：每次向上游抓的回應，不管成功失敗，都先原樣存進 GCS 再解析（src/shared/bronze.ts）。2026-11-12 起（使用者定的），回應的 sha256 和狀態碼跟同一網址上次存的一樣就不再存，ingestion_runs.raw_objects 記上次那個檔；已經存的重複檔不刪。正式環境存 oingg-gov-bronze（只增不刪、長期保留，維持 Standard），本機寫 DEV 時存 oingg-gov-bronze-dev，不可以寫進正式 bucket。寫不進 GCS 不擋匯入，會記 [bronze-write-failed] 並告警。ingestion_runs.raw_objects 記這次用了哪些 gs:// 檔。解析寫錯要重做時，用 scripts/replayIngest.ts <dataset> --from --to，預設只看，加 --apply 才寫；它從銅層重跑、同鍵覆寫，不連上游（--apply 打 PRD 就是觸發 PRD 匯入）。新加上游請求一律走 fetchUpstream／keepUpstream，新 domain 要把 job 加進 src/shared/ingestDatasets.ts。18 支都已接上；接上之前的 SITCA 資料只能重做上游檔案裡還有的日期。
+銅層（使用者 2026-11-11 定的，格式照五個上游服務共用的 v1，細節見 README）：每次向上游抓的回應，不管成功失敗，都先原樣存進 GCS 再解析（src/shared/bronze.ts）。2026-11-12 起（使用者定的），回應的 sha256 和狀態碼跟同一網址上次存的一樣就不再存，ingestion_runs.raw_objects 記上次那個檔；已經存的重複檔不刪。正式環境和本機寫 DEV 都存 oingg-gov-bronze（只增不刪、長期保留，維持 Standard）；使用者 2026-12-24 定：後台不需要測試用的 bucket，直接用正式的，oingg-gov-bronze-dev 不再寫入。寫不進 GCS 不擋匯入，會記 [bronze-write-failed] 並告警。ingestion_runs.raw_objects 記這次用了哪些 gs:// 檔。解析寫錯要重做時，用 scripts/replayIngest.ts <dataset> --from --to，預設只看，加 --apply 才寫；它從銅層重跑、同鍵覆寫，不連上游（--apply 打 PRD 就是觸發 PRD 匯入）。新加上游請求一律走 fetchUpstream／keepUpstream，新 domain 要把 job 加進 src/shared/ingestDatasets.ts。18 支都已接上；接上之前的 SITCA 資料只能重做上游檔案裡還有的日期。

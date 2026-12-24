@@ -5,13 +5,12 @@
  *
  * 抄自 oingg-twse-ts/scripts/reconcileScheduler.ts，差異：
  * - 多比對/套用 attemptDeadline（全部 job 用同一個 defaults.attemptDeadline）
- * - 執行前先擋 serviceUrl/serviceAccount 還是 placeholder 的情況
  * - Task secret 名稱從 config 讀（gov-task-secret），不寫死
  *
  * 找到「Cloud Scheduler 上有、設定裡沒有」的 job 只會警告，不會自動刪除——刪除是有破壞性的操作，
  * 交給人自己決定。
  *
- * 用法（需要先 `gcloud auth login` 且 `gcloud config set project` 到 gov-ts 的專案）：
+ * 用法（專案由設定檔指定；--apply 要用使用者帳號，見 CLAUDE.md）：
  *   npx tsx scripts/reconcileScheduler.ts          （只印報告，不動任何東西）
  *   npx tsx scripts/reconcileScheduler.ts --apply   （套用不符的 job，建立缺少的 job）
  */
@@ -176,17 +175,8 @@ function checkCollisions(jobs: SchedulerJobConfig[]): void {
   }
 }
 
-function assertConfigured(): void {
-  const missing = (['serviceUrl', 'serviceAccount'] as const).filter((k) => schedulerConfig[k].startsWith('TODO_'));
-  if (missing.length > 0) {
-    console.error(`[reconcile] scheduler.config.ts 的 ${missing.join(', ')} 還是 placeholder，先填上 GCP 實際的值再跑。`);
-    process.exit(1);
-  }
-}
-
 function main() {
   const apply = process.argv.includes('--apply');
-  assertConfigured();
   checkCollisions(schedulerConfig.jobs);
   console.log(`\n[reconcile] Fetching actual Cloud Scheduler state (location=${schedulerConfig.region})...`);
   const actual = listActualJobs();
