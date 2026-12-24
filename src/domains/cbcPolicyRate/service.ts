@@ -1,7 +1,8 @@
 import prisma from '@/adapters/prisma/index';
 import { upsertRows } from '@/shared/upsertRows';
 import { fetchCbcItem } from '@/adapters/cbc';
-import { parseCbcPolicyRate } from '@/domains/cbcPolicyRate/parser';
+import { fetchPolicyRatePage } from '@/adapters/cbc/policyRatePage';
+import { addNewerFromPage, parseCbcPolicyRate, parseCbcPolicyRatePage } from '@/domains/cbcPolicyRate/parser';
 import type { CbcPolicyRatePoint } from '@/domains/cbcPolicyRate/types';
 import { latestDate, recordIngestionRun, type RunStatus } from '@/shared/ingestionRun';
 
@@ -20,11 +21,12 @@ export interface IngestCbcPolicyRateResult {
 const recordRun = (status: RunStatus, points: CbcPolicyRatePoint[]) =>
   recordIngestionRun({ dataset: EXPORT_DATASET, status, dataDate: latestDate(points.map((p) => p.effectiveDate)), rowCount: points.length });
 
-// 單次請求回傳 1989-04-01 至今全部調整事件（目前 77 列），整批寫入，寫法同 govBondYield10y。
+// 單次請求回傳 1989-04-01 至今全部調整事件，網頁補上它還沒更新到的最近幾次，整批寫入，寫法同 govBondYield10y。
 export const ingestCbcPolicyRate = async (force = false): Promise<IngestCbcPolicyRateResult> => {
-  let raw;
+  let raw, page;
   try {
     raw = await fetchCbcItem(ITEM_CODE);
+    page = await fetchPolicyRatePage();
   } catch (error) {
     await recordRun('failed', []);
     return { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: error instanceof Error ? error.message : String(error) };
@@ -32,7 +34,7 @@ export const ingestCbcPolicyRate = async (force = false): Promise<IngestCbcPolic
 
   let points;
   try {
-    points = parseCbcPolicyRate(raw);
+    points = addNewerFromPage(parseCbcPolicyRate(raw), parseCbcPolicyRatePage(page));
   } catch (error) {
     await recordRun('failed', []);
     return { success: false, totalPoints: 0, fetched: 0, skipped: 0, error: error instanceof Error ? error.message : String(error) };
