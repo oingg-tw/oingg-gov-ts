@@ -1,6 +1,6 @@
 import type { CbcApiResponse } from '@/adapters/cbc';
 import type { CbcPolicyRatePoint } from '@/domains/cbcPolicyRate/types';
-import { parseSourceNumber } from '@/shared/parseSourceValue';
+import { parseSourceNumber, parseYmdDate } from '@/shared/parseSourceValue';
 
 // 三個欄位在 data.structure 裡的顯示名稱（2026-09-21 用真實回應核對過）。注意日頻率版本 EG28D01en
 // 的欄名跟月頻率 EG2AM01en 不一樣（月版是 "Discount rate"/"Interest rate on accommodations with
@@ -63,4 +63,47 @@ export const parseCbcPolicyRate = (raw: CbcApiResponse): CbcPolicyRatePoint[] =>
   }
 
   return points;
+};
+
+const PAGE_HEADER = '調整日期|重貼現率|擔保放款融通利率|短期融通利率';
+const PAGE_LABEL = '央行「重貼現率」頁';
+
+const cellsOf = (row: string, tag: 'th' | 'td'): string[] =>
+  [...row.matchAll(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`, 'g'))].map((m) => m[1]!.replace(/<[^>]+>/g, '').trim());
+
+// 網頁表格（見 adapters/cbc/policyRatePage.ts），日期是西元 2026/12/18。看不懂的一律丟錯。
+export const parseCbcPolicyRatePage = (html: string): CbcPolicyRatePoint[] => {
+  const [header = '', ...rows] = html.match(/<tr[^>]*>[\s\S]*?<\/tr>/g) ?? [];
+  if (cellsOf(header, 'th').join('|') !== PAGE_HEADER) throw new Error(`${PAGE_LABEL}的表頭跟預期不符，格式可能已變更。`);
+  if (rows.length === 0) throw new Error(`${PAGE_LABEL}沒有任何一筆調整，格式可能已變更。`);
+  return rows.map((row) => {
+    const cells = cellsOf(row, 'td');
+    const date = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(cells[0] ?? '');
+    if (!date || cells.length !== 4) throw new Error(`${PAGE_LABEL}有一列看不懂（「${cells.join('|')}」），格式可能已變更。`);
+    const effectiveDate = parseYmdDate(`${date[1]}${date[2]!.padStart(2, '0')}${date[3]!.padStart(2, '0')}`, `${PAGE_LABEL} 調整日期`)!;
+    const [discountRate, collateralAccommodationRate, unsecuredAccommodationRate] = cells
+      .slice(1)
+      .map((cell) => parseSourceNumber(cell, [], `${PAGE_LABEL} ${cells[0]}`)!) as [number, number, number];
+    return { effectiveDate, discountRate, collateralAccommodationRate, unsecuredAccommodationRate };
+  });
+};
+
+// 統計資料庫為主，網頁只補比它新的調整。日期重疊的要逐筆相同，不同就丟錯：其中一邊寫錯了，要人看過才知道信哪個。
+export const addNewerFromPage = (database: CbcPolicyRatePoint[], page: CbcPolicyRatePoint[]): CbcPolicyRatePoint[] => {
+  if (database.length === 0) throw new Error('央行統計資料庫（EG28D01en）沒有任何一筆調整，格式可能已變更。');
+  const byDate = new Map(database.map((p) => [p.effectiveDate.getTime(), p]));
+  const latest = Math.max(...byDate.keys());
+  const newer = page.filter((p) => p.effectiveDate.getTime() > latest);
+  for (const p of page) {
+    if (newer.includes(p)) continue;
+    const same = byDate.get(p.effectiveDate.getTime());
+    if (
+      same?.discountRate !== p.discountRate ||
+      same.collateralAccommodationRate !== p.collateralAccommodationRate ||
+      same.unsecuredAccommodationRate !== p.unsecuredAccommodationRate
+    ) {
+      throw new Error(`央行 ${p.effectiveDate.toISOString().slice(0, 10)} 的政策利率，網頁和統計資料庫（EG28D01en）不一樣，要人工確認。`);
+    }
+  }
+  return [...database, ...newer.reverse()]; // 網頁由新到舊
 };

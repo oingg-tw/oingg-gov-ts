@@ -106,7 +106,8 @@ model MonthlyFiveMajorBankRate {
 }
 
 /// 央行政策利率的「調整事件」序列，由 /api/ingest/cbc-policy-rate 觸發向央行統計資料庫 API
-/// （FileName=EG28D01en，"29.Interest Rates -A.Rates of Central Bank By Period"，日頻率版本）抓取。
+/// （FileName=EG28D01en，"29.Interest Rates -A.Rates of Central Bank By Period"，日頻率版本）抓取，
+/// 它每月才更新，比它新的調整由央行網站的「重貼現率」頁補（2026-12-24 起）。
 /// 這份「日資料」實際上不是每日快照——CBC 只在利率有調整的生效日才出一列（2026-09-21 實測整份
 /// 回應只有 77 列，1989-04-01 起），所以每一列就是一次央行理監事會升/降息決議的生效日，用途是
 /// 疊在股價上看「升息/降息當下市場反應」這種事件研究，effectiveDate 就是事件日。
