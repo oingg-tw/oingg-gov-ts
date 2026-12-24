@@ -32,6 +32,12 @@ describe('parseFundDailyNav', () => {
     expect(points[0]?.changePercent).toBeNull();
   });
 
+  it('treats "*" as null (fund closed to redemption, no NAV published; first seen 2026-12-24) but still rejects other text', () => {
+    const row = (nav: string) => `${HEADER}\n20261223,A0045,富蘭克林華美投信,00600887,DIEB3,富蘭克林華美10年期以上投資級美元金融債ETF基金,${nav},*,*,AH22,TWD,00986B`;
+    expect(parseFundDailyNav(row('*'))[0]).toMatchObject({ beneficiaryCode: '00986B', navValue: null, changeValue: null, changePercent: null });
+    expect(() => parseFundDailyNav(row('9.7663*'))).toThrow(/無法解析的數字/);
+  });
+
   it('skips a row with an empty beneficiary code', () => {
     const csv = `${HEADER}\n20260909,A0001,兆豐投信,00512527,DIE02,某基金,12.8,0,0,AH22,TWD,`;
     expect(parseFundDailyNav(csv)).toEqual([]);
