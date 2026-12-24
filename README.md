@@ -68,10 +68,14 @@ src/
     rateLimiter.ts        # per-dataset rate limit and in-flight lock
     ingestHandler.ts      # the HTTP handler every ingest route uses: reads force, answers 400/502/200
     upsertRows.ts         # same-key overwrite (insert new keys, update changed rows)
+    createManyChunked.ts  # inserts in batches of 500 to keep the heap flat
+    ingestionRun.ts       # writes the export.ingestion_runs row for each run
     ingestSeries.ts       # fetch → parse → upsert → record, for sources that return their whole history
     ingestDatasets.ts     # job path → dataset (export view name), for bronze labels and replays
     parseCsv.ts           # CSV with quoted fields; files without quotes just use split(',')
+    parseSourceValue.ts   # strict number and date parsing; throws on anything it can't read
     postDeployCompare.ts  # natural keys for scripts/postDeployCompare.ts
+    openapiSchemas.ts     # the { force } request body every ingest route shares
     config.ts             # env-derived config
     errorHandler.ts       # last-resort express error handler
     serverInfo.ts         # startup timing, exposed on GET /
@@ -261,11 +265,13 @@ Two gaps these do **not** cover:
   that shows, but it needs a query, not a Cloud Monitoring metric.
 - **A job other than fund-daily-nav that stopped being scheduled at all.** No requests
   means nothing to alert on, so `pnpm scheduler:check`, which compares intent against
-  Cloud Scheduler, is the thing to run. Those sources can be re-run any time except
-  fund-basic-info and fund-distribution: the first file holds only the current month's
-  snapshot, the second only about the last month of record dates, so a stop of more than
-  about a month loses data for good. Weekly runs give each basic-info file about four
-  tries, but a weekly job's gap is longer than these alerts can look back.
+  Cloud Scheduler, is the thing to run. Those sources can be re-run any time except:
+  - the two TAIFEX position files, which hold only the latest trading day, so a stop of
+    one day loses that day for good;
+  - fund-basic-info (the current month's snapshot) and fund-distribution (about the last
+    month of record dates), where a stop of more than about a month loses data for good.
+    Weekly runs give each basic-info file about four tries, but a weekly job's gap is
+    longer than these alerts can look back.
 
 ## Raw responses (bronze layer)
 
@@ -411,28 +417,18 @@ For contrast, the previous revision ran on Cloud Run's 512Mi default with no `NO
 per cold instance. So the fix cut the peak by ~100MB while carrying a heavier load, and
 headroom went from roughly a quarter to roughly six sevenths.
 
-Why the old config survived at all: the load was thinner than the schedule read. At the
-time only two jobs ran daily, and the rest were aligned to release dates spread across the
-month.
+The jobs run one a minute from 03:02 to 03:35, so they share a warm instance in sequence
+rather than in parallel. The small files are fetched every morning except Sunday, the slower
+sources weekly (Tuesday or Thursday) or monthly; the reasons are in
+`scripts/scheduler.config.ts`. Funds run at 22:02 and 22:03. The TAIFEX position files hold
+only the latest trading day and change at about 19:00, so the three TAIFEX jobs run twice, at
+22:26–22:28 and 03:26–03:28; if both runs fail, repeat them by hand before the next change.
 
-Since 2026-10-30 the small CBC/DGBAS/NDC/BEA/Fed/ECB jobs run early each morning; since 2026-12-19 one a
-minute from 03:02 to 03:35 (five minutes apart before that), so they share a warm instance in sequence rather than in
-parallel; there were fifteen of them from 2026-11-23, the CBC posted rates joined on 2026-12-22 and the US Treasury yield on 2026-12-23. They ran every day at first
-and have skipped Sundays since 2026-11-22. The
-Saturday run stays so that a release from Friday evening is visible over the weekend;
-no Sunday run had ever brought a newer data date, and these sources keep their full
-history. A month-aligned job that hit a late file or a failed fetch waited a whole month
-for its next try; see the header of `scripts/scheduler.config.ts`. The exception since
-2026-11-12 is the business-cycle reference dates: NDC adds a turning point once every few
-years, so that job runs on the 1st of each month. JCIC and the Banking Bureau publish every
-few months, so those two run weekly, on Tuesdays; so do the monthly export orders, PMI and BIS exchange rates,
-and the EIA oil price runs on Thursdays, after its Wednesday release, followed by the labor funds, the insurer disputes and the construction and housing series. The TAIFEX files hold only the
-latest trading day (one month for the put/call ratio), so those three run every morning; a failed run has to be repeated before the next file replaces it that afternoon. Most runs write
-nothing: since 2026-11-17 the write is an upsert that touches only new keys and rows whose
-values changed (`src/shared/upsertRows.ts`). The heaviest of them is now the weekly building
-permits (since 2026-12-23, 132,000 rows a run from six requests), then the daily CPI (all 81
-items, about 48,000 rows); both are more than the ~30,000 rows of the 2026-09-25 test above.
-Their peak memory has not been measured.
+Most runs write nothing: the write is an upsert that touches only new keys and rows whose
+values changed (`src/shared/upsertRows.ts`). The heaviest of them is the weekly building
+permits (132,000 rows a run from six requests), then the daily CPI (all 81 items, about
+48,000 rows); both are more than the ~30,000 rows of the 2026-09-25 test above. Their peak
+memory has not been measured.
 
 `concurrency` is still Cloud Run's default of 80. In practice it is always 1 — jobs are
 minutes apart and each ingest route holds a per-dataset in-flight lock — but that is
@@ -442,22 +438,24 @@ tuning the pg pool size, which is currently not worth doing (see
 
 ## 待辦
 
-### 進行中（2026-12-22 整理）
+### 進行中（2026-12-24 整理）
 
 使用者 11-24 要各 agent 整理待辦，11-25 要各 session 直接跟他回報（管理站轉達）。日期是台北時間。有日期的提醒只活在政府資料後台那個 Claude session 裡，session 斷了就照這張表手動做。細節記在那個 session 的記憶。
 
 **等使用者決定**
 
-- 沒有。金鑰輪替 12-07 結案：使用者說「本機不要這樣換，這樣只是消耗我人工而已」，本機的 gcloud、Neon 金鑰不排定期更換，疑似外洩時才照 CLAUDE.md 的步驟換。
+- 實價登錄歷史檔在 GCS 的備份要不要設成保留：12-24 放在 `oingg-gov-bronze-dev/plvr/`，那個 bucket 滿 30 天自動刪，不處理的話 2027-01-23 前後會被刪掉（本機 D 槽那份不受影響）。
 
 **排了日期**
 
+- 12-29～12-31：央行統計資料庫月更後，政策利率第一次拿資料庫跟「重貼現率」網頁比對重疊的日期；對不上會回 502 並告警。
 - 2027-03-22：看銀行局提前清償違約金有沒有新版，做法見 [data/README.md](data/README.md)，之後每季一次。
 
 **沒排日期**
 
 | 事項 | 狀態 | 下一步 | 日期 | 等誰 | 治理頁 |
 |---|---|---|---|---|---|
+| 各後台正式資料庫每天醒幾分鐘，比改善前後 | 五個後台改之前的數字 12-22 都量好了 | 數據中台三項改動上 PRD、滿一個平日加一個週六後重量，回報使用者 | 沒排 | 數據中台 | — |
 | ECB 回 504 時那筆匯入的 `raw_objects` | PRD 還沒碰到 | 碰到時看 `ingestion_runs` 有沒有記到失敗回應的檔 | 事件發生時 | 上游 | — |
 | 真的殖利率曲線（櫃買的指標公債殖利率） | 央行 EG43M01en 除了十年期以外都是稀疏的發行利率，網站不畫曲線 | 網頁前端要去問櫃買，等它們決定要不要 gov 收 | 沒排 | 網頁前端、櫃買 | — |
 | 資料集名稱和提供機關盤點（數據中台主導，使用者 12-21 要的） | gov 12-21 交了 `docs/資料集名稱對照.json`。使用者 12-21 定：給用戶看的出處照平臺登記；程式由誰收看時效，端點比較即時就留給端點服務，同一份就歸 gov。公會配息 160547 因此改由 gov 收（`v_fund_distributions`） | 等數據中台提案、使用者決定：合規表第 4 節顯名聲明範例的機關（11109、43476 平台登記的是證期局，範例寫公會）；集保股權分散表 11452 照新判準要不要改歸 gov | 沒排 | 數據中台、使用者 | — |

@@ -95,7 +95,7 @@ steps:
       #
       # 這裡原本兩個都沒設，等於吃 Cloud Run 預設 512Mi、heap 天花板約 256MB。gov-ts 本機實測
       # （2026-09-24）：monthly-unemployment-rate 這支 12,055 列的 job 連跑三次，RSS 就到 476MB，
-      # 而排程是 8 支 job 每 5 分鐘一支、同一個暖 instance 連續吃下來，記憶體只升不降。
+      # 而清晨那批排程是連著跑、同一個暖 instance 連續吃下來，記憶體只升不降。
       # 768 + 2Gi 是 sitca-ts 實測穩定的組合，直接沿用。
       - --memory=2Gi
       - --set-secrets=DATABASE_URL=gov-database-url:latest,TASK_SECRET=gov-task-secret:latest

@@ -2,7 +2,7 @@
   "name": "oingg-gov-ts",
   "version": "1.0.0",
   "private": true,
-  "description": "Ingests official statistics (Taiwan's CBC, DGBAS, NDC and SITCA, plus BEA, the Federal Reserve and the ECB) into Postgres.",
+  "description": "Ingests official statistics from Taiwan's government agencies, plus US, euro-area and BIS series, into Postgres.",
   "main": "src/index.ts",
   "packageManager": "pnpm@11.28.9",
   "scripts": {
