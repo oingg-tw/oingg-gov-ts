@@ -5,10 +5,11 @@ DGBAS, NDC, SITCA, and others as they come up) into Postgres, in the same
 style as its sibling
 [oingg-mops-ts](https://github.com/oingg-tw/oingg-mops-ts). Scope isn't
 limited to any one agency — any Taiwan government data source is fair game,
-and so are official statistics agencies abroad.
+and so are official statistics agencies abroad — except sources that have their own
+service: TWSE, TPEx, MOPS, TDCC and TAIFEX (oingg-taifex-ts since 2026-12-26).
 
-37 ingest domains are live, all of them scheduled, drawing on 17 sources
-(CBC, DGBAS, NDC, SITCA, JCIC, the FSC Banking Bureau, the MOEA, TAIFEX, the Financial Ombudsman Institution, the Bureau of Labor Funds, the Ministry of the Interior, plus BEA, the Federal Reserve, the
+34 ingest domains are live, all of them scheduled, drawing on 16 sources
+(CBC, DGBAS, NDC, SITCA, JCIC, the FSC Banking Bureau, the MOEA, the Financial Ombudsman Institution, the Bureau of Labor Funds, the Ministry of the Interior, plus BEA, the Federal Reserve, the
 US Treasury and the EIA for US series, the ECB for euro-area ones and the BIS for exchange rates; two US
 series came from FRED until 2026-12-21). Interactive docs at
 `/api-docs`. New domains get added one at a time, from whichever agency has
@@ -58,7 +59,7 @@ src/
     swagger/              # OpenAPI registry (zod-to-openapi); each route.ts registers its own path
     gcs/                  # object storage for the bronze layer
     cbc/                  # fetchCbcItem(itemCode) — the one place that talks to the CBC API
-    openData/             # fetchOpenDataCsv(url) — fixed-URL CSVs registered on data.gov.tw (JCIC, CBC posted rates, MOEA, PMI, TAIFEX, the ombudsman, labor funds, the interior ministry, also the US Treasury; sitca re-exports it)
+    openData/             # fetchOpenDataCsv(url) — fixed-URL CSVs registered on data.gov.tw (JCIC, CBC posted rates, MOEA, PMI, the ombudsman, labor funds, the interior ministry, also the US Treasury; sitca re-exports it)
     <agency>/             # one folder per external data source: dgbas, ndc, sitca, bea, fed, ecb, bis, eia
     moi/                  # MOI_STATISTICS_URL and parseMoiMonthlyRows(csv, header) — the interior ministry's statistics query site
   shared/
@@ -267,8 +268,6 @@ Two gaps these do **not** cover:
 - **A job other than fund-daily-nav that stopped being scheduled at all.** No requests
   means nothing to alert on, so `pnpm scheduler:check`, which compares intent against
   Cloud Scheduler, is the thing to run. Those sources can be re-run any time except:
-  - the two TAIFEX position files, which hold only the latest trading day, so a stop of
-    one day loses that day for good;
   - fund-basic-info (the current month's snapshot) and fund-distribution (about the last
     month of record dates), where a stop of more than about a month loses data for good.
     Weekly runs give each basic-info file about four tries, but a weekly job's gap is
@@ -421,11 +420,7 @@ headroom went from roughly a quarter to roughly six sevenths.
 The jobs run one a minute from 03:02 to 03:35, so they share a warm instance in sequence
 rather than in parallel. The small files are fetched every morning except Sunday, the slower
 sources weekly (Tuesday or Thursday) or monthly; the reasons are in
-`scripts/scheduler.config.ts`. Funds run at 22:02 and 22:03. The TAIFEX position files hold
-only the latest trading day, so the three TAIFEX jobs run twice, at 22:26–22:28 and
-03:26–03:28; if both runs fail, repeat them by hand before the next change. Since 2026-12-26
-they read TAIFEX's OpenAPI, whose file was seen changing at 06:36 the next morning (one
-sample; `ingestion_runs.source_last_modified` keeps the record). A failed job retries every
+`scripts/scheduler.config.ts`. Funds run at 22:02 and 22:03. A failed job retries every
 10 minutes, up to 3 times.
 
 Most runs write nothing: the write is an upsert that touches only new keys and rows whose
@@ -460,7 +455,6 @@ tuning the pg pool size, which is currently not worth doing (see
 
 | 事項 | 狀態 | 下一步 | 日期 | 等誰 | 治理頁 |
 |---|---|---|---|---|---|
-| 期交所移交 oingg-taifex-ts（使用者 2026-12-26 定，分工同證交所、櫃買） | gov 暫時照抓三支（官方 OpenAPI）；gov 不再新收期交所的資料 | 它在正式站接手、資料對過、讀者換過去後，gov 停三支排程，拿掉程式、view 和表 | 沒排 | oingg-taifex-ts | — |
 | 各後台正式資料庫每天醒幾分鐘，比改善前後 | 五個後台改之前的數字 12-22 都量好了 | 數據中台三項改動上 PRD、滿一個平日加一個週六後重量，回報使用者 | 沒排 | 數據中台 | — |
 | ECB 回 504 時那筆匯入的 `raw_objects` | PRD 還沒碰到 | 碰到時看 `ingestion_runs` 有沒有記到失敗回應的檔 | 事件發生時 | 上游 | — |
 | 真的殖利率曲線（櫃買的指標公債殖利率） | 央行 EG43M01en 除了十年期以外都是稀疏的發行利率，網站不畫曲線 | 網頁前端要去問櫃買，等它們決定要不要 gov 收 | 沒排 | 網頁前端、櫃買 | — |
