@@ -17,6 +17,7 @@ import { EXPORT_DATASET as monthlyConstructionCostIndex } from '@/domains/monthl
 import { EXPORT_DATASET as monthlyCpi } from '@/domains/monthlyCpi/service';
 import { EXPORT_DATASET as monthlyExchangeRate } from '@/domains/monthlyExchangeRate/service';
 import { EXPORT_DATASET as monthlyExportOrder } from '@/domains/monthlyExportOrder/service';
+import { EXPORT_DATASET as monthlyCreditCardSpending } from '@/domains/monthlyCreditCardSpending/service';
 import { EXPORT_DATASET as monthlyFiveMajorBankNewLoan } from '@/domains/monthlyFiveMajorBankNewLoan/service';
 import { EXPORT_DATASET as monthlyFiveMajorBankRate } from '@/domains/monthlyFiveMajorBankRate/service';
 import { EXPORT_DATASET as monthlyLaborFundSectorWeight } from '@/domains/monthlyLaborFundSectorWeight/service';
@@ -54,6 +55,7 @@ export const DATASET_BY_JOB: Record<string, string> = {
   'monthly-business-cycle-indicator': monthlyBusinessCycleIndicator,
   'monthly-construction-cost-index': monthlyConstructionCostIndex,
   'monthly-cpi': monthlyCpi,
+  'monthly-credit-card-spending': monthlyCreditCardSpending,
   'monthly-exchange-rate': monthlyExchangeRate,
   'monthly-export-order': monthlyExportOrder,
   'five-major-bank-rate': monthlyFiveMajorBankRate,

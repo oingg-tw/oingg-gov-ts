@@ -96,6 +96,8 @@ export const schedulerConfig = {
     { name: 'monthly-export-order-weekly', path: '/api/ingest/monthly-export-order', schedule: '23 3 * * 2' },
     { name: 'monthly-purchasing-managers-index-weekly', path: '/api/ingest/monthly-purchasing-managers-index', schedule: '24 3 * * 2' },
     { name: 'monthly-exchange-rate-weekly', path: '/api/ingest/monthly-exchange-rate', schedule: '25 3 * * 2' },
+    // 信用卡消費（使用者 2026-12-26 決定收），每月換檔一次。
+    { name: 'monthly-credit-card-spending-weekly', path: '/api/ingest/monthly-credit-card-spending', schedule: '26 3 * * 2' },
     { name: 'daily-wti-crude-oil-price-weekly', path: '/api/ingest/daily-wti-crude-oil-price', schedule: '23 3 * * 4' },
     // 評議中心、勞退基金（使用者 2026-12-23 決定收）。期交所三支 2026-12-26 移交 oingg-taifex-ts，gov 不收期交所的資料。
     // 評議中心每季、勞動部每月 1 日前後更新，一週抓一次。

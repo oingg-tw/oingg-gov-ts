@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseDailyUsdTwdRate } from '@/domains/dailyUsdTwdRate/parser';
+import { addNewerClosings, parseDailyUsdTwdRate, parseUsdTwdClosingFile } from '@/domains/dailyUsdTwdRate/parser';
 import type { CbcApiResponse } from '@/adapters/cbc';
 
 const BUY = 'Spot exchange rates of the N.T. dollar against the U.S. dollar-Bank-customer rates-Buying';
@@ -33,9 +33,8 @@ describe('parseDailyUsdTwdRate', () => {
     expect(points).toEqual([]);
   });
 
-  it('skips rows whose period is not YYYYMMDD', () => {
-    const points = parseDailyUsdTwdRate(buildResponse([['2026M07', '32.292', '7.50', '32.26', '32.36']]));
-    expect(points).toEqual([]);
+  it('throws on a period that is not YYYYMMDD', () => {
+    expect(() => parseDailyUsdTwdRate(buildResponse([['2026M07', '32.292', '7.50', '32.26', '32.36']]))).toThrow(/期間看不懂/);
   });
 
   it('throws when a required column cannot be found by name', () => {
@@ -46,5 +45,34 @@ describe('parseDailyUsdTwdRate', () => {
   it('throws when data.dataSets is missing', () => {
     const raw = { meta: {}, data: { structure: { Table1: [{ data: BUY }, { data: SELL }, { data: CLOSE }] } } } as unknown as CbcApiResponse;
     expect(() => parseDailyUsdTwdRate(raw)).toThrow(/data\.dataSets/);
+  });
+});
+
+// 2026-12-26 真實檔案的列（10-30 兩邊都有）
+describe('daily closing file', () => {
+  const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
+  const point = (iso: string, interbankClosingRate: number | null) => ({ tradeDate: day(iso), bankBuyingRate: 32, bankSellingRate: 33, interbankClosingRate });
+
+  it('reads the file and rejects a changed header, date or value', () => {
+    expect(parseUsdTwdClosingFile('日期,NTD/USD\r\n20080102,32.443\r\n20261224,33.043\r\n')).toEqual([
+      { tradeDate: day('2008-01-02'), interbankClosingRate: 32.443 },
+      { tradeDate: day('2026-12-24'), interbankClosingRate: 33.043 },
+    ]);
+    expect(() => parseUsdTwdClosingFile('日期,USD/NTD\n20261224,33.043')).toThrow('表頭');
+    expect(() => parseUsdTwdClosingFile('日期,NTD/USD\n2026/12/24,33.043')).toThrow('日期');
+    expect(() => parseUsdTwdClosingFile('日期,NTD/USD\n20261224,-')).toThrow('無法解析的數字');
+  });
+  it('adds only days newer than the database, without bank rates', () => {
+    const closings = [{ tradeDate: day('2026-10-29'), interbankClosingRate: 1 }, { tradeDate: day('2026-10-30'), interbankClosingRate: 32.5 }, { tradeDate: day('2026-11-02'), interbankClosingRate: 32.6 }];
+    expect(addNewerClosings([point('2026-10-29', 32.4), point('2026-10-30', 32.5)], closings)).toEqual([
+      point('2026-10-29', 32.4),
+      point('2026-10-30', 32.5),
+      { tradeDate: day('2026-11-02'), bankBuyingRate: null, bankSellingRate: null, interbankClosingRate: 32.6 },
+    ]);
+  });
+  it('refuses to add anything when the latest shared day differs or is missing', () => {
+    const closings = [{ tradeDate: day('2026-10-30'), interbankClosingRate: 0.0308 }, { tradeDate: day('2026-11-02'), interbankClosingRate: 0.0307 }];
+    expect(() => addNewerClosings([point('2026-10-30', 32.5)], closings)).toThrow('2026-10-30');
+    expect(() => addNewerClosings([point('2026-10-30', null)], closings)).toThrow('沒有重疊');
   });
 });

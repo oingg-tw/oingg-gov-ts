@@ -27,18 +27,16 @@ describe('parseMonthlyGovBondYield10y', () => {
     expect(points).toEqual([]);
   });
 
-  it('skips rows with a period that does not match YYYYMmm', () => {
-    const points = parseMonthlyGovBondYield10y(buildResponse([['not-a-period', '1.111', '1.234', '9.999']]));
-    expect(points).toEqual([]);
+  it('throws on a period that does not match YYYYMmm', () => {
+    expect(() => parseMonthlyGovBondYield10y(buildResponse([['not-a-period', '1.111', '1.234', '9.999']]))).toThrow(/期間看不懂/);
   });
 
   it('throws when the target value is neither a number nor the "-" missing marker', () => {
     expect(() => parseMonthlyGovBondYield10y(buildResponse([['2026M06', '1.111', 'N/A', '9.999']]))).toThrow(/無法解析的數字「N\/A」/);
   });
 
-  it('skips non-array rows without throwing', () => {
-    const points = parseMonthlyGovBondYield10y(buildResponse([null, undefined, 'not-a-row']));
-    expect(points).toEqual([]);
+  it('throws on a row that is not an array', () => {
+    for (const row of [null, undefined, 'not-a-row']) expect(() => parseMonthlyGovBondYield10y(buildResponse([row]))).toThrow(/期間看不懂/);
   });
 
   it('parses multiple rows, preserving order', () => {

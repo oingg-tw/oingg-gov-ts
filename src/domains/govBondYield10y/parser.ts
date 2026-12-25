@@ -1,4 +1,4 @@
-import { parseCbcRateTable, type CbcApiResponse } from '@/adapters/cbc';
+import { cbcMonthRow, parseCbcRateTable, type CbcApiResponse } from '@/adapters/cbc';
 import type { CapitalMarketRateCategory, MonthlyCapitalMarketRatePoint, MonthlyGovBondYield10yPoint } from '@/domains/govBondYield10y/types';
 import { parseSourceNumber } from '@/shared/parseSourceValue';
 
@@ -26,20 +26,14 @@ export const parseMonthlyGovBondYield10y = (raw: CbcApiResponse): MonthlyGovBond
   }
 
   const points: MonthlyGovBondYield10yPoint[] = [];
-  for (const row of rows) {
-    if (!Array.isArray(row)) continue;
-
-    const period = row[0];
-    if (typeof period !== 'string') continue;
-
-    const match = period.match(/^(\d{4})M(\d{2})$/);
-    if (!match) continue; // 格式不符預期的期間，跳過而不是猜
+  for (const sourceRow of rows) {
+    const { row, period, year, month } = cbcMonthRow(sourceRow, 'EG43M01en');
 
     // +1：row[0] 是期間字串，不是資料欄；"-" 是 CBC 的缺值標記
     const yieldRate = parseSourceNumber(row[columnIndex + 1], ['-'], `CBC EG43M01en ${period}`);
     if (yieldRate === null) continue;
 
-    points.push({ year: Number(match[1]), month: Number(match[2]), yieldRate });
+    points.push({ year, month, yieldRate });
   }
 
   return points;

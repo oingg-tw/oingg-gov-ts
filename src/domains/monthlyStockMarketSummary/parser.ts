@@ -1,4 +1,4 @@
-import type { CbcApiResponse } from '@/adapters/cbc';
+import { cbcMonthRow, type CbcApiResponse } from '@/adapters/cbc';
 import type { MonthlyStockMarketSummaryPoint } from '@/domains/monthlyStockMarketSummary/types';
 import { parseSourceNumber } from '@/shared/parseSourceValue';
 
@@ -45,13 +45,8 @@ export const parseMonthlyStockMarketSummary = (raw: CbcApiResponse): MonthlyStoc
   }
 
   const points: MonthlyStockMarketSummaryPoint[] = [];
-  for (const row of rows) {
-    if (!Array.isArray(row)) continue;
-
-    const period = row[0];
-    if (typeof period !== 'string') continue;
-    const match = period.match(/^(\d{4})M(\d{2})$/);
-    if (!match) continue;
+  for (const sourceRow of rows) {
+    const { row, period, year, month } = cbcMonthRow(sourceRow, 'EG27M01en');
 
     if (row.length !== 1 + VALUES_PER_COLUMN * columns.length) {
       throw new Error(`CBC EG27M01en 的列長度 ${row.length} 跟 1 + 2 × ${columns.length} 欄不符，值/年增率交錯配對的假設可能已變更。`);
@@ -70,8 +65,8 @@ export const parseMonthlyStockMarketSummary = (raw: CbcApiResponse): MonthlyStoc
     if (listedCompanies === null || totalParValue === null || totalMarketValue === null || totalTradingValue === null || avgTaiex === null) continue;
 
     points.push({
-      year: Number(match[1]),
-      month: Number(match[2]),
+      year,
+      month,
       listedCompanies,
       totalParValue,
       totalMarketValue,

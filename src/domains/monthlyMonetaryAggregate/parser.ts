@@ -1,4 +1,4 @@
-import type { CbcApiResponse } from '@/adapters/cbc';
+import { cbcMonthRow, type CbcApiResponse } from '@/adapters/cbc';
 import type {
   MonetaryAggregateComponentCategory,
   MonthlyMonetaryAggregateComponentPoint,
@@ -45,13 +45,8 @@ export const parseMonthlyMonetaryAggregate = (raw: CbcApiResponse): MonthlyMonet
   }
 
   const points: MonthlyMonetaryAggregatePoint[] = [];
-  for (const row of rows) {
-    if (!Array.isArray(row)) continue;
-
-    const period = row[0];
-    if (typeof period !== 'string') continue;
-    const match = period.match(/^(\d{4})M(\d{2})$/);
-    if (!match) continue;
+  for (const sourceRow of rows) {
+    const { row, period, year, month } = cbcMonthRow(sourceRow, 'EF15M01en');
 
     // 每列長度必須是 1 + 2 × 欄數，否則交錯配對的假設已經不成立，整份丟出去而不是默默錯位
     if (row.length !== 1 + VALUES_PER_COLUMN * columns.length) {
@@ -68,8 +63,8 @@ export const parseMonthlyMonetaryAggregate = (raw: CbcApiResponse): MonthlyMonet
     if (m1aAmount === null || m1bAmount === null || m2Amount === null) continue; // 餘額缺值就整列跳過，年增率缺值可以
 
     points.push({
-      year: Number(match[1]),
-      month: Number(match[2]),
+      year,
+      month,
       m1aAmount,
       m1aYoyPercent: yoy(m1aIdx),
       m1bAmount,
@@ -121,12 +116,8 @@ export const parseMonthlyMonetaryAggregateComponents = (raw: CbcApiResponse): Mo
   if (!Array.isArray(rows)) throw new Error('CBC EF15M01en 回應缺少 data.dataSets，格式可能已變更。');
 
   const points: MonthlyMonetaryAggregateComponentPoint[] = [];
-  for (const row of rows) {
-    if (!Array.isArray(row)) continue;
-    const period = row[0];
-    if (typeof period !== 'string') continue;
-    const match = period.match(/^(\d{4})M(\d{2})$/);
-    if (!match) continue;
+  for (const sourceRow of rows) {
+    const { row, period, year, month } = cbcMonthRow(sourceRow, 'EF15M01en');
     if (row.length !== 1 + VALUES_PER_COLUMN * columns.length) {
       throw new Error(`CBC EF15M01en 的列長度 ${row.length} 跟 1 + 2 × ${columns.length} 欄不符，餘額/年增率交錯配對的假設可能已變更。`);
     }
@@ -137,7 +128,7 @@ export const parseMonthlyMonetaryAggregateComponents = (raw: CbcApiResponse): Mo
       // 欄位是 Decimal(14,0)：有小數會被四捨五入，所以先擋下來
       if (!Number.isInteger(amount)) throw new Error(`${field} 餘額「${amount}」有小數，跟以往的整數不同，格式可能已變更。`);
       const yoyChangePercent = parseSourceNumber(row[YOY_OFFSET + VALUES_PER_COLUMN * i], ['-'], `${field} 年增率`);
-      points.push({ year: Number(match[1]), month: Number(match[2]), category, amountMillionNtd: amount, yoyChangePercent });
+      points.push({ year, month, category, amountMillionNtd: amount, yoyChangePercent });
     });
   }
   return points;

@@ -48,6 +48,8 @@ describe('post-deploy compare', () => {
       'v_monthly_usd_exchange_rates',
       'v_monthly_export_orders_by_product',
       'v_monthly_export_orders_by_product_versions',
+      'v_monthly_credit_card_spending_by_income',
+      'v_monthly_credit_card_online_spending',
     ];
     expect(Object.keys(VIEW_KEYS).sort()).toEqual([...Object.values(DATASET_BY_JOB), ...companionViews].sort());
   });

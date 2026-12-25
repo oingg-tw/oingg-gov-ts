@@ -40,9 +40,8 @@ describe('parseMonthlyMonetaryAggregate', () => {
     expect(points).toEqual([]);
   });
 
-  it('skips rows whose period is not YYYYMmm', () => {
-    const points = parseMonthlyMonetaryAggregate(buildResponse([['20260731', '1', '1', '2', '2', '3', '3', '4', '4']]));
-    expect(points).toEqual([]);
+  it('throws on a period that is not YYYYMmm', () => {
+    expect(() => parseMonthlyMonetaryAggregate(buildResponse([['20260731', '1', '1', '2', '2', '3', '3', '4', '4']]))).toThrow(/期間看不懂/);
   });
 
   it('throws when the row length breaks the amount/yoy pairing assumption', () => {
