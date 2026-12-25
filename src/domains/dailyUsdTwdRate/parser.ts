@@ -1,6 +1,7 @@
-import type { CbcApiResponse } from '@/adapters/cbc';
+import { cbcDayRow, type CbcApiResponse } from '@/adapters/cbc';
 import type { DailyUsdTwdRatePoint } from '@/domains/dailyUsdTwdRate/types';
-import { parseSourceNumber } from '@/shared/parseSourceValue';
+import { parseCsv } from '@/shared/parseCsv';
+import { parseSourceNumber, parseYmdDate } from '@/shared/parseSourceValue';
 
 // 三個欄位在 data.structure 裡的顯示名稱（2026-09-21 用真實回應核對過）。同一份表還有「收盤價日平均」
 // （日資料裡整份全是 "-"）跟「遠期信用狀融通利率」兩欄，不取。用名稱比對找欄位索引，不寫死位置。
@@ -35,13 +36,8 @@ export const parseDailyUsdTwdRate = (raw: CbcApiResponse): DailyUsdTwdRatePoint[
   }
 
   const points: DailyUsdTwdRatePoint[] = [];
-  for (const row of rows) {
-    if (!Array.isArray(row)) continue;
-
-    const period = row[0];
-    if (typeof period !== 'string') continue;
-    const match = period.match(/^(\d{4})(\d{2})(\d{2})$/);
-    if (!match) continue;
+  for (const sourceRow of rows) {
+    const { row, period, year, month, day } = cbcDayRow(sourceRow, 'EG51D01en');
 
     const num = (idx: number) => parseSourceNumber(row[idx], ['-'], `CBC EG51D01en ${period} 第 ${idx} 欄`);
     const bankBuyingRate = num(buyingIdx);
@@ -50,7 +46,7 @@ export const parseDailyUsdTwdRate = (raw: CbcApiResponse): DailyUsdTwdRatePoint[
     if (bankBuyingRate === null && bankSellingRate === null && interbankClosingRate === null) continue; // 三欄全缺才跳過
 
     points.push({
-      tradeDate: new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))),
+      tradeDate: new Date(Date.UTC(year, month - 1, day)),
       bankBuyingRate,
       bankSellingRate,
       interbankClosingRate,
@@ -58,4 +54,40 @@ export const parseDailyUsdTwdRate = (raw: CbcApiResponse): DailyUsdTwdRatePoint[
   }
 
   return points;
+};
+
+export interface UsdTwdClosing {
+  tradeDate: Date;
+  interbankClosingRate: number;
+}
+
+// 央行每日更新的收盤匯率檔。2026-12-26 用真實檔案核對過：兩欄，2008-01-02 起由舊到新，沒有缺值。
+export const parseUsdTwdClosingFile = (csv: string): UsdTwdClosing[] => {
+  const [head, ...rows] = parseCsv(csv);
+  if (head?.join(',') !== '日期,NTD/USD' || rows.length === 0) throw new Error('央行每日收盤匯率檔的表頭跟預期不符或沒有資料，格式可能已變更。');
+  return rows.map(([date, rate]) => {
+    const tradeDate = parseYmdDate(date, '央行每日收盤匯率 日期');
+    if (!tradeDate) throw new Error('央行每日收盤匯率有一列沒有日期，格式可能已變更。');
+    return { tradeDate, interbankClosingRate: parseSourceNumber(rate, [], `央行每日收盤匯率 ${date}`)! };
+  });
+};
+
+/**
+ * 統計資料庫（EG51D01en）為主，每日檔只補比它新的交易日；銀行買賣匯先是 null，統計資料庫下個月補到時會覆寫。
+ * 兩邊都有的最近一個交易日，收盤價要相同才補：不同代表其中一邊的欄位或單位變了。更早的日子不比，有 3 天本來就不同
+ * （2008-09-05、2013-08-22、2021-12-15），以統計資料庫為準。
+ */
+export const addNewerClosings = (points: DailyUsdTwdRatePoint[], closings: UsdTwdClosing[]): DailyUsdTwdRatePoint[] => {
+  const fileRates = new Map(closings.map((c) => [c.tradeDate.getTime(), c.interbankClosingRate]));
+  const latestDay = Math.max(...points.map((p) => p.tradeDate.getTime()));
+  const overlap = points
+    .filter((p) => p.interbankClosingRate !== null && fileRates.has(p.tradeDate.getTime()))
+    .reduce<DailyUsdTwdRatePoint | undefined>((a, b) => (a && a.tradeDate > b.tradeDate ? a : b), undefined);
+  if (!overlap || fileRates.get(overlap.tradeDate.getTime()) !== overlap.interbankClosingRate) {
+    throw new Error(`央行每日收盤匯率檔跟統計資料庫在 ${overlap?.tradeDate.toISOString().slice(0, 10) ?? '（沒有重疊的日子）'} 對不上，不補新的交易日。`);
+  }
+  const newer = closings
+    .filter((c) => c.tradeDate.getTime() > latestDay)
+    .map((c) => ({ ...c, bankBuyingRate: null, bankSellingRate: null }));
+  return [...points, ...newer];
 };

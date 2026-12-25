@@ -32,14 +32,8 @@ describe('parseMonthlyFiveMajorBankRate', () => {
     expect(points.map((p) => p.month)).toEqual([8]);
   });
 
-  it('skips a period string that is not YYYYMnn', () => {
-    const points = parseMonthlyFiveMajorBankRate(
-      build(DEFAULT_COLUMNS, [
-        ['2026Q3', '1.23', '1.70', '3.265'],
-        ['2026M08', '1.23', '1.70', '3.265'],
-      ])
-    );
-    expect(points.map((p) => p.month)).toEqual([8]);
+  it('throws on a period string that is not YYYYMnn', () => {
+    expect(() => parseMonthlyFiveMajorBankRate(build(DEFAULT_COLUMNS, [['2026Q3', '1.23', '1.70', '3.265']]))).toThrow(/期間看不懂/);
   });
 
   it('throws when a column is renamed or dropped', () => {

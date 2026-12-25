@@ -1,4 +1,4 @@
-import type { CbcApiResponse } from '@/adapters/cbc';
+import { cbcMonthRow, type CbcApiResponse } from '@/adapters/cbc';
 import type { MonthlyFiveMajorBankRatePoint } from '@/domains/monthlyFiveMajorBankRate/types';
 import { parseSourceNumber } from '@/shared/parseSourceValue';
 
@@ -33,13 +33,8 @@ export const parseMonthlyFiveMajorBankRate = (raw: CbcApiResponse): MonthlyFiveM
   }
 
   const points: MonthlyFiveMajorBankRatePoint[] = [];
-  for (const row of rows) {
-    if (!Array.isArray(row)) continue;
-
-    const period = row[0];
-    if (typeof period !== 'string') continue;
-    const match = period.match(/^(\d{4})M(\d{2})$/);
-    if (!match) continue; // 格式不符預期的期間，跳過而不是猜
+  for (const sourceRow of rows) {
+    const { row, period, year, month } = cbcMonthRow(sourceRow, 'EG2BM01en');
 
     // 三欄一起取：缺任一欄就整列跳過，不存半列。存半列會讓下游拿到「有一年期定存但沒有基準放款」
     // 這種看不出是缺值還是真的沒有的列。
@@ -53,7 +48,7 @@ export const parseMonthlyFiveMajorBankRate = (raw: CbcApiResponse): MonthlyFiveM
     }
     if (!usable) continue;
 
-    points.push({ year: Number(match[1]), month: Number(match[2]), ...values });
+    points.push({ year, month, ...values });
   }
 
   return points;

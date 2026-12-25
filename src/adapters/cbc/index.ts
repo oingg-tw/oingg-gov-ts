@@ -36,6 +36,19 @@ export const fetchCbcItem = async (itemCode: string): Promise<CbcApiResponse> =>
   return JSON.parse(response.body.toString('utf8')) as CbcApiResponse;
 };
 
+// 每列第一格是期間。列的形狀或期間看不懂就丟錯：跳過的話，央行哪天改期間寫法，資料會安靜地少列（2026-12-26 以前是跳過）。
+const MONTH_PERIOD = /^(\d{4})M(\d{2})$/;
+const DAY_PERIOD = /^(\d{4})(\d{2})(\d{2})$/;
+const periodOf = (pattern: RegExp) => (raw: unknown, itemCode: string) => {
+  const row: unknown[] = Array.isArray(raw) ? raw : [];
+  const period = typeof row[0] === 'string' ? row[0] : '';
+  const match = pattern.exec(period);
+  if (!match) throw new Error(`CBC ${itemCode} 有一列的期間看不懂：「${JSON.stringify(raw)?.slice(0, 60)}」，格式可能已變更。`);
+  return { row, period, year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) };
+};
+export const cbcMonthRow = periodOf(MONTH_PERIOD);
+export const cbcDayRow = periodOf(DAY_PERIOD);
+
 // 一欄一個 category 的央行利率表（資本市場利率 EG43M01en、貨幣市場利率 EG41M01en）轉成長表：一個（月, category）一列，
 // "-" 是沒有值，不存列。欄名對照表要跟來源完全一致，多一欄或少一欄都丟錯：多出來的不知道是什麼不能亂存，少了代表表格改版。
 export const parseCbcRateTable = <C extends string>(
@@ -59,18 +72,14 @@ export const parseCbcRateTable = <C extends string>(
   if (!Array.isArray(rows)) throw new Error(`CBC ${itemCode} 回應缺少 data.dataSets，格式可能已變更。`);
 
   const points: { year: number; month: number; category: C; rate: number }[] = [];
-  for (const row of rows) {
-    if (!Array.isArray(row)) continue;
-    const period = row[0];
-    if (typeof period !== 'string') continue;
-    const match = period.match(/^(\d{4})M(\d{2})$/);
-    if (!match) continue; // 同各 CBC parser：不是月資料的期間不收
+  for (const sourceRow of rows) {
+    const { row, period, year, month } = cbcMonthRow(sourceRow, itemCode);
     if (row.length !== 1 + columns.length) {
       throw new Error(`CBC ${itemCode} ${period} 有 ${row.length - 1} 個值，跟 ${columns.length} 欄不符，格式可能已變更。`);
     }
     categories.forEach((category, i) => {
       const rate = parseSourceNumber(row[i + 1], ['-'], `CBC ${itemCode} ${period} ${columns[i]?.data}`);
-      if (rate !== null) points.push({ year: Number(match[1]), month: Number(match[2]), category, rate });
+      if (rate !== null) points.push({ year, month, category, rate });
     });
   }
   return points;

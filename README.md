@@ -8,8 +8,8 @@ limited to any one agency — any Taiwan government data source is fair game,
 and so are official statistics agencies abroad — except sources that have their own
 service: TWSE, TPEx, MOPS, TDCC and TAIFEX (oingg-taifex-ts since 2026-12-26).
 
-34 ingest domains are live, all of them scheduled, drawing on 16 sources
-(CBC, DGBAS, NDC, SITCA, JCIC, the FSC Banking Bureau, the MOEA, the Financial Ombudsman Institution, the Bureau of Labor Funds, the Ministry of the Interior, plus BEA, the Federal Reserve, the
+35 ingest domains are live, all of them scheduled, drawing on 17 sources
+(CBC, DGBAS, NDC, SITCA, JCIC, the FSC Banking Bureau, the MOEA, the Financial Ombudsman Institution, the Bureau of Labor Funds, the Ministry of the Interior, the National Credit Card Center, plus BEA, the Federal Reserve, the
 US Treasury and the EIA for US series, the ECB for euro-area ones and the BIS for exchange rates; two US
 series came from FRED until 2026-12-21). Interactive docs at
 `/api-docs`. New domains get added one at a time, from whichever agency has
@@ -59,7 +59,7 @@ src/
     swagger/              # OpenAPI registry (zod-to-openapi); each route.ts registers its own path
     gcs/                  # object storage for the bronze layer
     cbc/                  # fetchCbcItem(itemCode) — the one place that talks to the CBC API
-    openData/             # fetchOpenDataCsv(url) — fixed-URL CSVs registered on data.gov.tw (JCIC, CBC posted rates, MOEA, PMI, the ombudsman, labor funds, the interior ministry, also the US Treasury; sitca re-exports it)
+    openData/             # fetchOpenDataCsv(url) — fixed-URL CSVs registered on data.gov.tw (JCIC, CBC posted rates, MOEA, PMI, the ombudsman, labor funds, the interior ministry, credit card spending, also the US Treasury; sitca re-exports it)
     <agency>/             # one folder per external data source: dgbas, ndc, sitca, bea, fed, ecb, bis, eia
     moi/                  # MOI_STATISTICS_URL and parseMoiMonthlyRows(csv, header) — the interior ministry's statistics query site
   shared/

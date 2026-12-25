@@ -38,18 +38,16 @@ describe('parseCbcPolicyRate', () => {
     expect(points).toEqual([]);
   });
 
-  it('skips rows with a period that is not YYYYMMDD', () => {
-    const points = parseCbcPolicyRate(buildResponse([['2024M03', '4.250', '9.999', '2.000', '2.375']]));
-    expect(points).toEqual([]);
+  it('throws on a period that is not YYYYMMDD', () => {
+    expect(() => parseCbcPolicyRate(buildResponse([['2024M03', '4.250', '9.999', '2.000', '2.375']]))).toThrow(/期間看不懂/);
   });
 
   it('throws when a rate is neither a number nor the "-" missing marker', () => {
     expect(() => parseCbcPolicyRate(buildResponse([['20240322', 'N/A', '9.999', '2.000', '2.375']]))).toThrow(/無法解析的數字「N\/A」/);
   });
 
-  it('skips non-array rows without throwing', () => {
-    const points = parseCbcPolicyRate(buildResponse([null, undefined, 'not-a-row']));
-    expect(points).toEqual([]);
+  it('throws on a row that is not an array', () => {
+    for (const row of [null, undefined, 'not-a-row']) expect(() => parseCbcPolicyRate(buildResponse([row]))).toThrow(/期間看不懂/);
   });
 
   it('parses multiple rows, preserving order', () => {

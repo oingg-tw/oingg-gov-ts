@@ -1,4 +1,4 @@
-import type { CbcApiResponse } from '@/adapters/cbc';
+import { cbcDayRow, type CbcApiResponse } from '@/adapters/cbc';
 import type { CbcPolicyRatePoint } from '@/domains/cbcPolicyRate/types';
 import { parseSourceNumber, parseYmdDate } from '@/shared/parseSourceValue';
 
@@ -39,14 +39,8 @@ export const parseCbcPolicyRate = (raw: CbcApiResponse): CbcPolicyRatePoint[] =>
   }
 
   const points: CbcPolicyRatePoint[] = [];
-  for (const row of rows) {
-    if (!Array.isArray(row)) continue;
-
-    const period = row[0];
-    if (typeof period !== 'string') continue;
-
-    const match = period.match(/^(\d{4})(\d{2})(\d{2})$/);
-    if (!match) continue;
+  for (const sourceRow of rows) {
+    const { row, period, year, month, day } = cbcDayRow(sourceRow, 'EG28D01en');
 
     const toNumber = (idx: number) => parseSourceNumber(row[idx], ['-'], `CBC EG28D01en ${period} 第 ${idx} 欄`);
     const discountRate = toNumber(discountIdx);
@@ -55,7 +49,7 @@ export const parseCbcPolicyRate = (raw: CbcApiResponse): CbcPolicyRatePoint[] =>
     if (discountRate === null || collateralAccommodationRate === null || unsecuredAccommodationRate === null) continue;
 
     points.push({
-      effectiveDate: new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))),
+      effectiveDate: new Date(Date.UTC(year, month - 1, day)),
       discountRate,
       collateralAccommodationRate,
       unsecuredAccommodationRate,
