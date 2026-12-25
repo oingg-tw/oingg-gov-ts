@@ -46,6 +46,8 @@ describe('post-deploy compare', () => {
       'v_monthly_monetary_aggregate_components',
       'v_monthly_business_cycle_components',
       'v_monthly_usd_exchange_rates',
+      'v_monthly_export_orders_by_product',
+      'v_monthly_export_orders_by_product_versions',
     ];
     expect(Object.keys(VIEW_KEYS).sort()).toEqual([...Object.values(DATASET_BY_JOB), ...companionViews].sort());
   });

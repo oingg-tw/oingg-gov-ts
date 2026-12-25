@@ -532,6 +532,25 @@ model MonthlyExportOrder {
   @@schema("public")
 }
 
+/// 經濟部統計處「外銷訂單」分產品別金額（11 類，一類一個檔），跟總額同一支匯入，1984-01 起。
+/// 只增不改：來源修正時多一列，最新值是 first_seen_at 最大的那列。
+model MonthlyExportOrderByProductVersion {
+  year  Int // 西元年
+  month Int // 1-12
+
+  productCode      String   @map("product_code") // 經濟部的兩碼貨品代碼
+  productName      String   @map("product_name")
+  amountMillionUsd Int?     @map("amount_million_usd") // 百萬美元；null 是經濟部還沒單獨編這一類
+  firstSeenAt  DateTime @map("first_seen_at") @db.Timestamptz(3) // 第一次抓到這個值的時間，不是公布日
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, productCode, firstSeenAt])
+  @@map("monthly_export_order_by_product_version")
+  @@schema("public")
+}
+
 /// 新台幣實質有效匯率指數（國際清算銀行 WS_EER，64 個經濟體），由 /api/ingest/monthly-exchange-rate 匯入，1994-01 起。
 model MonthlyEffectiveExchangeRate {
   year  Int // 西元年
