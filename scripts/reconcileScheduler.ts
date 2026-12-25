@@ -1,7 +1,7 @@
 /**
  * 讀 scheduler.config.ts 這份「意圖排程表」，跟 Cloud Scheduler 上實際的狀態 diff。
- * 預設唯讀（只印報告），加 `--apply` 才會真的動手套用 schedule/timeZone/uri/attemptDeadline
- * 不符的 job，或建立設定裡有、但 Cloud Scheduler 上還沒有的 job。
+ * 預設唯讀（只印報告），加 `--apply` 才會真的動手套用 schedule/timeZone/uri/attemptDeadline/
+ * 重試設定不符的 job，或建立設定裡有、但 Cloud Scheduler 上還沒有的 job。
  *
  * 抄自 oingg-twse-ts/scripts/reconcileScheduler.ts，差異：
  * - 多比對/套用 attemptDeadline（全部 job 用同一個 defaults.attemptDeadline）
@@ -23,6 +23,7 @@ interface ActualJob {
   timeZone: string;
   uri: string;
   attemptDeadline: string;
+  retry: string;
 }
 
 // Windows 上 `gcloud` 是 `gcloud.cmd`（batch 檔案包裝），execFileSync 一定要 `shell: true` 才找得到
@@ -32,6 +33,10 @@ function runGcloud(args: string[]): string {
   const quotedArgs = args.map((arg) => (arg.includes(' ') ? `"${arg}"` : arg));
   return execFileSync('gcloud', quotedArgs, { encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024, shell: true });
 }
+
+// 重試設定比成一個字串，例如「3 次，600s～600s」
+const formatRetry = (count: number | undefined, min: string | undefined, max: string | undefined): string => `${count ?? 0} 次，${min ?? '?'}～${max ?? '?'}`;
+const EXPECTED_RETRY = formatRetry(schedulerConfig.defaults.maxRetryAttempts, schedulerConfig.defaults.minBackoff, schedulerConfig.defaults.maxBackoff);
 
 function listActualJobs(): Map<string, ActualJob> {
   let output: string;
@@ -57,6 +62,7 @@ function listActualJobs(): Map<string, ActualJob> {
     timeZone: string;
     attemptDeadline?: string;
     httpTarget?: { uri?: string };
+    retryConfig?: { retryCount?: number; minBackoffDuration?: string; maxBackoffDuration?: string };
   }>;
   const byName = new Map<string, ActualJob>();
   for (const job of raw) {
@@ -67,6 +73,7 @@ function listActualJobs(): Map<string, ActualJob> {
       timeZone: job.timeZone,
       uri: job.httpTarget?.uri ?? '',
       attemptDeadline: job.attemptDeadline ?? '',
+      retry: formatRetry(job.retryConfig?.retryCount, job.retryConfig?.minBackoffDuration, job.retryConfig?.maxBackoffDuration),
     });
   }
   return byName;
@@ -197,7 +204,8 @@ function main() {
       existing.schedule !== job.schedule ||
       existing.timeZone !== schedulerConfig.defaults.timeZone ||
       existing.uri !== expectedUri ||
-      existing.attemptDeadline !== schedulerConfig.defaults.attemptDeadline
+      existing.attemptDeadline !== schedulerConfig.defaults.attemptDeadline ||
+      existing.retry !== EXPECTED_RETRY
     ) {
       toUpdate.push(job);
       continue;
@@ -228,6 +236,7 @@ function main() {
       if (existing.attemptDeadline !== schedulerConfig.defaults.attemptDeadline) {
         console.log(`      attemptDeadline: ${existing.attemptDeadline || '(default)'}  ->  ${schedulerConfig.defaults.attemptDeadline}`);
       }
+      if (existing.retry !== EXPECTED_RETRY) console.log(`      重試: ${existing.retry}  ->  ${EXPECTED_RETRY}`);
     }
   }
 

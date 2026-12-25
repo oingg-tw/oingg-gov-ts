@@ -12,8 +12,8 @@ export interface OpenDataCsv {
   lastModified: Date | null;
 }
 
-export const fetchOpenDataCsv = async (url: string): Promise<OpenDataCsv> => {
-  const response = await fetchUpstream(url, 'csv', { headers: { 'User-Agent': OUTBOUND_USER_AGENT } });
+export const fetchOpenDataCsv = async (url: string, headers: Record<string, string> = {}): Promise<OpenDataCsv> => {
+  const response = await fetchUpstream(url, 'csv', { headers: { 'User-Agent': OUTBOUND_USER_AGENT, ...headers } });
   if (!response.ok) {
     throw new Error(`開放資料 CSV 下載失敗：HTTP ${response.status}（url=${url}）`);
   }

@@ -125,7 +125,7 @@ describe('ingestRateLimit', () => {
     ingestRateLimit(buildReq(url), tooSoon, () => {});
     expect(tooSoon.statusCode).toBe(429); // 異常狂打仍被擋
 
-    vi.advanceTimersByTime(30_000); // Scheduler minBackoff
+    vi.advanceTimersByTime(FAILURE_COOLDOWN_MS); // 遠短於 Scheduler minBackoff，重試一定過得去
     let retryNextCalled = false;
     ingestRateLimit(buildReq(url), buildRes(), () => {
       retryNextCalled = true;

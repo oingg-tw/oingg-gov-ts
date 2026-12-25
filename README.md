@@ -208,11 +208,12 @@ Four policies; the three that email use the project's email channel:
 - `scripts/alert-policy-scheduler-attempt-failures.json` — `gov-ts scheduler job failed
   all 4 attempts`. It counts failed attempts per `job_id` in the `scheduler_attempts`
   log metric (any status but 200, no response included). It fires when more than 3 fall
-  within 30 minutes: the first attempt and all 3 retries.
-  - The threshold is `maxRetryAttempts` in `scripts/scheduler.config.ts`, so change
-    both together.
-  - The window covers a run whose four attempts all time out, about 12.5 minutes from
-    the first `AttemptFinished` to the last.
+  within 60 minutes: the first attempt and all 3 retries, 10 minutes apart.
+  - The threshold is `maxRetryAttempts` in `scripts/scheduler.config.ts` and the window
+    follows its backoff, so change them together.
+  - The window covers a run whose four attempts all time out, about 39 minutes from the
+    first `AttemptFinished` to the last. It was 30 minutes until 2026-12-26, when every
+    backend moved to retries 10 minutes apart.
   - It was a per-attempt log-match alert from 2026-11-09 until 2026-12-08.
 - `scripts/alert-policy-ingest-failures.json` — `gov-ts ingest 5xx (console only, no
   email)`, the Cloud Run 5xx count by revision and status code.
@@ -421,8 +422,11 @@ The jobs run one a minute from 03:02 to 03:35, so they share a warm instance in 
 rather than in parallel. The small files are fetched every morning except Sunday, the slower
 sources weekly (Tuesday or Thursday) or monthly; the reasons are in
 `scripts/scheduler.config.ts`. Funds run at 22:02 and 22:03. The TAIFEX position files hold
-only the latest trading day and change at about 19:00, so the three TAIFEX jobs run twice, at
-22:26–22:28 and 03:26–03:28; if both runs fail, repeat them by hand before the next change.
+only the latest trading day, so the three TAIFEX jobs run twice, at 22:26–22:28 and
+03:26–03:28; if both runs fail, repeat them by hand before the next change. Since 2026-12-26
+they read TAIFEX's OpenAPI, whose file was seen changing at 06:36 the next morning (one
+sample; `ingestion_runs.source_last_modified` keeps the record). A failed job retries every
+10 minutes, up to 3 times.
 
 Most runs write nothing: the write is an upsert that touches only new keys and rows whose
 values changed (`src/shared/upsertRows.ts`). The heaviest of them is the weekly building
@@ -430,9 +434,9 @@ permits (132,000 rows a run from six requests), then the daily CPI (all 81 items
 48,000 rows); both are more than the ~30,000 rows of the 2026-09-25 test above. Their peak
 memory has not been measured.
 
-`concurrency` is still Cloud Run's default of 80. In practice it is always 1 — jobs are
-minutes apart and each ingest route holds a per-dataset in-flight lock — but that is
-circumstance, not a guarantee. Setting it to 1 explicitly would be the prerequisite for
+`concurrency` is still Cloud Run's default of 80. In practice it is nearly always 1 — jobs are
+minutes apart and each ingest route holds a per-dataset in-flight lock, though a retry can
+overlap another job — but that is circumstance, not a guarantee. Setting it to 1 explicitly would be the prerequisite for
 tuning the pg pool size, which is currently not worth doing (see
 `src/shared/createManyChunked.ts`).
 
@@ -456,6 +460,7 @@ tuning the pg pool size, which is currently not worth doing (see
 
 | 事項 | 狀態 | 下一步 | 日期 | 等誰 | 治理頁 |
 |---|---|---|---|---|---|
+| 期交所移交 oingg-taifex-ts（使用者 2026-12-26 定，分工同證交所、櫃買） | gov 暫時照抓三支（官方 OpenAPI）；gov 不再新收期交所的資料 | 它在正式站接手、資料對過、讀者換過去後，gov 停三支排程，拿掉程式、view 和表 | 沒排 | oingg-taifex-ts | — |
 | 各後台正式資料庫每天醒幾分鐘，比改善前後 | 五個後台改之前的數字 12-22 都量好了 | 數據中台三項改動上 PRD、滿一個平日加一個週六後重量，回報使用者 | 沒排 | 數據中台 | — |
 | ECB 回 504 時那筆匯入的 `raw_objects` | PRD 還沒碰到 | 碰到時看 `ingestion_runs` 有沒有記到失敗回應的檔 | 事件發生時 | 上游 | — |
 | 真的殖利率曲線（櫃買的指標公債殖利率） | 央行 EG43M01en 除了十年期以外都是稀疏的發行利率，網站不畫曲線 | 網頁前端要去問櫃買，等它們決定要不要 gov 收 | 沒排 | 網頁前端、櫃買 | — |
