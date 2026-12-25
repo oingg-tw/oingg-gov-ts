@@ -591,52 +591,52 @@
     {
       "export_view": "v_daily_futures_institutional_positions",
       "source_agency": "臺灣期貨交易所",
-      "source_url": "https://www.taifex.com.tw/data_gov/taifex_open_data.asp?data_name=MarketDataOfMajorInstitutionalTradersDetailsOfFuturesContractsBytheDate",
+      "source_url": "https://openapi.taifex.com.tw/v1/MarketDataOfMajorInstitutionalTradersDetailsOfFuturesContractsBytheDate",
       "source_name": "期貨市場三大法人-區分各期貨契約-依日期（檔案本身沒有表名，用平臺登記名）",
       "platform_dataset_id": "11596",
       "platform_title": "期貨市場三大法人-區分各期貨契約-依日期",
       "platform_publisher": "金融監督管理委員會證券期貨局",
       "platform_links_to": {
-        "download": "www.taifex.com.tw（同 source_url）",
+        "download": "www.taifex.com.tw/data_gov/taifex_open_data.asp?data_name=MarketDataOfMajorInstitutionalTradersDetailsOfFuturesContractsBytheDate（2026-12-25 起有真人驗證）；登記備註列了 openapi.taifex.com.tw",
         "related": null
       },
-      "same_url_as_platform": true,
+      "same_url_as_platform": false,
       "registration_issues": [],
-      "notes": "檔案只有最新一個交易日，2026-12-22 起累積。"
+      "notes": "2026-12-26 起改抓登記備註列的官方 OpenAPI，內容相同。檔案只有最新一個交易日，2026-12-22 起累積。"
     },
     {
       "export_view": "v_daily_futures_large_trader_positions",
       "source_agency": "臺灣期貨交易所",
-      "source_url": "https://www.taifex.com.tw/data_gov/taifex_open_data.asp?data_name=OpenInterestOfLargeTradersFutures",
+      "source_url": "https://openapi.taifex.com.tw/v1/OpenInterestOfLargeTradersFutures",
       "source_name": "期貨大額交易人未沖銷部位資料（檔案本身沒有表名，用平臺登記名）",
       "platform_dataset_id": "11337",
       "platform_title": "期貨大額交易人未沖銷部位資料",
       "platform_publisher": "金融監督管理委員會證券期貨局",
       "platform_links_to": {
-        "download": "www.taifex.com.tw（同 source_url）",
+        "download": "www.taifex.com.tw/data_gov/taifex_open_data.asp?data_name=OpenInterestOfLargeTradersFutures（2026-12-25 起有真人驗證）；登記備註列了 openapi.taifex.com.tw",
         "related": null
       },
-      "same_url_as_platform": true,
+      "same_url_as_platform": false,
       "registration_issues": [
         "平臺寫每 1 月更新，實際每個交易日換檔。"
       ],
-      "notes": "檔案只有最新一個交易日，2026-12-22 起累積。檔案裡臺股期貨的契約名稱寫「TX+MTX/4」，期交所網頁寫「TX+MTX/4+TMF/20」，數字相同，以網頁為準。"
+      "notes": "2026-12-26 起改抓登記備註列的官方 OpenAPI，內容相同。檔案只有最新一個交易日，2026-12-22 起累積。檔案裡臺股期貨的契約名稱寫「TX+MTX/4」，期交所網頁寫「TX+MTX/4+TMF/20」，數字相同，以網頁為準。"
     },
     {
       "export_view": "v_daily_taiex_option_put_call_ratios",
       "source_agency": "臺灣期貨交易所",
-      "source_url": "https://www.taifex.com.tw/data_gov/taifex_open_data.asp?data_name=PutCallRatio",
+      "source_url": "https://openapi.taifex.com.tw/v1/PutCallRatio",
       "source_name": "臺指選擇權Put/Call比（檔案本身沒有表名，用平臺登記名）",
       "platform_dataset_id": "11322",
       "platform_title": "臺指選擇權Put/Call比",
       "platform_publisher": "金融監督管理委員會證券期貨局",
       "platform_links_to": {
-        "download": "www.taifex.com.tw（同 source_url）",
+        "download": "www.taifex.com.tw/data_gov/taifex_open_data.asp?data_name=PutCallRatio（2026-12-25 起有真人驗證）；登記備註列了 openapi.taifex.com.tw",
         "related": null
       },
-      "same_url_as_platform": true,
+      "same_url_as_platform": false,
       "registration_issues": [],
-      "notes": "檔案是最近約一個月，2026-11-23 起累積。"
+      "notes": "2026-12-26 起改抓登記備註列的官方 OpenAPI，內容相同。檔案是最近約一個月，2026-11-23 起累積。"
     },
     {
       "export_view": "v_quarterly_insurer_disputes",

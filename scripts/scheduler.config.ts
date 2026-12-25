@@ -31,10 +31,11 @@ export const schedulerConfig = {
   taskSecretName: 'gov-task-secret', // 跟 cloudbuild.yaml --set-secrets 用的同一個 Secret Manager secret
   defaults: {
     timeZone: 'Asia/Taipei',
-    // 告警「4 次都失敗才寄」的門檻就是這個數（scripts/alert-policy-scheduler-attempt-failures.json 的 thresholdValue），改了要一起改
+    // 失敗後每 10 分鐘重試一次、最多 3 次，各後台同一套（使用者 2026-12-26 定，oingg-admin-vue docs/排程重試規則.md）：等待時程式沒開，不花錢。
+    // 次數和間隔跟告警「4 次都失敗才寄」綁在一起（scripts/alert-policy-scheduler-attempt-failures.json 的 thresholdValue、alignmentPeriod），改了要一起改
     maxRetryAttempts: 3,
-    minBackoff: '30s',
-    maxBackoff: '120s',
+    minBackoff: '600s',
+    maxBackoff: '600s',
     attemptDeadline: '180s',
   },
   jobs: [
@@ -97,8 +98,9 @@ export const schedulerConfig = {
     { name: 'monthly-exchange-rate-weekly', path: '/api/ingest/monthly-exchange-rate', schedule: '25 3 * * 2' },
     { name: 'daily-wti-crude-oil-price-weekly', path: '/api/ingest/daily-wti-crude-oil-price', schedule: '23 3 * * 4' },
     // 期交所、評議中心、勞退基金（使用者 2026-12-23 決定收）。期交所的部位檔只有最新一個交易日，漏一天就少一天，所以一天抓兩次
-    // （使用者 2026-12-24 決定）：檔案約 19:00 換成當天的（2026-12-23 量到 18:59～19:09，只量過一天），22 點那次抓當天的，隔天清晨再抓一次。
-    // 不能只留 22 點：哪天晚公布，那次會抓到前一天的檔卻照樣成功，當天的就漏了。兩次都失敗的話，要在下一次換檔（約 19:00）前手動補跑。
+    // （使用者 2026-12-24 決定）。2026-12-26 改抓官方 OpenAPI，看到的檔是隔天 06:36 換的（只看過一次），所以兩次抓到的多半是同一份、都是前一個交易日。
+    // 換檔時間看 export.ingestion_runs.source_last_modified，量幾天再決定要不要移到早上。兩次都失敗的話，要在下一次換檔前手動補跑。
+    // 使用者 2026-12-26 定：期交所歸 oingg-taifex-ts，它在正式站接手後，這三支連同程式從 gov 拿掉。
     // 評議中心每季、勞動部每月 1 日前後更新，一週抓一次。
     { name: 'daily-futures-institutional-position-daily', path: '/api/ingest/daily-futures-institutional-position', schedule: '26 3,22 * * 1-6' },
     { name: 'daily-futures-large-trader-position-daily', path: '/api/ingest/daily-futures-large-trader-position', schedule: '27 3,22 * * 1-6' },

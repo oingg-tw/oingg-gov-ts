@@ -16,7 +16,7 @@ import { Request, Response, NextFunction } from 'ultimate-express';
  * 2026-10-22 修正（us-policy-rate 10-21：FRED 暫時故障 502，Scheduler 30 秒後的第一次重試撞上
  * 自己的 60 秒冷卻變 429，白白浪費一次重試）；sitca/twse/tpex/business 互相 review 後的版本：
  * - 冷卻分兩種：成功後 60 秒；失敗後只有 FAILURE_COOLDOWN_MS。失敗的冷卻**必須短於
- *   scripts/scheduler.config.ts 的 minBackoff（30s）**，重試才過得去；但不能是 0，否則快速失敗的
+ *   scripts/scheduler.config.ts 的 minBackoff（600s）**，重試才過得去；但不能是 0，否則快速失敗的
  *   端點會被異常狂打、每次都真的去打上游（這層存在的理由，見上）。
  * - key 用 baseUrl + path，不含 query string：帶不同 query 不能繞過限流，網址裡有什麼也不會寫進
  *   下面的 log（requireTaskSecret 已改成只收 header，這裡仍不記 query 當作保險）。
@@ -34,7 +34,7 @@ import { Request, Response, NextFunction } from 'ultimate-express';
 const IN_FLIGHT_PATHS = new Set<string>();
 const BLOCKED_UNTIL = new Map<string, number>();
 const SUCCESS_COOLDOWN_MS = 60_000;
-export const FAILURE_COOLDOWN_MS = 10_000; // 必須 < Scheduler minBackoff（30s），見上；有測試比對
+export const FAILURE_COOLDOWN_MS = 10_000; // 必須 < Scheduler minBackoff（600s），見上；有測試比對
 const MAX_IN_FLIGHT_MS = 3_600_000; // = Cloud Run --timeout=3600（cloudbuild.yaml）
 
 export const ingestRateLimit = (req: Request, res: Response, next: NextFunction) => {
