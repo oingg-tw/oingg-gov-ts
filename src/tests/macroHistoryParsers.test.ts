@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { parseDailyUsTreasuryYield10y } from '@/domains/dailyUsTreasuryYield10y/parser';
 import { parseDailyWtiCrudeOilPrice } from '@/domains/dailyWtiCrudeOilPrice/parser';
 import { parseMonthlyEffectiveExchangeRate, parseMonthlyUsdExchangeRate } from '@/domains/monthlyExchangeRate/parser';
-import { parseMonthlyExportOrder } from '@/domains/monthlyExportOrder/parser';
+import { newVersions, parseMonthlyExportOrder, parseMonthlyExportOrderByProduct } from '@/domains/monthlyExportOrder/parser';
 import { parseMonthlyPurchasingManagersIndex } from '@/domains/monthlyPurchasingManagersIndex/parser';
 
 // 都是 2026-12-22 真實檔案的列
@@ -30,6 +30,30 @@ describe('parseMonthlyExportOrder', () => {
   });
   it('rejects a changed unit', () => {
     expect(() => parseMonthlyExportOrder(`${HEADER}\n外銷訂單金額,07301,2627,千美元,1056,新臺幣億元`)).toThrow('單位');
+  });
+});
+
+// 2026-12-26 真實檔案的列
+describe('parseMonthlyExportOrderByProduct', () => {
+  const HEADER = '統計項目,貨品別,資料期(民國年),統計值(金額),計量單位';
+  const parse = (row: string) => parseMonthlyExportOrderByProduct(`${HEADER}\n${row}`, '11', '電子產品');
+  it('reads a month', () => {
+    expect(parse('外銷訂單金額_美元,電子產品,07301,300,百萬美元')).toEqual([{ year: 1984, month: 1, productCode: '11', productName: '電子產品', amountMillionUsd: 300 }]);
+  });
+  it('stores 0 as null: the category was not compiled yet', () => {
+    expect(parseMonthlyExportOrderByProduct(`${HEADER}\n外銷訂單金額_美元,礦產品,10303,0,百萬美元`, '20', '礦產品')[0]!.amountMillionUsd).toBeNull();
+  });
+  it('rejects another category, a changed unit, a bad period and a missing amount', () => {
+    expect(() => parse('外銷訂單金額_美元,機械,07301,300,百萬美元')).toThrow('貨品別');
+    expect(() => parse('外銷訂單金額_美元,電子產品,07301,300,千美元')).toThrow('單位');
+    expect(() => parse('外銷訂單金額_美元,電子產品,07313,300,百萬美元')).toThrow('資料期');
+    expect(() => parse('外銷訂單金額_美元,電子產品,07301,-,百萬美元')).toThrow('無法解析的數字');
+  });
+  it('adds a version only for a new month or a value that differs from the latest one', () => {
+    const p = (month: number, amountMillionUsd: number | null) => ({ year: 2026, month, productCode: '11', amountMillionUsd });
+    expect(newVersions([p(10, 1), p(10, 2), p(9, 5)], [p(9, 5), p(10, 2), p(11, 7)])).toEqual([p(11, 7)]);
+    expect(newVersions([p(10, 1), p(10, 2)], [p(10, 1)])).toEqual([p(10, 1)]);
+    expect(newVersions([p(10, null)], [p(10, null), p(9, null)])).toEqual([p(9, null)]);
   });
 });
 

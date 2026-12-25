@@ -33,6 +33,8 @@ export const VIEW_KEYS: Record<string, { period?: string[]; key?: string[] }> = 
   v_monthly_cpis: { period: ['year_month'], key: ['category'] },
   v_monthly_effective_exchange_rates: { period: ['year_month'] },
   v_monthly_export_orders: { period: ['year_month'] },
+  v_monthly_export_orders_by_product: { period: ['year_month'], key: ['product_code'] },
+  v_monthly_export_orders_by_product_versions: { period: ['year_month'], key: ['product_code', 'first_seen_at'] },
   v_monthly_five_major_bank_new_loans: { period: ['year_month'], key: ['loan_type'] },
   v_monthly_five_major_bank_rates: { period: ['year_month'] },
   v_monthly_gov_bond_yields_10y: { period: ['year_month'] },

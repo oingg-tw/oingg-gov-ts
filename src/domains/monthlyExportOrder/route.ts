@@ -9,7 +9,8 @@ registry.registerPath({
   method: 'post',
   path: '/api/ingest/monthly-export-order',
   summary: '向經濟部統計處抓取外銷訂單金額',
-  description: 'data.gov.tw 6845 的固定路徑 CSV，1984-01 起每月的美元與新台幣金額，單次回傳整段歷史。同鍵覆寫，沒有 force。',
+  description:
+    'data.gov.tw 6845 的總額（美元、新台幣）和分產品別 11 個檔（美元），都是固定路徑 CSV、1984-01 起，單次回傳整段歷史。總額同鍵覆寫；分產品別值變了就多一列，舊值留著。沒有 force。',
   tags: ['Ingestion'],
   security: [{ TaskSecret: [] }],
   responses: {
