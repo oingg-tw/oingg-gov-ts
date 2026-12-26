@@ -26,13 +26,8 @@ sha256sum data/banking11828.csv
 
 - 資料集：https://data.gov.tw/dataset/7190 、https://data.gov.tw/dataset/7193 、https://data.gov.tw/dataset/7194 ，2026-12-26 下載。
 - 為什麼放這裡：`ins-info.ib.gov.tw` 從 Cloud Run（新加坡機房）連線逾時，2026-12-26 試四次都一樣，從台灣的網路抓是 200。
-- 每家公司只有最新一季，漏掉一季就要去觀測站網頁一季一季查。每季看一次，跟上面的檔一起看：重新下載、跑測試，照平常的流程上線，再手動觸發 `insurer-financial-weekly`。
-  最新一季過了八個月還沒換，匯入會失敗並告警。
-
-```sh
-for f in json-06021011 json-07010801 json-07011010; do curl -sS "https://ins-info.ib.gov.tw/opendata/$f.aspx" -o "data/insurer/$f.json"; done
-git diff --stat data/insurer
-```
+- 固定資料，只到 2026 年第 3 季：使用者 2026-12-26 定，不再更新、不提醒，網站真的要用時再談怎麼更新。
+- 網站頁尾寫「不得作為商業使用」，跟平臺登記的 GODL v1 不一致；放進收費功能之前要先弄清楚。
 
 ## tax/
 
@@ -42,5 +37,5 @@ git diff --stat data/insurer
 
 - 資料集：檔名就是編號，https://data.gov.tw/dataset/133609 、135899、136321、136322、135901，2026-12-26 下載，去掉開頭的 BOM、換行改成 LF，內容沒有改。
 - 為什麼放這裡：`www.dot.gov.tw/robots.txt` 寫 `Disallow: /download/`，這五個檔都在那底下。稅率幾年才改一次，不需要程式每週去抓。
-- 跟上面的檔一起，每季看一次資料集頁面的更新日期。有更新就由人下載、蓋掉、跑測試；房屋稅等四個檔的適用期間寫在表頭，修法後表頭會變，
-  解析會丟錯，要到 `src/domains/annualIncomeTax/parser.ts` 補一段期間。
+- 固定資料：使用者 2026-12-26 定，留這一份，不再更新、不提醒。修法後要換檔時，房屋稅等四個檔的適用期間寫在表頭，要到
+  `src/domains/annualIncomeTax/parser.ts` 補一段期間。

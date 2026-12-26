@@ -14,7 +14,8 @@ import { ingestSeries } from '@/shared/ingestSeries';
 // 財政資訊中心的綜所稅核定統計，一年一個檔，網址只差民國年：村里所得 103066、所得 20 分位 17935、所得淨額級距 8391、年齡 17873。
 // 民國 101 年（2012）起，隔兩年的 8 月左右公布。
 // 賦稅署的稅率表：遺贈稅 133609、房屋稅 135899、地價稅 136321、土地增值稅 136322、契稅 135901。賦稅署的 robots.txt 不讓程式抓 /download/，
-// 稅率又幾年才改一次，所以檔案放在 repo、隨映像部署，換檔見 data/README.md。
+// 稅率又幾年才改一次，所以放了一份在 repo、隨映像部署。
+// 使用者 2026-12-26 定：留這一份當固定資料，不再更新、不提醒。
 const FIA_FILES = 'https://www.fia.gov.tw/WEB/fia/ias';
 const FIRST_ROC_YEAR = 101;
 const RATE_DIRECTORY = 'data/tax';

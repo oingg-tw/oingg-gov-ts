@@ -10,12 +10,12 @@ registry.registerPath({
   path: '/api/ingest/insurer-financial',
   summary: '匯入保險公司財報摘要和業務概況（檔案在 repo 的 data/insurer）',
   description:
-    'data.gov.tw 7190、7193、7194，每家公司只有最新一期。觀測站擋 Cloud Run，檔案從台灣下載後隨程式部署。同鍵覆寫，沒有 force。',
+    'data.gov.tw 7190、7193、7194，每家公司只有最新一期。觀測站擋 Cloud Run，2026 Q3 那一份隨程式部署，是固定資料，不再更新。同鍵覆寫，沒有 force。',
   tags: ['Ingestion'],
   security: [{ TaskSecret: [] }],
   responses: {
     200: { description: '抓取完成，回傳筆數。' },
-    502: { description: '讀檔或解析失敗，或檔案太久沒換。' },
+    502: { description: '讀檔或解析失敗。' },
   },
 });
 

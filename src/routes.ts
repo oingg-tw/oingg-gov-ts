@@ -39,7 +39,6 @@ import bimonthlyBusinessSalesRouter from '@/domains/bimonthlyBusinessSales/route
 import monthlyEinvoiceSalesRouter from '@/domains/monthlyEinvoiceSales/route';
 import monthlyWholesaleRetailFoodSalesRouter from '@/domains/monthlyWholesaleRetailFoodSales/route';
 import annualHouseholdFinanceRouter from '@/domains/annualHouseholdFinance/route';
-import medicalFeeRouter from '@/domains/medicalFee/route';
 import pensionRouter from '@/domains/pension/route';
 import annualLifeExpectancyRouter from '@/domains/annualLifeExpectancy/route';
 import monthlyInsuranceMarketRouter from '@/domains/monthlyInsuranceMarket/route';
@@ -129,7 +128,6 @@ ingestRouter.use(bimonthlyBusinessSalesRouter);
 ingestRouter.use(monthlyEinvoiceSalesRouter);
 ingestRouter.use(monthlyWholesaleRetailFoodSalesRouter);
 ingestRouter.use(annualHouseholdFinanceRouter);
-ingestRouter.use(medicalFeeRouter);
 ingestRouter.use(pensionRouter);
 ingestRouter.use(annualLifeExpectancyRouter);
 ingestRouter.use(monthlyInsuranceMarketRouter);

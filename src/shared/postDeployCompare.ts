@@ -53,8 +53,6 @@ export const VIEW_KEYS: Record<string, { period?: string[]; key?: string[] }> = 
   v_monthly_wholesale_retail_food_sales: { period: ['year_month'], key: ['standard_industry_code'] },
   v_annual_household_finances: { period: ['year'], key: ['group_type', 'group_key'] },
   v_annual_household_spending_shares: { period: ['year'], key: ['spending_category'] },
-  v_hospital_self_pay_device_prices: { key: ['hospital_code', 'item_code'] },
-  v_nhi_medical_service_fees: { period: ['effective_from'], key: ['service_code'] },
   v_monthly_national_pension_fund_returns: { period: ['year_month'], key: [] },
   v_labor_insurance_salary_grades: { period: [], key: ['effective_from', 'grade'] },
   v_labor_pension_contribution_grades: { period: [], key: ['effective_from', 'grade'] },
