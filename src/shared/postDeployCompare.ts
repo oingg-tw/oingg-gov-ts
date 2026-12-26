@@ -59,6 +59,7 @@ export const VIEW_KEYS: Record<string, { period?: string[]; key?: string[] }> = 
   v_monthly_national_pension_fund_returns: { period: ['year_month'], key: [] },
   v_labor_insurance_salary_grades: { period: [], key: ['effective_from', 'grade'] },
   v_labor_pension_contribution_grades: { period: [], key: ['effective_from', 'grade'] },
+  v_mortgage_prepayment_penalty_tiers: { key: ['bank_name', 'plan_ordinal', 'from_month', 'penalty_trigger'] },
   v_national_pension_premiums: { period: [], key: ['effective_from'] },
   v_national_pension_supplements: { period: [], key: ['effective_from'] },
   v_monthly_labor_pension_guaranteed_returns: { period: ['year_month'], key: [] },

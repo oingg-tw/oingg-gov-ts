@@ -69,6 +69,7 @@ describe('post-deploy compare', () => {
       'v_monthly_credit_card_rate_distributions',
       'v_annual_loan_delinquencies_by_age',
       'v_annual_insurer_business_overviews',
+      'v_mortgage_prepayment_penalty_tiers',
     ];
     expect(Object.keys(VIEW_KEYS).sort()).toEqual([...Object.values(DATASET_BY_JOB), ...companionViews].sort());
   });

@@ -289,6 +289,22 @@
       "notes": "內容由銀行公會彙整（平臺的資料集說明）。銀行局網站擋 Cloud Run，gov 讀的是 2026-12-22 從台灣下載、放在 repo 的原檔（data/banking11828.csv），有新版再換。"
     },
     {
+      "export_view": "v_mortgage_prepayment_penalty_tiers",
+      "source_agency": "金融監督管理委員會銀行局",
+      "source_url": "https://www.banking.gov.tw/webdowndoc?file=/stat/itopendata/banking11828.csv",
+      "source_name": "banking11828.csv（檔名；檔案本身沒有表名）",
+      "platform_dataset_id": "11828",
+      "platform_title": "銀行辦理各項消費性貸款提前清償違約金收費標準",
+      "platform_publisher": "金融監督管理委員會銀行局",
+      "platform_links_to": {
+        "download": "www.banking.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "跟 v_bank_prepayment_penalties 同一次匯入。來源只有文字，比率、期間、怎麼算是 gov 逐家讀原文整理的（2025-09-30 版）。"
+    },
+    {
       "export_view": "v_cbc_policy_rates",
       "source_agency": "中央銀行",
       "source_url": "https://cpx.cbc.gov.tw/API/DataAPI/Get?FileName=EG28D01en",
