@@ -451,7 +451,7 @@ tuning the pg pool size, which is currently not worth doing (see
 
 - 12-29～12-31：央行統計資料庫月更後，政策利率第一次拿資料庫跟「重貼現率」網頁比對重疊的日期；對不上會回 502 並告警。
 - 2027-01-25：測試用的 `oingg-gov-bronze-dev` 12-24 起不再寫入，裡面的檔滿 30 天自動刪完，確認空了就把 bucket 刪掉。
-- 2027-03-22：看銀行局提前清償違約金、保險公司財報有沒有新版（兩個網站都擋 Cloud Run，檔案放在 repo），做法見 [data/README.md](data/README.md)，之後每季一次。
+- 2027-03-22：看銀行局提前清償違約金、保險公司財報、賦稅署稅率有沒有新版（檔案放在 repo），做法見 [data/README.md](data/README.md)，之後每季一次。
 
 **沒排日期**
 

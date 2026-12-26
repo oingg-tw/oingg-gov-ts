@@ -33,3 +33,14 @@ sha256sum data/banking11828.csv
 for f in json-06021011 json-07010801 json-07011010; do curl -sS "https://ins-info.ib.gov.tw/opendata/$f.aspx" -o "data/insurer/$f.json"; done
 git diff --stat data/insurer
 ```
+
+## tax/
+
+提供機關／財政部賦稅署 [2025、2026] [遺產及贈與稅稅率及扣免稅金額、房屋稅稅率、地價稅稅率、土地增值稅稅率、契稅稅率]
+此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。
+政府資料開放授權條款：https://data.gov.tw/license
+
+- 資料集：檔名就是編號，https://data.gov.tw/dataset/133609 、135899、136321、136322、135901，2026-12-26 下載，去掉開頭的 BOM，其他沒有改。
+- 為什麼放這裡：`www.dot.gov.tw/robots.txt` 寫 `Disallow: /download/`，這五個檔都在那底下。稅率幾年才改一次，不需要程式每週去抓。
+- 跟上面的檔一起，每季看一次資料集頁面的更新日期。有更新就由人下載、蓋掉、跑測試；房屋稅等四個檔的適用期間寫在表頭，修法後表頭會變，
+  解析會丟錯，要到 `src/domains/annualIncomeTax/parser.ts` 補一段期間。

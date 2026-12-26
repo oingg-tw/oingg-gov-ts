@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { Request, Response } from 'ultimate-express';
 import { withoutPreparedTime } from '@/adapters/cbc/index';
 import { withoutCloudflareParams } from '@/adapters/fed/client';
-import { currentRawObjects, fetchUpstream, keepUpstream, rawObjectName, runRawContext, waitForHost, type UpstreamResponse } from '@/shared/bronze';
+import { currentRawObjects, fetchUpstream, inHostTurn, keepUpstream, rawObjectName, runRawContext, type UpstreamResponse } from '@/shared/bronze';
 import { bronzeRun } from '@/shared/bronzeRun';
 import { DATASET_BY_JOB, pickRunsToReplay } from '@/shared/ingestDatasets';
 import { createHash } from 'node:crypto';
@@ -47,28 +47,29 @@ afterEach(() => {
   delete process.env.BRONZE_BUCKET;
 });
 
-describe('waitForHost', () => {
-  it('同一個網域隔 1 秒，同時發出的排隊；不同網域不用等', async () => {
+describe('inHostTurn', () => {
+  it('同一個網域一次一個、抓完等 1～2 秒，前一個失敗也照排；不同網域不用等', async () => {
     vi.restoreAllMocks();
-    vi.useFakeTimers({ now: new Date('2030-01-01T00:00:00Z') });
+    vi.useFakeTimers();
+    vi.spyOn(Math, 'random').mockReturnValue(0.5); // 間隔固定 1.5 秒
     try {
-      const started: string[] = [];
-      const start = (name: string, url: string) => waitForHost(url).then(() => started.push(name));
-      void start('a1', 'https://a.example/1');
-      void start('a2', 'https://a.example/2');
-      void start('a3', 'https://a.example/3');
-      void start('b1', 'https://b.example/1');
-      await vi.advanceTimersByTimeAsync(0);
-      expect(started).toEqual(['a1', 'b1']);
-      await vi.advanceTimersByTimeAsync(1_000);
-      expect(started).toEqual(['a1', 'b1', 'a2']);
-      await vi.advanceTimersByTimeAsync(1_000);
-      expect(started).toEqual(['a1', 'b1', 'a2', 'a3']);
-      // 前一次已經過了 1 秒以上，下一次馬上開始
-      await vi.advanceTimersByTimeAsync(5_000);
-      void start('a4', 'https://a.example/4');
-      await vi.advanceTimersByTimeAsync(0);
-      expect(started.at(-1)).toBe('a4');
+      const events: string[] = [];
+      const request = (name: string, url: string, fails = false) =>
+        inHostTurn(url, async () => {
+          events.push(`${name} 開始`);
+          await new Promise((resolve) => setTimeout(resolve, 3_000));
+          events.push(`${name} 結束`);
+          if (fails) throw new Error(name);
+        }).catch(() => {});
+      void request('a1', 'https://turn-a.example/1', true);
+      void request('a2', 'https://turn-a.example/2');
+      void request('b1', 'https://turn-b.example/1');
+      await vi.advanceTimersByTimeAsync(3_000);
+      expect(events).toEqual(['a1 開始', 'b1 開始', 'a1 結束', 'b1 結束']);
+      await vi.advanceTimersByTimeAsync(1_400);
+      expect(events).not.toContain('a2 開始');
+      await vi.advanceTimersByTimeAsync(200);
+      expect(events.at(-1)).toBe('a2 開始');
     } finally {
       vi.useRealTimers();
     }
@@ -209,11 +210,13 @@ describe('bronze layer', () => {
   it('puts the network cause into a failed fetch so the 502 log shows the root cause', async () => {
     const cause = Object.assign(new Error('Connect Timeout Error (attempted address: www.sitca.org.tw:443, timeout: 10000ms)'), { code: 'UND_ERR_CONNECT_TIMEOUT' });
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('fetch failed', { cause })));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     try {
       await expect(inRun(() => fetchUpstream(NAV_URL, 'csv'))).rejects.toThrow(
         'fetch failed: UND_ERR_CONNECT_TIMEOUT Connect Timeout Error (attempted address: www.sitca.org.tw:443, timeout: 10000ms)'
       );
       expect(gcs.putObjectIfAbsent).not.toHaveBeenCalled();
+      expect(JSON.parse(warn.mock.calls[0]![0] as string)).toMatchObject({ host: 'www.sitca.org.tw', phase: 'connect', code: 'UND_ERR_CONNECT_TIMEOUT' });
     } finally {
       vi.unstubAllGlobals();
     }
@@ -222,9 +225,11 @@ describe('bronze layer', () => {
   it('gives up on a stuck upstream before the scheduler does, and says which URL', async () => {
     const fetchMock = vi.fn().mockRejectedValue(new DOMException('The operation was aborted due to timeout', 'TimeoutError'));
     vi.stubGlobal('fetch', fetchMock);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     try {
       await expect(inRun(() => fetchUpstream(NAV_URL, 'csv'))).rejects.toThrow(`上游超過 40 秒沒回完（${NAV_URL}）`);
       expect(fetchMock.mock.calls[0]![1].signal).toBeInstanceOf(AbortSignal);
+      expect(JSON.parse(warn.mock.calls[0]![0] as string)).toMatchObject({ phase: 'response', code: 'TimeoutError' });
     } finally {
       vi.unstubAllGlobals();
     }

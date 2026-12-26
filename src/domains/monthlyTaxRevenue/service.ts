@@ -14,8 +14,8 @@ export const EXPORT_DATASET = 'v_monthly_tax_revenues_by_county'; // = export vi
 
 export const ingestMonthlyTaxRevenue = () =>
   ingestSeries(EXPORT_DATASET, async () => {
-    const files = await Promise.all(PERIODS.map((period) => fetchOpenDataCsv(`${QUERY}${period}`)));
-    const rows = files.flatMap(({ content }) => parseMonthlyTaxRevenue(content));
+    const rows = [];
+    for (const period of PERIODS) rows.push(...parseMonthlyTaxRevenue((await fetchOpenDataCsv(`${QUERY}${period}`)).content));
     return {
       tables: [{ model: 'MonthlyTaxRevenue', keys: ['year', 'month', 'regionName', 'taxItem'], rows }],
       dates: rows.map((p) => monthStart(p.year, p.month)),
