@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { INGEST_GROUPS, UNSCHEDULED } from '@/shared/ingestGroups';
 
 // 匯入端點的回應：狀態碼、訊息、收不收 force。排程只看狀態碼，訊息和 log 前綴是查問題時看的。
 type Handler = (req: { body?: unknown }, res: FakeRes, next: (error?: unknown) => void) => Promise<unknown>;
@@ -212,8 +212,8 @@ const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});
 beforeEach(() => vi.clearAllMocks());
 
 describe('ingest routes', () => {
-  it('every scheduled path has exactly one handler', () => {
-    const scheduled = [...readFileSync('scripts/scheduler.config.ts', 'utf-8').matchAll(/path: '\/api\/ingest(\/[a-z0-9-]+)'/g)].map((m) => m[1]);
+  it('every dataset has exactly one handler', () => {
+    const scheduled = [...Object.values(INGEST_GROUPS).flat(), ...UNSCHEDULED].map((job) => `/${job}`);
     expect([...handlers.keys()].sort()).toEqual(scheduled.sort());
     expect([...upsertRoutes, ...rebuildRoutes].map((r) => r[0]).sort()).toEqual(scheduled.sort());
   });

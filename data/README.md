@@ -11,11 +11,18 @@
 - 資料集：https://data.gov.tw/dataset/11828，2026-12-22 下載。
 - 為什麼放這裡：`www.banking.gov.tw` 對 Cloud Run（新加坡機房）回 403，從台灣的網路抓是 200（使用者 2026-12-22 決定放進 repo、有新版再換）。
 - 看有沒有新版（來源不定期更新，每季看一次）：下面兩個雜湊一樣就是沒有新版。不一樣就用下載的檔蓋掉、改上面的日期、跑測試，照平常的流程上線；
-  上線後的下一個週二 03:21 匯入會寫進資料庫，要馬上生效就手動觸發 `bank-prepayment-penalty-weekly`。
+  上線後用使用者帳號觸發一次匯入才會寫進資料庫（這裡的檔 2026-12-26 起不排程）。保險的觸發 `insurer-financial`；稅率的跟著每週那輪走。
 
 ```sh
 curl -sS 'https://www.banking.gov.tw/webdowndoc?file=/stat/itopendata/banking11828.csv' | sha256sum
 sha256sum data/banking11828.csv
+```
+
+```powershell
+$env:CLOUDSDK_ACTIVE_CONFIG_NAME='default'
+$token = gcloud auth print-identity-token
+$secret = gcloud secrets versions access latest --secret=gov-task-secret --project=oingg-gov
+Invoke-RestMethod -Method Post -Uri https://oingg-gov-ts-5i2shv7yca-as.a.run.app/api/ingest/bank-prepayment-penalty -Headers @{ Authorization = "Bearer $token"; 'X-Task-Secret' = $secret }
 ```
 
 ## insurer/

@@ -59,6 +59,7 @@ import monthlyConstructionCostIndexRouter from '@/domains/monthlyConstructionCos
 import { requireTaskSecret } from '@/shared/middleware';
 import { ingestRateLimit } from '@/shared/rateLimiter';
 import { bronzeRun } from '@/shared/bronzeRun';
+import { ingestGroup } from '@/shared/ingestGroupHandler';
 // 每新增一個 domain，在這裡 import 其 route.ts 並掛進 ingestRouter。
 //
 // 2026-10-07 起 gov-ts 只有 /api/ingest，而且每一支都是排程觸發的——沒有查詢面，也沒有需要
@@ -147,5 +148,7 @@ ingestRouter.use(dailyTaibirRateRouter);
 ingestRouter.use(monthlyConstructionCostIndexRouter);
 
 router.use('/api/ingest', ingestRouter);
+// 排程打的是這個：一支排程依序抓一組資料集，見 shared/ingestGroups.ts
+router.post('/api/ingest-group/:group', requireTaskSecret, ingestRateLimit, (req, res, next) => void ingestGroup(req, res).catch(next));
 
 export default router;

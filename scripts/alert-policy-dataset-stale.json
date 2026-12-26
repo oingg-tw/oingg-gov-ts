@@ -1,0 +1,51 @@
+{
+  "displayName": "gov-ts dataset has no success in 14 days",
+  "documentation": {
+    "subject": "[gov-ts] ${metric.label.dataset} 連續兩週沒有成功匯入",
+    "content": "**${metric.label.dataset}** 超過 14 天沒有成功匯入，每週的那一輪連續兩次都沒抓到。週五清晨 gov-macro-daily 跑完時檢查，一週最多寄一次；上次成功的時間在連結 1 的 jsonPayload.lastSuccessAt。\n\n## 多急\n- 在 `gov-history-weekly`（週四 03:30）的：來源給整段歷史，修好後跑一次就全部補回，不會永久缺，但已經舊了兩週。\n- 在 `gov-latest-only-weekly`（週二 03:30）的：來源只留最新一份或最近幾期，要這週內修好，不然會缺。這支每次 4 次都失敗時已經另外寄過信。\n- 哪一份在哪一支看 [src/shared/ingestGroups.ts](https://github.com/oingg-tw/oingg-gov-ts/blob/development/src/shared/ingestGroups.ts)，view 名稱對路徑看 src/shared/ingestDatasets.ts。\n\n## 依原因分流（連結 2 找這份的 error）\n- **fetch failed、逾時、ECONNRESET 連續兩週都一樣**：來源可能開始擋雲端連線，或換了網址。從本機開同一個網址比對；本機也開不了就是來源的問題。擋雲端連線的不換 IP、不換名稱重試，告訴使用者決定。\n- **HTTP 4xx、表頭不符、格式不對、筆數不符**：來源改了網址或格式，要改程式。\n- **連結 2 沒有這份的錯誤**：整支沒跑或跑到一半掛掉。`pnpm scheduler:check` 看排程還在不在、有沒有被暫停；連結 3 看記憶體和系統錯誤。\n\n## 修好後怎麼補、怎麼確認\n- 補跑（服務帳號 gov-local-ops 就能跑，三小時內成功過的會跳過）：`gcloud scheduler jobs run gov-history-weekly --location=asia-southeast1 --project=oingg-gov`（或 gov-latest-only-weekly）\n- 確認：`export.ingestion_runs` 這份最新一筆 status=success；管理站 /monitor/freshness 恢復正常。\n- 補好之後告訴管理站台，寫資料集名稱和日期。\n\n為什麼是 14 天、為什麼週五查，見 [README 的 Alerting](https://github.com/oingg-tw/oingg-gov-ts/blob/development/README.md#alerting)。",
+    "mimeType": "text/markdown",
+    "links": [
+      {
+        "displayName": "1. 這份資料集的 [dataset-stale]（近 7 天）",
+        "url": "https://console.cloud.google.com/logs/query;query=resource.type%3D%22cloud_run_revision%22%0Aresource.labels.service_name%3D%22oingg-gov-ts%22%0AjsonPayload.message%3A%22%5Bdataset-stale%5D%22%0AjsonPayload.dataset%3D%22${metric.label.dataset}%22;duration=P7D?project=oingg-gov"
+      },
+      {
+        "displayName": "2. 近 14 天每組沒抓到的資料集和原因",
+        "url": "https://console.cloud.google.com/logs/query;query=resource.type%3D%22cloud_run_revision%22%0Aresource.labels.service_name%3D%22oingg-gov-ts%22%0AjsonPayload.message%3A%22%5Bgroup-failed%5D%22;duration=P14D?project=oingg-gov"
+      },
+      {
+        "displayName": "3. Cloud Run 近 14 天的錯誤",
+        "url": "https://console.cloud.google.com/logs/query;query=resource.type%3D%22cloud_run_revision%22%0Aresource.labels.service_name%3D%22oingg-gov-ts%22%0Aseverity%3E%3DERROR;duration=P14D?project=oingg-gov"
+      }
+    ]
+  },
+  "conditions": [
+    {
+      "displayName": "dataset_stale > 0",
+      "conditionThreshold": {
+        "filter": "resource.type = \"cloud_run_revision\" AND metric.type = \"logging.googleapis.com/user/dataset_stale\"",
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 0,
+        "duration": "60s",
+        "evaluationMissingData": "EVALUATION_MISSING_DATA_INACTIVE",
+        "aggregations": [
+          {
+            "alignmentPeriod": "300s",
+            "perSeriesAligner": "ALIGN_SUM"
+          }
+        ],
+        "trigger": {
+          "count": 1
+        }
+      }
+    }
+  ],
+  "combiner": "OR",
+  "notificationChannels": [
+    "projects/oingg-gov/notificationChannels/2945792181645420044"
+  ],
+  "alertStrategy": {
+    "autoClose": "3600s"
+  },
+  "enabled": true
+}

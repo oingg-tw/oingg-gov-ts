@@ -1,0 +1,13 @@
+name: dataset_stale
+description: 超過 14 天沒有成功匯入的資料集（src/shared/ingestGroupHandler.ts 週五清晨記的 [dataset-stale] ERROR）。標籤 dataset 是 ingestion_runs.dataset（= export view 名）。
+filter: resource.type="cloud_run_revision" AND resource.labels.service_name="oingg-gov-ts" AND severity=ERROR AND jsonPayload.message:"[dataset-stale]"
+metricDescriptor:
+  metricKind: DELTA
+  valueType: INT64
+  unit: "1"
+  labels:
+    - key: dataset
+      valueType: STRING
+      description: ingestion_runs.dataset（= export view 名）
+labelExtractors:
+  dataset: EXTRACT(jsonPayload.dataset)
