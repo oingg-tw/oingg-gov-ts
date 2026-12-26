@@ -1942,7 +1942,7 @@ model InventionPatent {
   publicationNo         String    @map("publication_no") // 公告號；撤銷後重新取得的會跟原專利相同
   patentNo              String?   @map("patent_no") // 證書號；早年有公告了但沒領證的，是 null
   patentTitle           String?   @map("patent_title")
-  applicantNames        String[]  @map("applicant_names") // 照來源順序；自然人寫「個人」
+  applicantNames        String[]  @map("applicant_names") // 現在登記的權利人，照來源順序；自然人寫「個人」
   applicantCountryCodes String[]  @map("applicant_country_codes") // 跟 applicant_names 同順序
   ipcCodes              String[]  @map("ipc_codes") // 照來源順序，第一個是主要分類
   applicationDate       DateTime  @map("application_date") @db.Date
@@ -1955,5 +1955,22 @@ model InventionPatent {
 
   @@index([announcementDate])
   @@map("invention_patent")
+  @@schema("public")
+}
+
+/// 發明專利的讓與紀錄，由 /api/ingest/invention-patent-transfer 觸發向智慧財產局抓取（data.gov.tw/dataset/30128，GODL v1）。
+/// 一件專利的一次讓與一列，用來還原公告當時的權利人；來源沒有日期。
+model InventionPatentTransfer {
+  applicationNo    String @map("application_no")
+  transferSequence Int    @map("transfer_sequence") // 第幾次讓與，1 是最早
+
+  transferorNames String[] @map("transferor_names") // 讓與人；自然人寫「個人」
+  transfereeNames String[] @map("transferee_names") // 受讓人；自然人寫「個人」
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([applicationNo, transferSequence])
+  @@map("invention_patent_transfer")
   @@schema("public")
 }
