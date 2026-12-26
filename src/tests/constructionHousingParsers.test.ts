@@ -32,6 +32,11 @@ describe('parseMonthlyBuildingPermit', () => {
     const noCost = row('115年 1月/ 國家公園管理處', ['1', '100', '300'], ['-', '-', '-'], ['1', '100', '-']);
     expect(parseMonthlyBuildingPermit(file(nationalNoCost, taipei, noCost), 'construction').at(-1)).toMatchObject({ buildingUse: 'other', permitCount: 1, constructionCostThousandNtd: null });
   });
+  it('drops months the source lists before publishing them', () => {
+    const empty = (label: string) => row(label, ['-', '-', '-'], ['-', '-', '-'], ['-', '-', '-']);
+    const points = parseMonthlyBuildingPermit(file(national, taipei, parks, empty('115年 2月/ 區域別總計'), empty('115年 2月/ 臺北市')), 'construction');
+    expect(new Set(points.map((p) => p.month))).toEqual(new Set([1]));
+  });
   it('rejects totals that do not add up, half-empty cells and the wrong file', () => {
     expect(() => parseMonthlyBuildingPermit(file(national, taipei), 'construction')).toThrow('各縣市加起來不等於全國合計');
     expect(() => parseMonthlyBuildingPermit(file(national, row('115年 1月/ 臺北市', ['3', '300', '900'], ['2', '200', '600'], ['-', '-', '-'])), 'construction')).toThrow('各用途的件數(件)加起來不等於合計');
