@@ -1,5 +1,5 @@
 {
-  "說明": "gov-ts 每支 export view（2026-12-21 加 v_fund_distributions、12-22 加利率健檢四支、12-23 加總經歷史七支和期交所、評議中心、勞退基金六支、營建房市四支、12-26 加外銷訂單分產品別兩支、12-26 期交所三支移交 oingg-taifex-ts、加信用卡消費三支、進出口按貨品分、TAIBIR 各一支、行業銷售三支、房市五支、人口一支，共 56 支） 的來源名稱、政府資料開放平臺登記，以及看到的登記錯誤。給數據中台盤點網站出處的資料集名稱和提供機關用（2026-12-21 請求）。平臺欄位取自 data.gov.tw 目錄匯出（https://data.gov.tw/datasets/export/csv，2026-12-21 下載）和 https://data.gov.tw/api/v2/rest/dataset/<id>；來源名稱取自 2026-12-21 實際回應。export.ingestion_runs 不是資料 view，不列。",
+  "說明": "gov-ts 每支 export view（2026-12-21 加 v_fund_distributions、12-22 加利率健檢四支、12-23 加總經歷史七支和期交所、評議中心、勞退基金六支、營建房市四支、12-26 加外銷訂單分產品別兩支、12-26 期交所三支移交 oingg-taifex-ts、加信用卡消費三支、進出口按貨品分、TAIBIR 各一支、行業銷售三支、房市五支、人口一支、貸款六支、基金費用一支、保險四支、退休八支、平均餘命一支、稅五支、地價兩支，共 83 支） 的來源名稱、政府資料開放平臺登記，以及看到的登記錯誤。給數據中台盤點網站出處的資料集名稱和提供機關用（2026-12-21 請求）。平臺欄位取自 data.gov.tw 目錄匯出（https://data.gov.tw/datasets/export/csv，2026-12-21 下載）和 https://data.gov.tw/api/v2/rest/dataset/<id>；來源名稱取自 2026-12-21 實際回應。export.ingestion_runs 不是資料 view，不列。",
   "查核日期": "2026-12-21",
   "欄位": {
     "export_view": "export 下的 view 名",
@@ -938,6 +938,449 @@
         "平臺的提供機關只寫「戶政司」，是內政部戶政司。"
       ],
       "notes": "2018-01 起，從村里加總到鄉鎮市區。77140 只算異性結婚、離婚，2020-09 起的 API 大多查無資料，改用 131138。131138 的 API 缺 2022-03，那個月用平臺的檔案。"
+    },
+    {
+      "export_view": "v_monthly_loan_balances_by_age",
+      "source_agency": "財團法人金融聯合徵信中心",
+      "source_url": "https://www.jcic.org.tw/jcweb/en/services/inquiry/public/files/Mortgage_Age.CSV、Credit_Age.CSV、Auto_Age.CSV",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "21942、24632、32317",
+      "platform_title": "金融聯合徵信中心房貸借款人各年齡層下的授信金額及利率統計表、金融聯合徵信中心信貸借款人各年齡層下的授信金額及利率統計表、金融聯合徵信中心車貸借款人各年齡層下的授信金額及利率統計表",
+      "platform_publisher": "金融監督管理委員會銀行局",
+      "platform_links_to": {
+        "download": "www.jcic.org.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "2012-01 起。"
+    },
+    {
+      "export_view": "v_monthly_mortgage_balances_by_county",
+      "source_agency": "財團法人金融聯合徵信中心",
+      "source_url": "https://www.jcic.org.tw/jcweb/en/services/inquiry/public/files/Mortgage_Location.CSV",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "21944",
+      "platform_title": "金融聯合徵信中心房貸擔保品所在地區別下的授信金額及利率統計表",
+      "platform_publisher": "金融監督管理委員會銀行局",
+      "platform_links_to": {
+        "download": "www.jcic.org.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "2012-01 起。"
+    },
+    {
+      "export_view": "v_monthly_personal_loan_distributions",
+      "source_agency": "財團法人金融聯合徵信中心",
+      "source_url": "https://www.jcic.org.tw/jcweb/en/services/inquiry/public/files/{Mortgage,Credit,Auto,Stut,Total}_Amt.CSV、…_New_Amt.CSV",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "13373、13374、13375、21935、21937、21938、21939、21940、54478、54479",
+      "platform_title": "金融聯合徵信中心個人房屋貸款狀況統計趨勢資料(已去識別化)、金融聯合徵信中心個人信用貸款狀況統計趨勢資料(已去識別化)、金融聯合徵信中心個人總貸款狀況統計趨勢資料(已去識別化)、金融聯合徵信中心個人汽車貸款狀況統計趨勢資料(已去識別化)、金融聯合徵信中心新增個人房屋貸款狀況統計趨勢資料(已去識別化)、金融聯合徵信中心新增個人信用貸款狀況統計趨勢資料(已去識別化)、金融聯合徵信中心新增個人總貸款狀況統計趨勢資料(已去識別化)、金融聯合徵信中心新增個人汽車貸款狀況統計趨勢資料(已去識別化)、金融聯合徵信中心個人學生貸款狀況統計趨勢資料、金融聯合徵信中心新增個人學生貸款狀況統計趨勢資料",
+      "platform_publisher": "金融監督管理委員會銀行局",
+      "platform_links_to": {
+        "download": "www.jcic.org.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "2012-01 起。"
+    },
+    {
+      "export_view": "v_monthly_construction_loans_by_region",
+      "source_agency": "財團法人金融聯合徵信中心",
+      "source_url": "https://www.jcic.org.tw/jcweb/en/services/inquiry/public/files/building_amt.csv、new_building_amt.csv",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "170262、170263",
+      "platform_title": "金融聯合徵信中心建築貸款餘額統計趨勢資料、金融聯合徵信中心新增建築貸款餘額統計趨勢資料",
+      "platform_publisher": "金融監督管理委員會銀行局",
+      "platform_links_to": {
+        "download": "www.jcic.org.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "2021-01 起。"
+    },
+    {
+      "export_view": "v_monthly_credit_card_rate_distributions",
+      "source_agency": "財團法人金融聯合徵信中心",
+      "source_url": "https://www.jcic.org.tw/jcweb/en/services/inquiry/public/files/CREDITCARD_6_36.csv",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "143859",
+      "platform_title": "金融聯合徵信中心不同利率區隔下信用卡適用利率分布統計表",
+      "platform_publisher": "金融監督管理委員會銀行局",
+      "platform_links_to": {
+        "download": "www.jcic.org.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "2016-01 起。"
+    },
+    {
+      "export_view": "v_annual_loan_delinquencies_by_age",
+      "source_agency": "財團法人金融聯合徵信中心",
+      "source_url": "https://www.jcic.org.tw/jcweb/en/services/inquiry/public/files/NPL_1_63.csv",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "151726",
+      "platform_title": "金融聯合徵信中心不同年齡及貸款類別區隔下授信金額及逾放比統計",
+      "platform_publisher": "金融監督管理委員會銀行局",
+      "platform_links_to": {
+        "download": "www.jcic.org.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "2021 年起，一年一次。"
+    },
+    {
+      "export_view": "v_monthly_fund_expenses",
+      "source_agency": "中華民國證券投資信託暨顧問商業同業公會",
+      "source_url": "https://www.sitca.org.tw/MemberK0000/F/03/46443投信投顧公會境內基金各項費用資料.csv",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "46443",
+      "platform_title": "投信投顧公會境內基金各項費用資料",
+      "platform_publisher": "金融監督管理委員會證券期貨局",
+      "platform_links_to": {
+        "download": "www.sitca.org.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "來源只有最新一個月，2026-11 起累積。"
+    },
+    {
+      "export_view": "v_quarterly_insurer_financials",
+      "source_agency": "金融監督管理委員會保險局",
+      "source_url": "https://ins-info.ib.gov.tw/opendata/json-06021011.aspx",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "7190",
+      "platform_title": "保險公司財務報表摘要",
+      "platform_publisher": "金融監督管理委員會保險局",
+      "platform_links_to": {
+        "download": "ins-info.ib.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [
+        "平臺描述寫實收資本額單位是「元」，實際是千元。",
+        "欄名只寫 AMOUNT1…，意思寫在平臺的資料集描述。"
+      ],
+      "notes": "每家公司只有最新一季。"
+    },
+    {
+      "export_view": "v_annual_insurer_business_overviews",
+      "source_agency": "金融監督管理委員會保險局",
+      "source_url": "https://ins-info.ib.gov.tw/opendata/json-07010801.aspx、json-07011010.aspx",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "7193、7194",
+      "platform_title": "產險業務概況、壽險業務概況",
+      "platform_publisher": "金融監督管理委員會保險局",
+      "platform_links_to": {
+        "download": "ins-info.ib.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "每家公司只有最新一年。"
+    },
+    {
+      "export_view": "v_monthly_national_pension_fund_returns",
+      "source_agency": "勞動部勞動基金運用局",
+      "source_url": "https://apiservice.mol.gov.tw/OdService/download/A17030000J-000045-ha1",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "31705",
+      "platform_title": "國民年金保險基金每月經營概況",
+      "platform_publisher": "勞動部勞動基金運用局",
+      "platform_links_to": {
+        "download": "apiservice.mol.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "只有最近約 13 個月，2025-10 起累積。"
+    },
+    {
+      "export_view": "v_labor_insurance_salary_grades",
+      "source_agency": "勞動部勞工保險局",
+      "source_url": "https://apiservice.mol.gov.tw/OdService/download/A17000000J-030160-Bdr",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "45940",
+      "platform_title": "歷年勞工保險投保薪資分級表",
+      "platform_publisher": "勞動部勞工保險局",
+      "platform_links_to": {
+        "download": "apiservice.mol.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "1956-06 起的全部版本。"
+    },
+    {
+      "export_view": "v_labor_pension_contribution_grades",
+      "source_agency": "勞動部勞工保險局",
+      "source_url": "https://apiservice.mol.gov.tw/OdService/download/A17010000J-000029-d95",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "13335",
+      "platform_title": "勞工退休金歷年月提繳分級表",
+      "platform_publisher": "勞動部勞工保險局",
+      "platform_links_to": {
+        "download": "apiservice.mol.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "2005-07 起的全部版本。"
+    },
+    {
+      "export_view": "v_national_pension_premiums",
+      "source_agency": "勞動部勞工保險局",
+      "source_url": "https://apiservice.mol.gov.tw/OdService/download/A17010000J-000125-9cx",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "36841",
+      "platform_title": "國民年金歷年月投保金額、保險費率及被保險人每月自付保險費金額",
+      "platform_publisher": "勞動部勞工保險局",
+      "platform_links_to": {
+        "download": "apiservice.mol.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [
+        "欄名「保險費率百分比」的值是小數（0.105 = 10.5%）。"
+      ],
+      "notes": "2008-10 起。"
+    },
+    {
+      "export_view": "v_national_pension_supplements",
+      "source_agency": "勞動部勞工保險局",
+      "source_url": "https://apiservice.mol.gov.tw/OdService/download/A17000000J-030520-kxK",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "164025",
+      "platform_title": "國民年金歷年老年年金給付加計金額",
+      "platform_publisher": "勞動部勞工保險局",
+      "platform_links_to": {
+        "download": "apiservice.mol.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "2008-10 起。"
+    },
+    {
+      "export_view": "v_monthly_labor_pension_guaranteed_returns",
+      "source_agency": "勞動部勞動基金運用局",
+      "source_url": "https://apiservice.mol.gov.tw/OdService/download/A17000000J-000005-g1i",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "6058",
+      "platform_title": "新制勞工退休基金歷年最低保證收益率",
+      "platform_publisher": "勞動部勞動基金運用局",
+      "platform_links_to": {
+        "download": "apiservice.mol.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "2005-08 起。"
+    },
+    {
+      "export_view": "v_annual_labor_pension_claims",
+      "source_agency": "勞動部勞工保險局",
+      "source_url": "https://apiservice.mol.gov.tw/OdService/download/A17010000J-000123-V0P",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "34059",
+      "platform_title": "勞退各類退休金核發金額級距分析表",
+      "platform_publisher": "勞動部勞工保險局",
+      "platform_links_to": {
+        "download": "apiservice.mol.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "來源只有最近一年，2025 年起累積。"
+    },
+    {
+      "export_view": "v_annual_labor_pension_wages_by_age",
+      "source_agency": "勞動部勞工保險局",
+      "source_url": "https://apiservice.mol.gov.tw/OdService/download/A17000000J-030157-…（一年一個檔）",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "46103",
+      "platform_title": "勞工退休金平均提繳工資-按年齡組別",
+      "platform_publisher": "勞動部勞工保險局",
+      "platform_links_to": {
+        "download": "apiservice.mol.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "2005 年起。"
+    },
+    {
+      "export_view": "v_annual_life_expectancies",
+      "source_agency": "內政部",
+      "source_url": "https://statis.moi.gov.tw/micst/webMain.aspx?sys=220&kind=21&type=1&funid=c1210102…",
+      "source_name": "平均餘命（CSV 第一格）",
+      "platform_dataset_id": "14250",
+      "platform_title": "臺灣地區平均餘命－按性別、單一年齡別",
+      "platform_publisher": "統計處",
+      "platform_links_to": {
+        "download": "opdadm.moi.gov.tw",
+        "related": null
+      },
+      "same_url_as_platform": false,
+      "registration_issues": [
+        "平臺登記的下載檔只有民國 108 年；備註欄寫明調整 ym 和 ymt 取得其他年度，我們照做。"
+      ],
+      "notes": "1970 年起。"
+    },
+    {
+      "export_view": "v_monthly_insurance_market_totals",
+      "source_agency": "財團法人保險事業發展中心",
+      "source_url": "https://openapi.tii.org.tw/TIIOPENDATA/API/CSV_EXPORT?TableID=I10、I11、I08、I09",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "104113、104127、104086、104111",
+      "platform_title": "人身保險業保費收入統計表_NEW、人身保險業保險給付統計表_NEW、財產保險業保費收入統計表_NEW、財產保險業保險賠款統計表_NEW",
+      "platform_publisher": "金融監督管理委員會保險局",
+      "platform_links_to": {
+        "download": "openapi.tii.org.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "2008-01 起。"
+    },
+    {
+      "export_view": "v_annual_insurance_market_indicators",
+      "source_agency": "財團法人保險事業發展中心",
+      "source_url": "https://openapi.tii.org.tw/TIIOPENDATA/API/CSV_EXPORT?TableID=I03、I13",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "13514、13519",
+      "platform_title": "保險密度、滲透度及人壽保險投保率表(保險事業發展中心)、人身保險業保單繼續率統計表(保險事業發展中心)",
+      "platform_publisher": "金融監督管理委員會保險局",
+      "platform_links_to": {
+        "download": "openapi.tii.org.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "2002 年起。"
+    },
+    {
+      "export_view": "v_monthly_tax_revenues_by_county",
+      "source_agency": "財政部（統計處）",
+      "source_url": "https://web02.mof.gov.tw/njswww/webMain.aspx?…&funid=i0424&codlst0=（60 個 1）&fldlst=（60 個 1）",
+      "source_name": "i0424（財政統計資料庫的表號；檔案本身沒有表名）",
+      "platform_dataset_id": "6742",
+      "platform_title": "全國賦稅收入實徵淨額日曆年別-按稅目別與地區別分",
+      "platform_publisher": "財政部統計處",
+      "platform_links_to": {
+        "download": "web02.mof.gov.tw",
+        "related": null
+      },
+      "same_url_as_platform": false,
+      "registration_issues": [
+        "登記的網址只選了總計，欄位說明卻列了全部稅目。"
+      ],
+      "notes": "2001-01 起。2003-10 有四個稅目的分區數字錯誤，沒有收。"
+    },
+    {
+      "export_view": "v_annual_village_incomes",
+      "source_agency": "財政部財政資訊中心",
+      "source_url": "https://www.fia.gov.tw/WEB/fia/ias/ias<民國年>/<民國年>_165-9.csv",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "103066",
+      "platform_title": "綜稅綜合所得總額全國各縣市鄉鎮村里統計分析表",
+      "platform_publisher": "財政部財政資訊中心",
+      "platform_links_to": {
+        "download": "www.fia.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "2012 年起，一年一個檔。"
+    },
+    {
+      "export_view": "v_annual_income_tax_by_group",
+      "source_agency": "財政部財政資訊中心",
+      "source_url": "https://www.fia.gov.tw/WEB/fia/ias/ias<民國年>/<民國年>_6-3-2.csv、_6-2.csv、_39.csv",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "17935、8391、17873",
+      "platform_title": "綜稅所得應納稅額及稅率20分位申報統計表、綜稅所得應納稅額及稅率各級距申報統計表、綜稅依納稅義務人年齡區分之應納稅額及稅率申報統計表",
+      "platform_publisher": "財政部財政資訊中心",
+      "platform_links_to": {
+        "download": "www.fia.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "2012 年起，一年一個檔。"
+    },
+    {
+      "export_view": "v_estate_gift_tax_brackets",
+      "source_agency": "財政部賦稅署",
+      "source_url": "https://www.dot.gov.tw/download/6ef1ce96b4ee44f5b311801c67729a8e",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "133609",
+      "platform_title": "遺產及贈與稅稅率及扣免稅金額",
+      "platform_publisher": "財政部賦稅署",
+      "platform_links_to": {
+        "download": "www.dot.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "1995 年起的全部版本。"
+    },
+    {
+      "export_view": "v_property_tax_rates",
+      "source_agency": "財政部賦稅署",
+      "source_url": "https://www.dot.gov.tw/download/…（四個檔）",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "135899、136321、136322、135901",
+      "platform_title": "房屋稅稅率、地價稅稅率、土地增值稅稅率、契稅稅率",
+      "platform_publisher": "財政部賦稅署",
+      "platform_links_to": {
+        "download": "www.dot.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "適用期間寫在表頭，修法時表頭會變。"
+    },
+    {
+      "export_view": "v_semiannual_urban_land_price_indices",
+      "source_agency": "內政部",
+      "source_url": "https://statis.moi.gov.tw/micst/webMain.aspx?sys=220&kind=21&type=1&funid=c0540401…",
+      "source_name": "都市地價指數（CSV 第一格）",
+      "platform_dataset_id": "14527",
+      "platform_title": "都市地價指數─按區域別分",
+      "platform_publisher": "統計處",
+      "platform_links_to": {
+        "download": "opdadm.moi.gov.tw",
+        "related": null
+      },
+      "same_url_as_platform": false,
+      "registration_issues": [
+        "平臺登記的下載檔只有 109 年上半年；備註欄寫明調整 ym 和 ymt 取得其他期別，我們照做。"
+      ],
+      "notes": "2018 下半年起，更早的來源沒有數字。"
+    },
+    {
+      "export_view": "v_annual_land_value_adjustments",
+      "source_agency": "內政部地政司",
+      "source_url": "https://opdadm.moi.gov.tw/api/v1/no-auth/resource/api/dataset/A1D45782-…、6AD589DB-…",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "24812、24814",
+      "platform_title": "歷年公告地價調幅統計、歷年公告土地現值調幅統計",
+      "platform_publisher": "地政司",
+      "platform_links_to": {
+        "download": "opdadm.moi.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "公告地價 2013 年起、公告現值 2011 年起。"
     }
   ],
   "歸屬邊界": {

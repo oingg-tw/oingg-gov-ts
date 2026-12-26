@@ -1481,3 +1481,328 @@ model AnnualInsurerBusinessOverview {
   @@map("annual_insurer_business_overview")
   @@schema("public")
 }
+
+/// 國民年金保險基金的規模和收益率，由 /api/ingest/pension 觸發向勞動部抓取（data.gov.tw/dataset/31705，GODL v1）。來源只有最近約 13 個月，2025-10 起累積。
+model MonthlyNationalPensionFundReturn {
+  year                 Int
+  month                Int
+  fundSizeNtd          Decimal @map("fund_size_ntd") @db.Decimal(20, 0)
+  ytdIncomeNtd         Decimal @map("ytd_income_ntd") @db.Decimal(20, 0)
+  ytdReturnRatePercent Decimal @map("ytd_return_rate_percent") @db.Decimal(10, 4)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month])
+  @@map("monthly_national_pension_fund_return")
+  @@schema("public")
+}
+
+/// 勞工保險投保薪資分級表，歷年全部版本，跟 monthly_national_pension_fund_return 同一次匯入寫（data.gov.tw/dataset/45940，GODL v1），民國 45 年起。
+model LaborInsuranceSalaryGrade {
+  effectiveFrom           DateTime  @map("effective_from") @db.Date
+  effectiveTo             DateTime? @map("effective_to") @db.Date
+  grade                   Int
+  monthlyInsuredSalaryNtd Int       @map("monthly_insured_salary_ntd")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([effectiveFrom, grade])
+  @@map("labor_insurance_salary_grade")
+  @@schema("public")
+}
+
+/// 勞工退休金月提繳分級表，歷年全部版本，跟 monthly_national_pension_fund_return 同一次匯入寫（data.gov.tw/dataset/13335，GODL v1），民國 94 年 7 月起。
+model LaborPensionContributionGrade {
+  effectiveFrom              DateTime  @map("effective_from") @db.Date
+  effectiveTo                DateTime? @map("effective_to") @db.Date
+  grade                      Int
+  monthlyContributionWageNtd Int       @map("monthly_contribution_wage_ntd")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([effectiveFrom, grade])
+  @@map("labor_pension_contribution_grade")
+  @@schema("public")
+}
+
+/// 國民年金歷年月投保金額、費率和自付保險費，跟 monthly_national_pension_fund_return 同一次匯入寫（data.gov.tw/dataset/36841，GODL v1），民國 97 年 10 月起。
+model NationalPensionPremium {
+  effectiveFrom            DateTime  @map("effective_from") @db.Date
+  effectiveTo              DateTime? @map("effective_to") @db.Date
+  monthlyInsuredAmountNtd  Int       @map("monthly_insured_amount_ntd")
+  premiumRatePercent       Decimal   @map("premium_rate_percent") @db.Decimal(6, 3)
+  generalPremiumNtd        Int       @map("general_premium_ntd")
+  lightReliefPremiumNtd    Int       @map("light_relief_premium_ntd")
+  moderateReliefPremiumNtd Int       @map("moderate_relief_premium_ntd")
+  fullReliefPremiumNtd     Int       @map("full_relief_premium_ntd")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([effectiveFrom])
+  @@map("national_pension_premium")
+  @@schema("public")
+}
+
+/// 國民年金老年年金給付的加計金額，跟 monthly_national_pension_fund_return 同一次匯入寫（data.gov.tw/dataset/164025，GODL v1），民國 97 年 10 月起。
+model NationalPensionSupplement {
+  effectiveFrom        DateTime  @map("effective_from") @db.Date
+  effectiveTo          DateTime? @map("effective_to") @db.Date
+  monthlySupplementNtd Int       @map("monthly_supplement_ntd")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([effectiveFrom])
+  @@map("national_pension_supplement")
+  @@schema("public")
+}
+
+/// 勞退新制每月公告的最低保證收益率，跟 monthly_national_pension_fund_return 同一次匯入寫（data.gov.tw/dataset/6058，GODL v1），2005-08 起。
+model MonthlyLaborPensionGuaranteedReturn {
+  year                        Int
+  month                       Int
+  guaranteedReturnRatePercent Decimal @map("guaranteed_return_rate_percent") @db.Decimal(8, 4)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month])
+  @@map("monthly_labor_pension_guaranteed_return")
+  @@schema("public")
+}
+
+/// 勞工退休金實際核發金額的級距分布，跟 monthly_national_pension_fund_return 同一次匯入寫（data.gov.tw/dataset/34059，GODL v1）。來源只有最近一年，2025 年起累積。
+model AnnualLaborPensionClaim {
+  year                Int
+  amountFromNtd       Int  @map("amount_from_ntd")
+  amountToNtd         Int? @map("amount_to_ntd")
+  lumpSumCount        Int  @map("lump_sum_count")
+  renewedLumpSumCount Int  @map("renewed_lump_sum_count")
+  survivorCount       Int  @map("survivor_count")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, amountFromNtd])
+  @@map("annual_labor_pension_claim")
+  @@schema("public")
+}
+
+/// 各年齡的勞退平均提繳工資，跟 monthly_national_pension_fund_return 同一次匯入寫（data.gov.tw/dataset/46103，GODL v1），2005 年起，每年 6 月公布前一年。
+model AnnualLaborPensionWage {
+  year                       Int
+  ageGroup                   String @map("age_group")
+  averageContributionWageNtd Int    @map("average_contribution_wage_ntd")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, ageGroup])
+  @@map("annual_labor_pension_wage")
+  @@schema("public")
+}
+
+/// 各年齡的平均餘命，由 /api/ingest/annual-life-expectancy 觸發向內政部抓取（data.gov.tw/dataset/14250，GODL v1），1970 年起，每次是整段歷史。
+model AnnualLifeExpectancy {
+  year                      Int
+  age                       Int
+  lifeExpectancyYears       Decimal? @map("life_expectancy_years") @db.Decimal(5, 2)
+  maleLifeExpectancyYears   Decimal  @map("male_life_expectancy_years") @db.Decimal(5, 2)
+  femaleLifeExpectancyYears Decimal  @map("female_life_expectancy_years") @db.Decimal(5, 2)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, age])
+  @@map("annual_life_expectancy")
+  @@schema("public")
+}
+
+/// 全體保險業每月的保費和給付，按險種分，由 /api/ingest/monthly-insurance-market 觸發向保險事業發展中心抓取
+/// （data.gov.tw/dataset/104113、104127、104086、104111，GODL v1），2008-01 起，每次是整段歷史。
+model MonthlyInsuranceMarket {
+  year             Int
+  month            Int
+  insuranceType    String @map("insurance_type")
+  measure          String
+  insuranceLine    String @map("insurance_line")
+  amountMillionNtd Int    @map("amount_million_ntd")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, insuranceType, measure, insuranceLine])
+  @@map("monthly_insurance_market")
+  @@schema("public")
+}
+
+/// 保險密度、滲透度、投保率、保單繼續率，跟 monthly_insurance_market 同一次匯入寫（data.gov.tw/dataset/13514、13519，GODL v1），2002 年起。
+model AnnualInsuranceMarketIndicator {
+  year                         Int
+  premiumPerCapitaNtd          Int      @map("premium_per_capita_ntd")
+  nonLifePremiumPerCapitaNtd   Int      @map("non_life_premium_per_capita_ntd")
+  lifePremiumPerCapitaNtd      Int      @map("life_premium_per_capita_ntd")
+  premiumToGdpPercent          Decimal  @map("premium_to_gdp_percent") @db.Decimal(6, 2)
+  nonLifePremiumToGdpPercent   Decimal  @map("non_life_premium_to_gdp_percent") @db.Decimal(6, 2)
+  lifePremiumToGdpPercent      Decimal  @map("life_premium_to_gdp_percent") @db.Decimal(6, 2)
+  policiesPerPopulationPercent Decimal? @map("policies_per_population_percent") @db.Decimal(8, 2)
+  insuredAmountToIncomePercent Decimal? @map("insured_amount_to_income_percent") @db.Decimal(8, 2)
+  averageDividendRatePercent   Decimal? @map("average_dividend_rate_percent") @db.Decimal(6, 3)
+  persistency13mCountPercent   Decimal? @map("persistency_13m_count_percent") @db.Decimal(6, 2)
+  persistency13mAmountPercent  Decimal? @map("persistency_13m_amount_percent") @db.Decimal(6, 2)
+  persistency25mCountPercent   Decimal? @map("persistency_25m_count_percent") @db.Decimal(6, 2)
+  persistency25mAmountPercent  Decimal? @map("persistency_25m_amount_percent") @db.Decimal(6, 2)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year])
+  @@map("annual_insurance_market_indicator")
+  @@schema("public")
+}
+
+/// 各縣市每月的賦稅收入實徵淨額，按稅目分，由 /api/ingest/monthly-tax-revenue 觸發向財政部抓取（data.gov.tw/dataset/6742，GODL v1），2001-01 起，每次是整段歷史。
+model MonthlyTaxRevenue {
+  year              Int
+  month             Int
+  regionName        String  @map("region_name")
+  countyCode        String? @map("county_code")
+  taxItem           String  @map("tax_item")
+  amountThousandNtd Int     @map("amount_thousand_ntd")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, regionName, taxItem])
+  @@map("monthly_tax_revenue")
+  @@schema("public")
+}
+
+/// 各村里的綜合所得，由 /api/ingest/annual-income-tax 觸發向財政資訊中心抓取（data.gov.tw/dataset/103066，GODL v1），2012 年起，每年一個檔。
+model AnnualVillageIncome {
+  year                     Int
+  countyCode               String  @map("county_code")
+  countyName               String  @map("county_name")
+  townshipName             String  @map("township_name")
+  villageName              String  @map("village_name")
+  taxUnitCount             Int     @map("tax_unit_count")
+  totalIncomeThousandNtd   Decimal @map("total_income_thousand_ntd") @db.Decimal(20, 0)
+  averageIncomeThousandNtd Int     @map("average_income_thousand_ntd")
+  medianIncomeThousandNtd  Int     @map("median_income_thousand_ntd")
+  p25IncomeThousandNtd     Int     @map("p25_income_thousand_ntd")
+  p75IncomeThousandNtd     Int     @map("p75_income_thousand_ntd")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, countyCode, townshipName, villageName])
+  @@map("annual_village_income")
+  @@schema("public")
+}
+
+/// 綜所稅的所得和稅負，按所得分位、所得淨額級距、年齡分，跟 annual_village_income 同一次匯入寫（data.gov.tw/dataset/17935、8391、17873，GODL v1），2012 年起。
+model AnnualIncomeTaxByGroup {
+  year                    Int
+  groupType               String  @map("group_type")
+  groupOrder              Int     @map("group_order")
+  groupKey                String  @map("group_key")
+  netIncomeFromNtd        Int?    @map("net_income_from_ntd")
+  netIncomeToNtd          Int?    @map("net_income_to_ntd")
+  taxUnitCount            Int     @map("tax_unit_count")
+  grossIncomeThousandNtd  Decimal @map("gross_income_thousand_ntd") @db.Decimal(20, 0)
+  netIncomeThousandNtd    Decimal @map("net_income_thousand_ntd") @db.Decimal(20, 0)
+  taxPayableThousandNtd   Decimal @map("tax_payable_thousand_ntd") @db.Decimal(20, 0)
+  averageTaxRatePercent   Decimal @map("average_tax_rate_percent") @db.Decimal(6, 2)
+  effectiveTaxRatePercent Decimal @map("effective_tax_rate_percent") @db.Decimal(6, 2)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, groupType, groupOrder])
+  @@map("annual_income_tax_by_group")
+  @@schema("public")
+}
+
+/// 遺產稅、贈與稅歷年的稅率級距、免稅額和扣除額，跟 annual_village_income 同一次匯入寫（data.gov.tw/dataset/133609，GODL v1），1995 年起。
+model EstateGiftTaxBracket {
+  taxType                       String    @map("tax_type")
+  effectiveFrom                 DateTime  @map("effective_from") @db.Date
+  effectiveTo                   DateTime? @map("effective_to") @db.Date
+  bracketOrder                  Int       @map("bracket_order")
+  netAmountFromNtd              Decimal   @map("net_amount_from_ntd") @db.Decimal(20, 0)
+  netAmountToNtd                Decimal?  @map("net_amount_to_ntd") @db.Decimal(20, 0)
+  taxRatePercent                Decimal   @map("tax_rate_percent") @db.Decimal(6, 3)
+  exemptionNtd                  Decimal   @map("exemption_ntd") @db.Decimal(20, 0)
+  householdGoodsExclusionNtd    Decimal?  @map("household_goods_exclusion_ntd") @db.Decimal(20, 0)
+  occupationalToolsExclusionNtd Decimal?  @map("occupational_tools_exclusion_ntd") @db.Decimal(20, 0)
+  spouseDeductionNtd            Decimal?  @map("spouse_deduction_ntd") @db.Decimal(20, 0)
+  childDeductionNtd             Decimal?  @map("child_deduction_ntd") @db.Decimal(20, 0)
+  parentDeductionNtd            Decimal?  @map("parent_deduction_ntd") @db.Decimal(20, 0)
+  disabilityDeductionNtd        Decimal?  @map("disability_deduction_ntd") @db.Decimal(20, 0)
+  dependentRelativeDeductionNtd Decimal?  @map("dependent_relative_deduction_ntd") @db.Decimal(20, 0)
+  funeralDeductionNtd           Decimal?  @map("funeral_deduction_ntd") @db.Decimal(20, 0)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([taxType, effectiveFrom, bracketOrder])
+  @@map("estate_gift_tax_bracket")
+  @@schema("public")
+}
+
+/// 房屋稅、地價稅、土地增值稅、契稅的歷年稅率，跟 annual_village_income 同一次匯入寫（data.gov.tw/dataset/135899、136321、136322、135901，GODL v1）。
+model PropertyTaxRate {
+  taxType        String    @map("tax_type")
+  effectiveFrom  DateTime  @map("effective_from") @db.Date
+  effectiveTo    DateTime? @map("effective_to") @db.Date
+  itemOrder      Int       @map("item_order")
+  itemName       String    @map("item_name")
+  minRatePercent Decimal   @map("min_rate_percent") @db.Decimal(6, 3)
+  maxRatePercent Decimal   @map("max_rate_percent") @db.Decimal(6, 3)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([taxType, effectiveFrom, itemOrder])
+  @@map("property_tax_rate")
+  @@schema("public")
+}
+
+/// 都市地價指數，半年一次，由 /api/ingest/land-price 觸發向內政部抓取（data.gov.tw/dataset/14527，GODL v1），2018 下半年起，每次是整段歷史。
+model SemiannualUrbanLandPriceIndex {
+  year                  Int
+  half                  Int
+  regionName            String   @map("region_name")
+  countyCode            String?  @map("county_code")
+  indexValue            Decimal  @map("index_value") @db.Decimal(8, 2)
+  residentialIndexValue Decimal? @map("residential_index_value") @db.Decimal(8, 2)
+  commercialIndexValue  Decimal? @map("commercial_index_value") @db.Decimal(8, 2)
+  industrialIndexValue  Decimal? @map("industrial_index_value") @db.Decimal(8, 2)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, half, regionName])
+  @@map("semiannual_urban_land_price_index")
+  @@schema("public")
+}
+
+/// 公告地價、公告土地現值的歷年調幅，跟 semiannual_urban_land_price_index 同一次匯入寫（data.gov.tw/dataset/24812、24814，GODL v1）。
+model AnnualLandValueAdjustment {
+  year          Int
+  valueType     String  @map("value_type")
+  regionName    String  @map("region_name")
+  countyCode    String? @map("county_code")
+  changePercent Decimal @map("change_percent") @db.Decimal(8, 3)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, valueType, regionName])
+  @@map("annual_land_value_adjustment")
+  @@schema("public")
+}

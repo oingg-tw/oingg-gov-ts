@@ -20,3 +20,14 @@ export const fetchOpenDataCsv = async (url: string, encoding: 'utf-8' | 'big5' =
   const content = new TextDecoder(encoding).decode(response.body); // TextDecoder 會去掉 BOM，第一欄的名稱才比得到
   return { content, lastModified: lastModifiedOf(response) };
 };
+
+/** data.gov.tw 上一個資料集登記的全部 CSV 網址。給「一年一個檔、網址每年都是新的」的資料集用，不用每年回來補網址。 */
+export const fetchPlatformCsvUrls = async (datasetId: number): Promise<string[]> => {
+  const url = `https://data.gov.tw/api/v2/rest/dataset/${datasetId}`;
+  const response = await fetchUpstream(url, 'json', { headers: { 'User-Agent': OUTBOUND_USER_AGENT } });
+  if (!response.ok) throw new Error(`政府資料開放平臺的資料集登記下載失敗：HTTP ${response.status}（url=${url}）`);
+  const { result } = JSON.parse(response.body.toString('utf8')) as { result?: { distribution?: { resourceFormat: string; resourceDownloadUrl: string }[] } };
+  const urls = (result?.distribution ?? []).filter((d) => d.resourceFormat === 'CSV').map((d) => d.resourceDownloadUrl);
+  if (urls.length === 0) throw new Error(`政府資料開放平臺的資料集 ${datasetId} 沒有登記 CSV，登記的格式可能已變更。`);
+  return urls;
+};

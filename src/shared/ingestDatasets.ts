@@ -32,6 +32,12 @@ import { EXPORT_DATASET as monthlyTradeValue } from '@/domains/monthlyTradeValue
 import { EXPORT_DATASET as bimonthlyBusinessSales } from '@/domains/bimonthlyBusinessSales/service';
 import { EXPORT_DATASET as monthlyEinvoiceSales } from '@/domains/monthlyEinvoiceSales/service';
 import { EXPORT_DATASET as monthlyWholesaleRetailFoodSales } from '@/domains/monthlyWholesaleRetailFoodSales/service';
+import { EXPORT_DATASET as pension } from '@/domains/pension/service';
+import { EXPORT_DATASET as annualLifeExpectancy } from '@/domains/annualLifeExpectancy/service';
+import { EXPORT_DATASET as monthlyInsuranceMarket } from '@/domains/monthlyInsuranceMarket/service';
+import { EXPORT_DATASET as monthlyTaxRevenue } from '@/domains/monthlyTaxRevenue/service';
+import { EXPORT_DATASET as annualIncomeTax } from '@/domains/annualIncomeTax/service';
+import { EXPORT_DATASET as landPrice } from '@/domains/landPrice/service';
 import { EXPORT_DATASET as monthlyLoanBalance } from '@/domains/monthlyLoanBalance/service';
 import { EXPORT_DATASET as monthlyFundExpense } from '@/domains/monthlyFundExpense/service';
 import { EXPORT_DATASET as insurerFinancial } from '@/domains/insurerFinancial/service';
@@ -86,6 +92,12 @@ export const DATASET_BY_JOB: Record<string, string> = {
   'bimonthly-business-sales': bimonthlyBusinessSales,
   'monthly-einvoice-sales': monthlyEinvoiceSales,
   'monthly-wholesale-retail-food-sales': monthlyWholesaleRetailFoodSales,
+  'pension': pension,
+  'annual-life-expectancy': annualLifeExpectancy,
+  'monthly-insurance-market': monthlyInsuranceMarket,
+  'monthly-tax-revenue': monthlyTaxRevenue,
+  'annual-income-tax': annualIncomeTax,
+  'land-price': landPrice,
   'monthly-loan-balance': monthlyLoanBalance,
   'monthly-fund-expense': monthlyFundExpense,
   'insurer-financial': insurerFinancial,
@@ -113,6 +125,7 @@ const SNAPSHOT_WINDOW_DATASETS = new Set([
   dailyTaibirRate,
   monthlyYouthHomeLoan,
   monthlyTownshipPopulation,
+  pension,
   monthlyFundExpense,
   insurerFinancial,
   monthlyLaborFundSectorWeight,
