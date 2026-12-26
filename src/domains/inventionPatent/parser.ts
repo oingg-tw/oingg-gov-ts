@@ -21,7 +21,8 @@ const ORGANIZATION =
   /公司|大學|學院|學校|法人|基金會|協會|學會|公會|農會|研究|實驗室|醫院|政府|委員會|中心|企業|事業|工業|工廠|集團|商行|實業|科技|機構|組織|.{4}[部局署院廠所會社行館處校]$/;
 const INDIVIDUAL = '個人';
 
-const applicantName = (raw: string | null): string | null => {
+/** 機構留原文，自然人和認不出來的寫「個人」。 */
+export const organizationName = (raw: string | null): string | null => {
   const name = raw?.trim();
   if (!name) return null;
   return ORGANIZATION.test(name) ? name : INDIVIDUAL;
@@ -46,7 +47,7 @@ export const parseInventionPatents = (patents: TipoPatent[]): InventionPatentPoi
       publicationNo: String(publication['publish-no']),
       patentNo: patent['patent-right']['patent-no'],
       patentTitle: patent['patent-title']['patent-name-chinese']?.trim() || null,
-      applicantNames: applicants.map((a) => applicantName(a['chinese-name'])),
+      applicantNames: applicants.map((a) => organizationName(a['chinese-name'])),
       applicantCountryCodes: applicants.map((a) => a['english-country']),
       ipcCodes: inOrder(patent['classification-ipc']).map((c) => c['ipc-full']),
       applicationDate,

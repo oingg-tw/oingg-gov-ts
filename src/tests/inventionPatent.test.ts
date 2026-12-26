@@ -5,6 +5,7 @@ vi.mock('@/shared/bronze', () => ({ fetchUpstream }));
 
 import { fetchInventionPatents, type TipoPatent } from '@/adapters/tipo/client';
 import { parseInventionPatents } from '@/domains/inventionPatent/parser';
+import { parseInventionPatentTransfers } from '@/domains/inventionPatentTransfer/parser';
 
 // 結構照 2026-12-26 的真實回應，姓名是編的
 const patent = (over: { publishNo?: string; licenceDate?: string | null; patentNo?: string | null; publishDate?: string; applicants?: [string | null, string][] } = {}): TipoPatent => ({
@@ -51,6 +52,21 @@ describe('parseInventionPatents', () => {
   });
   it('rejects a missing announcement date', () => {
     expect(() => parseInventionPatents([patent({ publishDate: '' })])).toThrow('公告日');
+  });
+});
+
+describe('parseInventionPatentTransfers', () => {
+  const party = <K extends string>(key: K, ...names: (string | null)[]) => names.map((name, i) => ({ '-sequence': i + 1, [key]: name }) as { '-sequence': number } & Record<K, string | null>);
+  it('keeps one row per transfer and replaces natural persons', () => {
+    const alteration = [
+      { '-sequence': 1, 'alteration-id1s': party('alteration-name1', '甲公司', '王小明'), 'alteration-id2s': party('alteration-name2', '乙公司') },
+      { '-sequence': 2, 'alteration-id1s': party('alteration-name1', '乙公司'), 'alteration-id2s': party('alteration-name2', null) },
+    ];
+    expect(parseInventionPatentTransfers([{ 'appl-no': '093119022', alteration }])).toEqual([
+      { applicationNo: '093119022', transferSequence: 1, transferorNames: ['甲公司', '個人'], transfereeNames: ['乙公司'] },
+      { applicationNo: '093119022', transferSequence: 2, transferorNames: ['乙公司'], transfereeNames: [null] },
+    ]);
+    expect(() => parseInventionPatentTransfers([{ 'appl-no': '093119022', alteration: [] }])).toThrow('093119022');
   });
 });
 

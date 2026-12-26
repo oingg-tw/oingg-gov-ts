@@ -1,5 +1,5 @@
 {
-  "說明": "gov-ts 每支 export view（2026-12-21 加 v_fund_distributions、12-22 加利率健檢四支、12-23 加總經歷史七支和期交所、評議中心、勞退基金六支、營建房市四支、12-26 加外銷訂單分產品別兩支、加信用卡消費三支、進出口按貨品分、TAIBIR 各一支、行業銷售三支、房市五支、人口一支、貸款六支、基金費用一支、保險四支、退休八支、平均餘命一支、稅五支、地價兩支、家庭收支兩支、藥品與醫材許可證和發明專利各一支，共 90 支） 的來源名稱、政府資料開放平臺登記，以及看到的登記錯誤。給數據中台盤點網站出處的資料集名稱和提供機關用（2026-12-21 請求）。平臺欄位取自 data.gov.tw 目錄匯出（https://data.gov.tw/datasets/export/csv，2026-12-21 下載）和 https://data.gov.tw/api/v2/rest/dataset/<id>；來源名稱取自 2026-12-21 實際回應。export.ingestion_runs 不是資料 view，不列。",
+  "說明": "gov-ts 每支 export view（2026-12-21 加 v_fund_distributions、12-22 加利率健檢四支、12-23 加總經歷史七支和期交所、評議中心、勞退基金六支、營建房市四支、12-26 加外銷訂單分產品別兩支、加信用卡消費三支、進出口按貨品分、TAIBIR 各一支、行業銷售三支、房市五支、人口一支、貸款六支、基金費用一支、保險四支、退休八支、平均餘命一支、稅五支、地價兩支、家庭收支兩支、藥品與醫材許可證一支、發明專利兩支，共 91 支） 的來源名稱、政府資料開放平臺登記，以及看到的登記錯誤。給數據中台盤點網站出處的資料集名稱和提供機關用（2026-12-21 請求）。平臺欄位取自 data.gov.tw 目錄匯出（https://data.gov.tw/datasets/export/csv，2026-12-21 下載）和 https://data.gov.tw/api/v2/rest/dataset/<id>；來源名稱取自 2026-12-21 實際回應。export.ingestion_runs 不是資料 view，不列。",
   "查核日期": "2026-12-21",
   "欄位": {
     "export_view": "export 下的 view 名",
@@ -1494,7 +1494,23 @@
       },
       "same_url_as_platform": false,
       "registration_issues": [],
-      "notes": "1973 年公告的起。發明人、代理人、地址沒有存，申請人是自然人的寫「個人」；消滅日沒有收（來源只有生效日，沒有登錄日）。"
+      "notes": "1973 年公告的起。申請人是現在登記的名字，不是公告當時的。發明人、代理人、地址沒有存，申請人是自然人的寫「個人」；消滅日沒有收（來源只有生效日，沒有登錄日）。"
+    },
+    {
+      "export_view": "v_invention_patent_transfers",
+      "source_agency": "經濟部智慧財產局",
+      "source_url": "https://cloud.tipo.gov.tw/S220/opdataapi/api/PatentAlteration（類別 1 發明，全部）",
+      "source_name": "專利案件讓與紀錄",
+      "platform_dataset_id": "30128",
+      "platform_title": "專利案件讓與紀錄",
+      "platform_publisher": "經濟部智慧財產局",
+      "platform_links_to": {
+        "download": "cloud.tipo.gov.tw 同一支 API，登記的網址只給 10 筆",
+        "related": null
+      },
+      "same_url_as_platform": false,
+      "registration_issues": [],
+      "notes": "每次讓與的讓與人、受讓人，來源沒有日期。自然人寫「個人」。"
     }
   ],
   "歸屬邊界": {

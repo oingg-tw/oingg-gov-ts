@@ -71,6 +71,7 @@ export const INGEST_GROUPS: Record<string, string[]> = {
     'business-cycle-reference-date',
     'medical-product-permit',
     'invention-patent',
+    'invention-patent-transfer',
   ],
 };
 

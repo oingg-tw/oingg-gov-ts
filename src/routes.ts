@@ -37,6 +37,7 @@ import monthlyCreditCardSpendingRouter from '@/domains/monthlyCreditCardSpending
 import monthlyTradeValueRouter from '@/domains/monthlyTradeValue/route';
 import medicalProductPermitRouter from '@/domains/medicalProductPermit/route';
 import inventionPatentRouter from '@/domains/inventionPatent/route';
+import inventionPatentTransferRouter from '@/domains/inventionPatentTransfer/route';
 import bimonthlyBusinessSalesRouter from '@/domains/bimonthlyBusinessSales/route';
 import monthlyEinvoiceSalesRouter from '@/domains/monthlyEinvoiceSales/route';
 import monthlyWholesaleRetailFoodSalesRouter from '@/domains/monthlyWholesaleRetailFoodSales/route';
@@ -132,6 +133,7 @@ ingestRouter.use(monthlyCreditCardSpendingRouter);
 ingestRouter.use(monthlyTradeValueRouter);
 ingestRouter.use(medicalProductPermitRouter);
 ingestRouter.use(inventionPatentRouter);
+ingestRouter.use(inventionPatentTransferRouter);
 ingestRouter.use(bimonthlyBusinessSalesRouter);
 ingestRouter.use(monthlyEinvoiceSalesRouter);
 ingestRouter.use(monthlyWholesaleRetailFoodSalesRouter);
