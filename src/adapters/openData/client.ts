@@ -1,7 +1,7 @@
 import { OUTBOUND_USER_AGENT } from '@/shared/config';
 import { fetchUpstream, lastModifiedOf } from '@/shared/bronze';
 
-// 固定網址的 CSV（UTF-8，有沒有 BOM 都可以），不用金鑰：投信投顧公會、央行牌告利率、聯徵中心、經濟部、國發會 PMI、評議中心、勞動部、美國財政部共用。
+// 固定網址的 CSV（預設 UTF-8，有沒有 BOM 都可以；臺北市的是 Big5），不用金鑰：投信投顧公會、央行牌告利率、聯徵中心、經濟部、國發會 PMI、評議中心、勞動部、美國財政部共用。
 
 export interface OpenDataCsv {
   content: string;
@@ -12,11 +12,11 @@ export interface OpenDataCsv {
   lastModified: Date | null;
 }
 
-export const fetchOpenDataCsv = async (url: string): Promise<OpenDataCsv> => {
+export const fetchOpenDataCsv = async (url: string, encoding: 'utf-8' | 'big5' = 'utf-8'): Promise<OpenDataCsv> => {
   const response = await fetchUpstream(url, 'csv', { headers: { 'User-Agent': OUTBOUND_USER_AGENT } });
   if (!response.ok) {
     throw new Error(`開放資料 CSV 下載失敗：HTTP ${response.status}（url=${url}）`);
   }
-  const content = response.body.toString('utf8').replace(/^\uFEFF/, ''); // 去掉 BOM，避免第一欄位名稱比對失敗
+  const content = new TextDecoder(encoding).decode(response.body); // TextDecoder 會去掉 BOM，第一欄的名稱才比得到
   return { content, lastModified: lastModifiedOf(response) };
 };

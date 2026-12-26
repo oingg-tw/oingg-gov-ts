@@ -32,6 +32,12 @@ import { EXPORT_DATASET as monthlyTradeValue } from '@/domains/monthlyTradeValue
 import { EXPORT_DATASET as bimonthlyBusinessSales } from '@/domains/bimonthlyBusinessSales/service';
 import { EXPORT_DATASET as monthlyEinvoiceSales } from '@/domains/monthlyEinvoiceSales/service';
 import { EXPORT_DATASET as monthlyWholesaleRetailFoodSales } from '@/domains/monthlyWholesaleRetailFoodSales/service';
+import { EXPORT_DATASET as monthlyOwnershipRegistration } from '@/domains/monthlyOwnershipRegistration/service';
+import { EXPORT_DATASET as monthlyBuildingStart } from '@/domains/monthlyBuildingStart/service';
+import { EXPORT_DATASET as monthlyTaipeiHousingPriceIndex } from '@/domains/monthlyTaipeiHousingPriceIndex/service';
+import { EXPORT_DATASET as monthlyConsumerLoanBalance } from '@/domains/monthlyConsumerLoanBalance/service';
+import { EXPORT_DATASET as monthlyYouthHomeLoan } from '@/domains/monthlyYouthHomeLoan/service';
+import { EXPORT_DATASET as monthlyTownshipPopulation } from '@/domains/monthlyTownshipPopulation/service';
 import { EXPORT_DATASET as monthlyUnemploymentRate } from '@/domains/monthlyUnemploymentRate/service';
 import { EXPORT_DATASET as quarterlyGdp } from '@/domains/quarterlyGdp/service';
 import { EXPORT_DATASET as quarterlyGdpExpenditure } from '@/domains/quarterlyGdpExpenditure/service';
@@ -77,6 +83,12 @@ export const DATASET_BY_JOB: Record<string, string> = {
   'bimonthly-business-sales': bimonthlyBusinessSales,
   'monthly-einvoice-sales': monthlyEinvoiceSales,
   'monthly-wholesale-retail-food-sales': monthlyWholesaleRetailFoodSales,
+  'monthly-ownership-registration': monthlyOwnershipRegistration,
+  'monthly-building-start': monthlyBuildingStart,
+  'monthly-taipei-housing-price-index': monthlyTaipeiHousingPriceIndex,
+  'monthly-consumer-loan-balance': monthlyConsumerLoanBalance,
+  'monthly-youth-home-loan': monthlyYouthHomeLoan,
+  'monthly-township-population': monthlyTownshipPopulation,
   'monthly-unemployment-rate': monthlyUnemploymentRate,
   'quarterly-gdp': quarterlyGdp,
   'quarterly-gdp-expenditure': quarterlyGdpExpenditure,
@@ -85,14 +97,16 @@ export const DATASET_BY_JOB: Record<string, string> = {
   'us-policy-rate': usPolicyRate,
 };
 
-// 重跑一段日期（scripts/replayIngest.ts）：SITCA 三支的檔案只涵蓋最近 2 個交易日／當月／約一個月的配息基準日，TAIBIR 是最近 30 個交易日，評議中心、勞退
-// 投資類別只有最新一期，區間裡每一次都要依序重跑；
+// 重跑一段日期（scripts/replayIngest.ts）：SITCA 三支的檔案只涵蓋最近 2 個交易日／當月／約一個月的配息基準日，TAIBIR 是最近 30 個交易日，戶政司一次只抓
+// 幾個月，評議中心、新青安、勞退投資類別只有最新一期，區間裡每一次都要依序重跑；
 // 其他來源每個檔就是整段歷史，只重跑最後一次就好（依序全跑，最後留下的也是最後那次）。
 const SNAPSHOT_WINDOW_DATASETS = new Set([
   fundDailyNav,
   fundBasicInfo,
   fundDistribution,
   dailyTaibirRate,
+  monthlyYouthHomeLoan,
+  monthlyTownshipPopulation,
   monthlyLaborFundSectorWeight,
   quarterlyInsurerDispute,
 ]);

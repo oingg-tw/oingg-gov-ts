@@ -1,5 +1,5 @@
 {
-  "說明": "gov-ts 每支 export view（2026-12-21 加 v_fund_distributions、12-22 加利率健檢四支、12-23 加總經歷史七支和期交所、評議中心、勞退基金六支、營建房市四支、12-26 加外銷訂單分產品別兩支、12-26 期交所三支移交 oingg-taifex-ts、加信用卡消費三支、進出口按貨品分、TAIBIR 各一支、行業銷售三支，共 50 支） 的來源名稱、政府資料開放平臺登記，以及看到的登記錯誤。給數據中台盤點網站出處的資料集名稱和提供機關用（2026-12-21 請求）。平臺欄位取自 data.gov.tw 目錄匯出（https://data.gov.tw/datasets/export/csv，2026-12-21 下載）和 https://data.gov.tw/api/v2/rest/dataset/<id>；來源名稱取自 2026-12-21 實際回應。export.ingestion_runs 不是資料 view，不列。",
+  "說明": "gov-ts 每支 export view（2026-12-21 加 v_fund_distributions、12-22 加利率健檢四支、12-23 加總經歷史七支和期交所、評議中心、勞退基金六支、營建房市四支、12-26 加外銷訂單分產品別兩支、12-26 期交所三支移交 oingg-taifex-ts、加信用卡消費三支、進出口按貨品分、TAIBIR 各一支、行業銷售三支、房市五支、人口一支，共 56 支） 的來源名稱、政府資料開放平臺登記，以及看到的登記錯誤。給數據中台盤點網站出處的資料集名稱和提供機關用（2026-12-21 請求）。平臺欄位取自 data.gov.tw 目錄匯出（https://data.gov.tw/datasets/export/csv，2026-12-21 下載）和 https://data.gov.tw/api/v2/rest/dataset/<id>；來源名稱取自 2026-12-21 實際回應。export.ingestion_runs 不是資料 view，不列。",
   "查核日期": "2026-12-21",
   "欄位": {
     "export_view": "export 下的 view 名",
@@ -833,6 +833,111 @@
       "same_url_as_platform": true,
       "registration_issues": [],
       "notes": "1999-01 起，38 個行業。"
+    },
+    {
+      "export_view": "v_monthly_ownership_registrations",
+      "source_agency": "內政部",
+      "source_url": "https://statis.moi.gov.tw/micst/webMain.aspx?sys=220&kind=21&type=1&funid=c0510302…（建物）、c0510202…（土地）",
+      "source_name": "建物所有權登記、土地所有權登記（CSV 第一格）",
+      "platform_dataset_id": "13898、13867",
+      "platform_title": "建物所有權登記─按區域別登記項目別分、土地所有權登記─按區域別登記項目別分",
+      "platform_publisher": "統計處",
+      "platform_links_to": {
+        "download": "https://statis.moi.gov.tw/micst/webMain.aspx?sys=220&kind=21&type=1&funid=c0510302…、c0510202…&ym=10901&ymt=10910（期別固定在 109 年 1～10 月）",
+        "related": null
+      },
+      "same_url_as_platform": false,
+      "registration_issues": [
+        "平臺登記的下載網址把期別固定在 109 年 1～10 月；備註欄寫明調整 ym 和 ymt 取得其他期別，我們照做。",
+        "平臺的提供機關只寫「統計處」，是內政部統計處。"
+      ],
+      "notes": "1999-01 起。建物的買賣一項跟 v_monthly_building_sale_registrations 相同。"
+    },
+    {
+      "export_view": "v_monthly_building_starts",
+      "source_agency": "內政部",
+      "source_url": "https://statis.moi.gov.tw/micst/webMain.aspx?sys=220&kind=21&type=1&funid=c0850402…",
+      "source_name": "建築物開工統計（CSV 第一格）",
+      "platform_dataset_id": "13490",
+      "platform_title": "建築物開工統計─按區域別及構造別分",
+      "platform_publisher": "統計處",
+      "platform_links_to": {
+        "download": "opdadm.moi.gov.tw（內政部資料平臺的檔案）",
+        "related": null
+      },
+      "same_url_as_platform": false,
+      "registration_issues": [
+        "備註欄寫的查詢網址可以取得其他期別，我們用它，只取不分構造的合計。",
+        "平臺的提供機關只寫「統計處」，是內政部統計處。"
+      ],
+      "notes": "2009-01 起。"
+    },
+    {
+      "export_view": "v_monthly_taipei_housing_price_indices",
+      "source_agency": "臺北市政府地政局",
+      "source_url": "https://data.taipei/api/dataset/ce4ea2c6-6334-44f8-945a-5705492b187d/resource/02c7bb70-2113-4daf-81d3-5c14b9ae26df/download",
+      "source_name": "檔案本身沒有表名（第一欄欄名是「住宅價格月指數類別」）",
+      "platform_dataset_id": "121381",
+      "platform_title": "臺北市住宅價格月指數",
+      "platform_publisher": "臺北市政府地政局",
+      "platform_links_to": {
+        "download": "data.taipei（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "2012-08 起，只有臺北市。Big5 編碼。"
+    },
+    {
+      "export_view": "v_monthly_consumer_loan_balances",
+      "source_agency": "中央銀行",
+      "source_url": "https://www.cbc.gov.tw/public/data/OpenData/經研處/EF99M01.csv",
+      "source_name": "EF99M01（央行的表號；檔案本身沒有表名）",
+      "platform_dataset_id": "6549",
+      "platform_title": "消費者貸款及建築貸款餘額",
+      "platform_publisher": "中央銀行",
+      "platform_links_to": {
+        "download": "www.cbc.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "1988-07 起。平臺寫的更新日停在 2024-08-08，檔案其實每月都換。"
+    },
+    {
+      "export_view": "v_monthly_youth_home_loans",
+      "source_agency": "財政部國庫署",
+      "source_url": "https://newgovshare.nta.gov.tw/tdqi/opendata/D5_01.csv",
+      "source_name": "檔案本身沒有表名（欄名開頭是「青年安心成家貸款」）",
+      "platform_dataset_id": "7383",
+      "platform_title": "青年安心成家貸款",
+      "platform_publisher": "財政部國庫署",
+      "platform_links_to": {
+        "download": "newgovshare.nta.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "來源只有最新一個月，2026-10 起累積。"
+    },
+    {
+      "export_view": "v_monthly_township_populations",
+      "source_agency": "內政部戶政司",
+      "source_url": "https://www.ris.gov.tw/rs-opendata/api/v1/datastore/ODRP010/<民國年月>、ODRP014/<民國年月>",
+      "source_name": "ODRP010、ODRP014（API 的資料集編號；回應裡沒有表名）",
+      "platform_dataset_id": "77140、77132",
+      "platform_title": "各村（里）戶籍人口統計月報表（新增區域代碼）、村里戶數、單一年齡人口（新增區域代碼）",
+      "platform_publisher": "戶政司",
+      "platform_links_to": {
+        "download": "www.ris.gov.tw 和 opdadm.moi.gov.tw（一個月一個檔）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [
+        "77140 的 API 說明寫在「資料集描述」，77132 的寫在「備註」；兩筆都寫明 API 路徑要填年月。",
+        "平臺的提供機關只寫「戶政司」，是內政部戶政司。"
+      ],
+      "notes": "2018-01 起，從村里加總到鄉鎮市區。"
     }
   ],
   "歸屬邊界": {

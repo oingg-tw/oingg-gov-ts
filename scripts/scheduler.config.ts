@@ -117,5 +117,12 @@ export const schedulerConfig = {
     { name: 'monthly-five-major-bank-new-loan-weekly', path: '/api/ingest/monthly-five-major-bank-new-loan', schedule: '33 3 * * 4' },
     { name: 'monthly-building-sale-registration-weekly', path: '/api/ingest/monthly-building-sale-registration', schedule: '34 3 * * 4' },
     { name: 'monthly-building-permit-weekly', path: '/api/ingest/monthly-building-permit', schedule: '35 3 * * 4' },
+    // 房市五支、人口一支（使用者 2026-12-26 決定收），都是每月換檔。新青安只有最新一個月，漏了補不回來；人口那支一次最多約 2 分鐘，排最後。
+    { name: 'monthly-ownership-registration-weekly', path: '/api/ingest/monthly-ownership-registration', schedule: '36 3 * * 4' },
+    { name: 'monthly-building-start-weekly', path: '/api/ingest/monthly-building-start', schedule: '37 3 * * 4' },
+    { name: 'monthly-taipei-housing-price-index-weekly', path: '/api/ingest/monthly-taipei-housing-price-index', schedule: '38 3 * * 4' },
+    { name: 'monthly-consumer-loan-balance-weekly', path: '/api/ingest/monthly-consumer-loan-balance', schedule: '39 3 * * 4' },
+    { name: 'monthly-youth-home-loan-weekly', path: '/api/ingest/monthly-youth-home-loan', schedule: '40 3 * * 4' },
+    { name: 'monthly-township-population-weekly', path: '/api/ingest/monthly-township-population', schedule: '41 3 * * 4' },
   ] satisfies SchedulerJobConfig[],
 };
