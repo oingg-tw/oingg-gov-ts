@@ -122,69 +122,8 @@ function buildUpdateArgs(job: SchedulerJobConfig, isCreate: boolean): string[] {
   return args;
 }
 
-// 只認這份 config 實際會用到的 cron 語法（分鐘：單一值/逗號清單/*；小時：單一值/範圍/逗號清單/*），
-// 不比對 day-of-month/day-of-week——兩個 job 只要有可能在同一天同一分鐘觸發就列為碰撞，要自己判斷
-// 是不是真的有意義的重疊。
-function expandMinuteField(field: string): number[] {
-  if (field === '*') return Array.from({ length: 60 }, (_, i) => i);
-  if (field.startsWith('*/')) {
-    const step = Number(field.slice(2));
-    const out: number[] = [];
-    for (let m = 0; m < 60; m += step) out.push(m);
-    return out;
-  }
-  return field.split(',').map(Number);
-}
-
-function expandHourField(field: string): number[] {
-  if (field === '*') return Array.from({ length: 24 }, (_, i) => i);
-  const out = new Set<number>();
-  for (const part of field.split(',')) {
-    if (part.includes('-')) {
-      const [start, end] = part.split('-').map(Number);
-      for (let h = start; h <= end; h++) out.add(h);
-    } else {
-      out.add(Number(part));
-    }
-  }
-  return [...out];
-}
-
-function expandSchedule(cron: string): Set<string> {
-  const [minuteField, hourField] = cron.split(' ');
-  const minutes = expandMinuteField(minuteField);
-  const hours = expandHourField(hourField);
-  const times = new Set<string>();
-  for (const h of hours) {
-    for (const m of minutes) {
-      times.add(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
-    }
-  }
-  return times;
-}
-
-function checkCollisions(jobs: SchedulerJobConfig[]): void {
-  const expanded = jobs.map((j) => ({ name: j.name, times: expandSchedule(j.schedule) }));
-  const collisions: string[] = [];
-  for (let i = 0; i < expanded.length; i++) {
-    for (let j = i + 1; j < expanded.length; j++) {
-      const shared = [...expanded[i].times].filter((t) => expanded[j].times.has(t));
-      if (shared.length > 0) {
-        collisions.push(`${expanded[i].name} vs ${expanded[j].name} at ${shared.join(', ')}`);
-      }
-    }
-  }
-  if (collisions.length > 0) {
-    console.log(`\n[reconcile] ⚠️  MINUTE COLLISIONS in config (${collisions.length}) — review before applying:`);
-    for (const c of collisions) console.log(`  ! ${c}`);
-  } else {
-    console.log('\n[reconcile] No minute collisions among configured jobs.');
-  }
-}
-
 function main() {
   const apply = process.argv.includes('--apply');
-  checkCollisions(schedulerConfig.jobs);
   console.log(`\n[reconcile] Fetching actual Cloud Scheduler state (location=${schedulerConfig.region})...`);
   const actual = listActualJobs();
 

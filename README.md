@@ -169,7 +169,7 @@ is the single source of truth (job name / path / cron), and
 Scheduler and applies the difference.
 
 ```
-pnpm scheduler:check    # dry run — report drift, warn about same-minute collisions
+pnpm scheduler:check    # dry run — report drift
 pnpm scheduler:apply    # create missing jobs / update mismatched ones
 ```
 
@@ -464,7 +464,7 @@ tuning the pg pool size, which is currently not worth doing (see
 
 ## 待辦
 
-### 進行中（2026-12-24 整理）
+### 進行中（2026-12-26 整理）
 
 使用者 11-24 要各 agent 整理待辦，11-25 要各 session 直接跟他回報（管理站轉達）。日期是台北時間。有日期的提醒只活在政府資料後台那個 Claude session 裡，session 斷了就照這張表手動做。細節記在那個 session 的記憶。
 
@@ -475,6 +475,11 @@ tuning the pg pool size, which is currently not worth doing (see
 **排了日期**
 
 - 12-29～12-31：央行統計資料庫月更後，政策利率第一次拿資料庫跟「重貼現率」網頁比對重疊的日期；對不上會回 502 並告警。
+- 排程 56 併 4，做到一半（使用者 2026-12-26 換顯卡，先停）：程式已上正式站（00104-xvr），四支新排程建好但**暫停中**，舊的 56 支照常跑，資料不受影響。接著做：
+  1. 恢復四支新的（`gcloud scheduler jobs resume`），手動觸發 gov-fund-nav-daily、gov-latest-only-weekly、gov-history-weekly 到成功（12-26 中午 SITCA 連線逾時、國際清算銀行 503；gov-macro-daily 已成功，56 秒）。
+  2. 套用 `scripts/alert-policy-fund-daily-nav-absent.json`（其他告警都套好了），停用舊的 56 支，跟管理站和選股數據中台回報。
+  3. 四支都照排程跑過一次後，刪掉舊的 56 支。
+- 2026-12-28 22:13：核對 12-24 的基金淨值，要從 494 筆變成約 4,500 筆；沒補到，12-29 22:02 前手動補。
 - 2027-01-25：測試用的 `oingg-gov-bronze-dev` 12-24 起不再寫入，裡面的檔滿 30 天自動刪完，確認空了就把 bucket 刪掉。
 - 2027-03-22：看銀行局提前清償違約金有沒有新版，做法見 [data/README.md](data/README.md)，之後每季一次。
 
