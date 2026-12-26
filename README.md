@@ -198,6 +198,8 @@ each `/api/ingest/<dataset>` on the same instance (`src/shared/ingestGroupHandle
 - The two TAIFEX position files hold only the latest trading day and were seen changing at
   06:36 the next morning. The 22:02 run gets the previous trading day; the 03:05 run tries
   again before the file changes. If both runs fail, repeat one by hand before 06:36.
+  A file that is served but more than three trading days old counts as a failure
+  (`assertTaifexFresh` in `src/adapters/taifex/client.ts`).
 - To re-run one dataset that just succeeded, POST its own `/api/ingest/<dataset>` with a user
   account (command in [data/README.md](data/README.md)).
 

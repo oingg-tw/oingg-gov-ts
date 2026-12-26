@@ -1,4 +1,4 @@
-import { fetchTaifexCsv } from '@/adapters/taifex/client';
+import { assertTaifexFresh, fetchTaifexCsv } from '@/adapters/taifex/client';
 import { parseDailyFuturesLargeTraderPosition } from '@/domains/dailyFuturesLargeTraderPosition/parser';
 import { ingestSeries } from '@/shared/ingestSeries';
 
@@ -9,5 +9,6 @@ export const ingestDailyFuturesLargeTraderPosition = () =>
   ingestSeries(EXPORT_DATASET, async () => {
     const { content, lastModified } = await fetchTaifexCsv('OpenInterestOfLargeTradersFutures');
     const rows = parseDailyFuturesLargeTraderPosition(content);
+    await assertTaifexFresh(rows.map((p) => p.tradeDate));
     return { tables: [{ model: 'DailyFuturesLargeTraderPosition', keys: ['tradeDate', 'contractCode', 'expiryCode', 'traderType'], rows }], dates: rows.map((p) => p.tradeDate), sourceLastModified: lastModified };
   });
