@@ -7,11 +7,11 @@ import { fetchInventionPatents, type TipoPatent } from '@/adapters/tipo/client';
 import { parseInventionPatents } from '@/domains/inventionPatent/parser';
 
 // 結構照 2026-12-26 的真實回應，姓名是編的
-const patent = (over: { publishNo?: string; patentNo?: string | null; publishDate?: string; applicants?: [string | null, string][] } = {}): TipoPatent => ({
+const patent = (over: { publishNo?: string; licenceDate?: string | null; patentNo?: string | null; publishDate?: string; applicants?: [string | null, string][] } = {}): TipoPatent => ({
   'publication-reference': { 'notice-date': '2005/12/01', 'publish-no': over.publishNo ?? 'I467395', 'publish-date': over.publishDate ?? '2015/01/01' },
   'application-reference': { 'appl-no': '093115631', 'appl-date': '2004/05/31' },
   'patent-title': { 'patent-name-chinese': '文字輸入方法' },
-  'patent-right': { 'patent-no': over.patentNo === undefined ? 'I467395' : over.patentNo },
+  'patent-right': { 'patent-no': over.patentNo === undefined ? 'I467395' : over.patentNo, 'licence-date': over.licenceDate === undefined ? '2015/01/01' : over.licenceDate },
   parties: {
     applicants: (over.applicants ?? [['測試股份有限公司', 'TW']]).map(([name, country], i) => ({ '-sequence': i + 1, 'chinese-name': name, 'english-country': country })),
   },
@@ -37,6 +37,7 @@ describe('parseInventionPatents', () => {
         applicationDate: new Date('2004-05-31'),
         earlyPublicationDate: new Date('2005-12-01'),
         announcementDate: new Date('2015-01-01'),
+        certificateDate: new Date('2015-01-01'),
       },
     ]);
   });
@@ -44,8 +45,8 @@ describe('parseInventionPatents', () => {
     expect(names('陳德行', '王大社', '約翰‧史密斯', '測試製藥廠', '國立測試大學')).toEqual(['個人', '個人', '個人', '測試製藥廠', '國立測試大學']);
   });
   it('accepts old patents without a certificate number or applicants', () => {
-    expect(parseInventionPatents([patent({ publishNo: '081280', patentNo: null, applicants: [] })])).toMatchObject([
-      { publicationNo: '081280', patentNo: null, applicantNames: [] },
+    expect(parseInventionPatents([patent({ publishNo: '081280', patentNo: null, licenceDate: null, applicants: [] })])).toMatchObject([
+      { publicationNo: '081280', patentNo: null, certificateDate: null, applicantNames: [] },
     ]);
   });
   it('rejects a missing announcement date', () => {

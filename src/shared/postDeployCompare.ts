@@ -90,7 +90,7 @@ export const VIEW_KEYS: Record<string, { period?: string[]; key?: string[] }> = 
   v_monthly_youth_home_loans: { period: ['year_month'], key: ['bank_name'] },
   v_monthly_township_populations: { period: ['year_month'], key: ['township_code'] },
   v_medical_product_permits: { key: ['permit_no'] },
-  v_invention_patents: { period: ['announcement_date'], key: ['publication_no'] },
+  v_invention_patents: { period: ['announcement_date'], key: ['application_no'] },
   v_monthly_trade_values_by_commodity: { period: ['year_month'], key: ['trade_flow', 'commodity_level', 'commodity_code'] },
   v_monthly_unemployment_rates: { period: ['year_month'], key: ['category'] },
   v_monthly_usd_exchange_rates: { period: ['year_month'], key: ['currency_code'] },

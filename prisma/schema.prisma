@@ -1937,10 +1937,10 @@ model MedicalProductPermit {
 
 /// 核准公告的發明專利，由 /api/ingest/invention-patent 觸發向智慧財產局抓取（data.gov.tw/dataset/30126，GODL v1）。一件一列。
 model InventionPatent {
-  publicationNo String @id @map("publication_no") // 公告號
+  applicationNo String @id @map("application_no") // 申請號
 
+  publicationNo         String    @map("publication_no") // 公告號；撤銷後重新取得的會跟原專利相同
   patentNo              String?   @map("patent_no") // 證書號；早年有公告了但沒領證的，是 null
-  applicationNo         String    @map("application_no")
   patentTitle           String?   @map("patent_title")
   applicantNames        String[]  @map("applicant_names") // 照來源順序；自然人寫「個人」
   applicantCountryCodes String[]  @map("applicant_country_codes") // 跟 applicant_names 同順序
@@ -1948,6 +1948,7 @@ model InventionPatent {
   applicationDate       DateTime  @map("application_date") @db.Date
   earlyPublicationDate  DateTime? @map("early_publication_date") @db.Date
   announcementDate      DateTime  @map("announcement_date") @db.Date
+  certificateDate       DateTime? @map("certificate_date") @db.Date // 發證日
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)

@@ -2,9 +2,9 @@ import type { TipoPatent } from '@/adapters/tipo/client';
 import { parseYmdDate } from '@/shared/parseSourceValue';
 
 export interface InventionPatentPoint {
+  applicationNo: string;
   publicationNo: string;
   patentNo: string | null;
-  applicationNo: string;
   patentTitle: string | null;
   applicantNames: (string | null)[];
   applicantCountryCodes: (string | null)[];
@@ -12,6 +12,7 @@ export interface InventionPatentPoint {
   applicationDate: Date;
   earlyPublicationDate: Date | null;
   announcementDate: Date;
+  certificateDate: Date | null;
 }
 
 // 來源沒有標自然人還是機構，只能看名稱。認不出是機構的一律當個人：寧可少留幾個機構名稱，也不把個人姓名存進來。
@@ -41,9 +42,9 @@ export const parseInventionPatents = (patents: TipoPatent[]): InventionPatentPoi
     if (!applicationDate || !announcementDate) throw new Error(`${label}：來源沒有申請日或公告日。`);
     const applicants = inOrder(patent.parties.applicants);
     return {
+      applicationNo: String(application['appl-no']),
       publicationNo: String(publication['publish-no']),
       patentNo: patent['patent-right']['patent-no'],
-      applicationNo: String(application['appl-no']),
       patentTitle: patent['patent-title']['patent-name-chinese']?.trim() || null,
       applicantNames: applicants.map((a) => applicantName(a['chinese-name'])),
       applicantCountryCodes: applicants.map((a) => a['english-country']),
@@ -51,5 +52,6 @@ export const parseInventionPatents = (patents: TipoPatent[]): InventionPatentPoi
       applicationDate,
       earlyPublicationDate: date(publication['notice-date'], '公開日'),
       announcementDate,
+      certificateDate: date(patent['patent-right']['licence-date'], '發證日'),
     };
   });
