@@ -4,6 +4,8 @@ import { withoutPreparedTime } from '@/adapters/cbc/index';
 import { withoutCloudflareParams } from '@/adapters/fed/client';
 import { currentRawObjects, fetchUpstream, inHostTurn, keepUpstream, rawObjectName, runRawContext, type UpstreamResponse } from '@/shared/bronze';
 import { bronzeRun } from '@/shared/bronzeRun';
+import { config } from '@/shared/config';
+import { requireRecentMonth } from '@/shared/ingestionRun';
 import { DATASET_BY_JOB, pickRunsToReplay } from '@/shared/ingestDatasets';
 import { BACKUP, INGEST_GROUPS, UNSCHEDULED } from '@/shared/ingestGroups';
 import { createHash } from 'node:crypto';
@@ -11,7 +13,7 @@ import { readFileSync } from 'node:fs';
 
 // 銅層 v1：每次抓到的回應先原樣存進 GCS 再解析，錯誤回應也存；跟同一網址上次存的一樣就記上次那個檔；
 // 寫不進去不擋匯入、記 [bronze-write-failed]；帶 replayRunId 時改回放存過的檔。
-const gcs = vi.hoisted(() => ({ putObjectIfAbsent: vi.fn(), getObject: vi.fn(), getObjectMetadata: vi.fn() }));
+const gcs = vi.hoisted(() => ({ putObjectIfAbsent: vi.fn(), getObject: vi.fn(), getObjectMetadata: vi.fn(), listObjects: vi.fn() }));
 const db = vi.hoisted(() => ({ ingestionRun: { findUnique: vi.fn() } }));
 vi.mock('@/adapters/gcs/client', () => gcs);
 vi.mock('@/adapters/prisma/index', () => ({ default: db }));
@@ -200,6 +202,33 @@ describe('bronze layer', () => {
       if (original === undefined) delete process.env.DATABASE_URL;
       else process.env.DATABASE_URL = original;
     }
+  });
+
+  it('reads the newest locally fetched copy of a source that blocks Cloud Run, only in production', async () => {
+    const url = 'https://www.banking.gov.tw/webdowndoc?file=/a.csv';
+    const stored = (day: string, source_url = url, http_status = '200') => ({ name: `www.banking.gov.tw/webdowndoc/${day}/000000000_x.csv`, metadata: { source_url, http_status } });
+    gcs.listObjects.mockResolvedValue([stored('2026-12-27'), stored('2026-12-26'), stored('2026-12-28', url, '503'), stored('2026-12-29', url.replace('a.csv', 'b.csv'))]);
+    gcs.getObject.mockResolvedValue({ body: Buffer.from('kept'), contentType: 'text/csv', metadata: { source_url: url, http_status: '200' } });
+    const download = vi.fn(async () => response(200, 'live'));
+    config.isProduction = true;
+    try {
+      const [got, objects] = await inRun(() => keepUpstream(url, 'csv', download));
+      expect(got.body.toString()).toBe('kept');
+      expect(objects).toEqual(['gs://bronze-test/www.banking.gov.tw/webdowndoc/2026-12-27/000000000_x.csv']);
+      expect(download).not.toHaveBeenCalled();
+      gcs.listObjects.mockResolvedValue([]);
+      await expect(inRun(() => keepUpstream(url, 'csv', download))).rejects.toThrow('scripts/fetchLocalOnly.ts');
+    } finally {
+      config.isProduction = false;
+    }
+    expect((await inRun(() => keepUpstream(url, 'csv', download)))[0].body.toString()).toBe('live');
+  });
+
+  it('fails a locally fetched monthly source once its newest month is more than three months old, except on a replay', async () => {
+    const october = [new Date('2026-09-01'), new Date('2026-10-01')];
+    expect(() => requireRecentMonth('v_x', october, new Date('2027-01-31'))).not.toThrow();
+    expect(() => requireRecentMonth('v_x', october, new Date('2027-02-01'))).toThrow('v_x 最新只到 2026-10');
+    await inRun(async () => requireRecentMonth('v_x', october, new Date('2027-02-01')), ['gs://b/x.csv']);
   });
 
   it('stores when the last object cannot be read', async () => {

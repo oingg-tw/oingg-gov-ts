@@ -67,6 +67,15 @@ vi.mock('@/domains/monthlyTradeValue/service', () => ({ ingestMonthlyTradeValue:
 vi.mock('@/domains/medicalProductPermit/service', () => ({ ingestMedicalProductPermit: ingest }));
 vi.mock('@/domains/inventionPatent/service', () => ({ ingestInventionPatent: ingest }));
 vi.mock('@/domains/inventionPatentTransfer/service', () => ({ ingestInventionPatentTransfer: ingest }));
+vi.mock('@/domains/monthlySalary/service', () => ({ ingestMonthlySalary: ingest }));
+vi.mock('@/domains/annualOccupationSalary/service', () => ({ ingestAnnualOccupationSalary: ingest }));
+vi.mock('@/domains/annualStartingSalary/service', () => ({ ingestAnnualStartingSalary: ingest }));
+vi.mock('@/domains/homeContract/service', () => ({ ingestHomeContract: ingest }));
+vi.mock('@/domains/quarterlyDepositLoanRate/service', () => ({ ingestQuarterlyDepositLoanRate: ingest }));
+vi.mock('@/domains/monthlyDomesticBankOverdueLoan/service', () => ({ ingestMonthlyDomesticBankOverdueLoan: ingest }));
+vi.mock('@/domains/monthlyBankAssetQuality/service', () => ({ ingestMonthlyBankAssetQuality: ingest }));
+vi.mock('@/domains/monthlyCreditCardIssuerStatistic/service', () => ({ ingestMonthlyCreditCardIssuerStatistic: ingest }));
+vi.mock('@/domains/creditCardIssuerTerm/service', () => ({ ingestCreditCardIssuerTerm: ingest }));
 vi.mock('@/domains/monthlyCreditCardSpending/service', () => ({ ingestMonthlyCreditCardSpending: ingest }));
 vi.mock('@/domains/monthlyFiveMajorBankNewLoan/service', () => ({ ingestMonthlyFiveMajorBankNewLoan: ingest }));
 vi.mock('@/domains/monthlyConstructionCostIndex/service', () => ({ ingestMonthlyConstructionCostIndex: ingest }));
@@ -109,6 +118,15 @@ import '@/domains/monthlyTradeValue/route';
 import '@/domains/medicalProductPermit/route';
 import '@/domains/inventionPatent/route';
 import '@/domains/inventionPatentTransfer/route';
+import '@/domains/monthlySalary/route';
+import '@/domains/annualOccupationSalary/route';
+import '@/domains/annualStartingSalary/route';
+import '@/domains/homeContract/route';
+import '@/domains/quarterlyDepositLoanRate/route';
+import '@/domains/monthlyDomesticBankOverdueLoan/route';
+import '@/domains/monthlyBankAssetQuality/route';
+import '@/domains/monthlyCreditCardIssuerStatistic/route';
+import '@/domains/creditCardIssuerTerm/route';
 import '@/domains/annualHouseholdFinance/route';
 import '@/domains/pension/route';
 import '@/domains/annualLifeExpectancy/route';
@@ -220,6 +238,15 @@ const rebuildRoutes = [
   ['/medical-product-permit', 'Failed to fetch medical product permits from the Food and Drug Administration.', 'Ingested medical product permits', 'permits', 'Medical product permit ingestion failed:'],
   ['/invention-patent', 'Failed to fetch invention patents from the Intellectual Property Office.', 'Ingested invention patents', 'patents', 'Invention patent ingestion failed:'],
   ['/invention-patent-transfer', 'Failed to fetch invention patent transfers from the Intellectual Property Office.', 'Ingested invention patent transfers', 'transfers', 'Invention patent transfer ingestion failed:'],
+  ['/monthly-salary', 'Failed to fetch monthly salaries from DGBAS.', 'Ingested monthly salaries', 'rows', 'Monthly salary ingestion failed:'],
+  ['/annual-occupation-salary', 'Failed to fetch occupation salaries from the Ministry of Labor.', 'Ingested occupation salaries', 'rows', 'Occupation salary ingestion failed:'],
+  ['/annual-starting-salary', 'Failed to fetch starting salaries from the Ministry of Labor.', 'Ingested starting salaries', 'rows', 'Starting salary ingestion failed:'],
+  ['/home-contract', 'Failed to fetch home contracts from the Joint Credit Information Center.', 'Ingested home contracts', 'rows', 'Home contract ingestion failed:'],
+  ['/quarterly-deposit-loan-rate', 'Failed to fetch deposit and loan rates from the central bank.', 'Ingested deposit and loan rates', 'rows', 'Deposit and loan rate ingestion failed:'],
+  ['/monthly-domestic-bank-overdue-loan', 'Failed to fetch domestic bank overdue loans from the central bank.', 'Ingested domestic bank overdue loans', 'rows', 'Domestic bank overdue loan ingestion failed:'],
+  ['/monthly-bank-asset-quality', 'Failed to fetch bank asset quality from the Banking Bureau.', 'Ingested bank asset quality', 'rows', 'Bank asset quality ingestion failed:'],
+  ['/monthly-credit-card-issuer-statistic', 'Failed to fetch credit card issuer statistics from the Banking Bureau.', 'Ingested credit card issuer statistics', 'rows', 'Credit card issuer statistic ingestion failed:'],
+  ['/credit-card-issuer-term', 'Failed to fetch credit card terms from the Banking Bureau.', 'Ingested credit card terms', 'rows', 'Credit card term ingestion failed:'],
   ['/monthly-credit-card-spending', 'Failed to fetch credit card spending from NCCC.', 'Ingested credit card spending', 'rows', 'Credit card spending ingestion failed:'],
   ['/monthly-five-major-bank-new-loan', 'Failed to fetch new loans of the five major banks from CBC.', 'Ingested new loans of the five major banks', 'rows', 'Five major bank new loan ingestion failed:'],
   ['/monthly-construction-cost-index', 'Failed to fetch construction cost indices from DGBAS.', 'Ingested construction cost indices', 'rows', 'Construction cost index ingestion failed:'],

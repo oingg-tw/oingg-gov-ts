@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash } from 'node:crypto';
-import { getObject, getObjectMetadata, putObjectIfAbsent, type GcsObject } from '@/adapters/gcs/client';
+import { getObject, getObjectMetadata, listObjects, putObjectIfAbsent, type GcsObject } from '@/adapters/gcs/client';
 import { config, readCleanEnv } from '@/shared/config';
 
 // 銅層（使用者 2026-11-11 定的，格式照五個上游服務共用的 v1）：每次向上游抓的回應，不管成功失敗，都先原樣存進
@@ -91,6 +91,22 @@ const replayFrom = async (run: RawRun, url: string): Promise<UpstreamResponse> =
   throw new Error(`要重跑的那次匯入沒有存 ${url} 的原始回應`);
 };
 
+// 擋 Cloud Run 連線的來源（銀行局 2026-12-27 實測，從台灣的電腦連得到）：正式環境不連，改讀 scripts/fetchLocalOnly.ts 在台灣的電腦抓好、存進銅層的那份。
+const LOCAL_ONLY_HOSTS = new Set(['www.banking.gov.tw']);
+
+/** 銅層裡某個網址存過的成功回應，舊的在前。不看 ingestion_runs，所以別台機器存的也找得到。 */
+export const storedRefs = async (bucket: string, url: string): Promise<string[]> =>
+  (await listObjects(bucket, endpointFolder(url)))
+    .filter(({ metadata }) => metadata.source_url === encodeURI(url) && metadata.http_status?.startsWith('2'))
+    .map(({ name }) => `gs://${bucket}/${name}`)
+    .sort();
+
+const fromLocalFetch = async (run: RawRun, bucket: string, url: string): Promise<UpstreamResponse> => {
+  const latest = (await storedRefs(bucket, url)).at(-1);
+  if (!latest) throw new Error(`銅層沒有 ${url}：這個來源擋 Cloud Run，要先在台灣的電腦跑 scripts/fetchLocalOnly.ts。`);
+  return replayFrom({ ...run, replay: { refs: [latest], loaded: new Map() } }, url);
+};
+
 // bucket 只增不刪，檔案的 metadata 不會變，讀過就記著。同一個端點一次抓幾十頁的，不記的話每一頁都要把前面的檔再查一遍。
 const metadataByRef = new Map<string, Record<string, string>>();
 
@@ -168,8 +184,10 @@ export const keepUpstream = async (
     throw new Error(`本機連的是 PRD 資料庫，不能連上游匯入（${url}）：這種匯入只能在 Cloud Run 跑，重跑請帶 replayRunId。`);
   }
 
-  const response = await inHostTurn(url, download);
   const bucket = readCleanEnv('BRONZE_BUCKET');
+  if (config.isProduction && run && bucket && LOCAL_ONLY_HOSTS.has(new URL(url).host)) return fromLocalFetch(run, bucket, url);
+
+  const response = await inHostTurn(url, download);
   if (!run || !bucket) {
     if (config.isProduction) logWriteFailure(run?.dataset ?? 'unknown', url, run ? '沒設 BRONZE_BUCKET' : '不在匯入範圍裡');
     else if (run) console.warn('[bronze] 沒設 BRONZE_BUCKET，這次的原始回應沒存（本機要設 oingg-gov-bronze）');

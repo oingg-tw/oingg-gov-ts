@@ -1996,3 +1996,251 @@ model InventionPatentTransfer {
   @@map("invention_patent_transfer")
   @@schema("public")
 }
+
+/// 受僱員工每人每月薪資，由 /api/ingest/monthly-salary 觸發向主計總處抓取（data.gov.tw/dataset/9634 總薪資、9663 經常性薪資，GODL v1）。每次都是 1980 年起整段。
+model MonthlySalaryByIndustry {
+  year                    Int
+  month                   Int
+  groupType               String  @map("group_type")
+  groupName               String  @map("group_name")
+  averageRegularSalaryNtd Int?    @map("average_regular_salary_ntd")
+  averageTotalSalaryNtd   Int?    @map("average_total_salary_ntd")
+  releaseStatus           String? @map("release_status")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, groupType, groupName])
+  @@map("monthly_salary_by_industry")
+  @@schema("public")
+}
+
+/// 各職業的薪資（勞動部職類別薪資調查），由 /api/ingest/annual-occupation-salary 觸發。最新一年從 data.gov.tw/dataset/6648、41685～41700 抓（GODL v1，只留最新一年）；
+/// 2003 年起的歷史是 data/history/occupation-salaries.csv.gz，從勞動部的動態查詢轉出來的（見 data/README.md）。
+model AnnualSalaryByOccupation {
+  year                            Int
+  standardIndustryCode            String @map("standard_industry_code")
+  standardIndustryName            String @map("standard_industry_name")
+  occupationName                  String @map("occupation_name")
+  employeeCount                   Int?   @map("employee_count")
+  averageRegularSalaryNtd         Int?   @map("average_regular_salary_ntd")
+  averageMonthlyTotalSalaryNtd    Int?   @map("average_monthly_total_salary_ntd")
+  priorYearAverageAnnualSalaryNtd Int?   @map("prior_year_average_annual_salary_ntd")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, standardIndustryCode, occupationName])
+  @@map("annual_salary_by_occupation")
+  @@schema("public")
+}
+
+/// 初任人員薪資，由 /api/ingest/annual-starting-salary 觸發向勞動部抓取（data.gov.tw/dataset/6647，GODL v1）。來源只留最新一年，各年自己累積。
+model AnnualStartingSalary {
+  year             Int
+  educationLevel   String   @map("education_level")
+  groupType        String   @map("group_type")
+  groupName        String   @map("group_name")
+  sharePct         Decimal? @map("share_pct") @db.Decimal(10, 4)
+  averageSalaryNtd Int?     @map("average_salary_ntd")
+  p10SalaryNtd     Int?     @map("p10_salary_ntd")
+  p25SalaryNtd     Int?     @map("p25_salary_ntd")
+  medianSalaryNtd  Int?     @map("median_salary_ntd")
+  p75SalaryNtd     Int?     @map("p75_salary_ntd")
+  p90SalaryNtd     Int?     @map("p90_salary_ntd")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, educationLevel, groupType, groupName])
+  @@map("annual_starting_salary")
+  @@schema("public")
+}
+
+/// 買房契約單價的分布，跟 home_contract 同一次匯入（data.gov.tw/dataset/11724 的 TABLE_A、TABLE_B，GODL v1）。來源只放最新一季，各季自己累積。
+model QuarterlyHomeContractPrice {
+  year                Int
+  quarter             Int
+  countyCode          String @map("county_code")
+  countyName          String @map("county_name")
+  buildingType        String @map("building_type")
+  p10PricePerPing     Int    @map("p10_price_per_ping")
+  p20PricePerPing     Int    @map("p20_price_per_ping")
+  p30PricePerPing     Int    @map("p30_price_per_ping")
+  p40PricePerPing     Int    @map("p40_price_per_ping")
+  medianPricePerPing  Int    @map("median_price_per_ping")
+  p60PricePerPing     Int    @map("p60_price_per_ping")
+  p70PricePerPing     Int    @map("p70_price_per_ping")
+  p80PricePerPing     Int    @map("p80_price_per_ping")
+  p90PricePerPing     Int    @map("p90_price_per_ping")
+  averagePricePerPing Int    @map("average_price_per_ping")
+  contractCount       Int    @map("contract_count")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, quarter, countyCode, buildingType])
+  @@map("quarterly_home_contract_price")
+  @@schema("public")
+}
+
+/// 一件一件的買房契約，由 /api/ingest/home-contract 觸發向聯徵中心抓取（data.gov.tw/dataset/11724 的 TABLE_C，GODL v1）。來源沒有編號，每次都是 2023 年第 1 季起整段，
+/// 跟資料庫比過，多的新增、不見的刪掉。
+model HomeContract {
+  id BigInt @id @default(autoincrement())
+
+  year                 Int
+  quarter              Int
+  countyCode           String  @map("county_code")
+  countyName           String  @map("county_name")
+  townshipName         String  @map("township_name")
+  buildingType         String  @map("building_type")
+  pricePerPing         Int     @map("price_per_ping")
+  floorAreaFromPing    Int?    @map("floor_area_from_ping")
+  floorAreaToPing      Int?    @map("floor_area_to_ping")
+  buildingAgeFromYears Int     @map("building_age_from_years")
+  buildingAgeToYears   Int?    @map("building_age_to_years")
+  includesParking      Boolean @map("includes_parking")
+  duplicateOrdinal     Int     @map("duplicate_ordinal")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([year, quarter, countyCode])
+  @@map("home_contract")
+  @@schema("public")
+}
+
+/// 各類金融機構的存放款加權平均利率，由 /api/ingest/quarterly-deposit-loan-rate 觸發向央行抓取（data.gov.tw/dataset/6550，GODL v1）。每次都是 1997 年起整段。
+model QuarterlyDepositLoanRate {
+  year                  Int
+  quarter               Int
+  institutionType       String   @map("institution_type")
+  averageDepositRatePct Decimal? @map("average_deposit_rate_pct") @db.Decimal(10, 4)
+  averageLoanRatePct    Decimal? @map("average_loan_rate_pct") @db.Decimal(10, 4)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, quarter, institutionType])
+  @@map("quarterly_deposit_loan_rate")
+  @@schema("public")
+}
+
+/// 本國銀行合計的逾放比率，由 /api/ingest/monthly-domestic-bank-overdue-loan 觸發向央行抓取（data.gov.tw/dataset/13659，GODL v1）。每次都是 2016 年起整段。
+model MonthlyDomesticBankOverdueLoan {
+  year                        Int
+  month                       Int
+  nonPerformingLoanMillionNtd Int     @map("non_performing_loan_million_ntd")
+  totalLoanMillionNtd         Int     @map("total_loan_million_ntd")
+  nonPerformingLoanRatioPct   Decimal @map("non_performing_loan_ratio_pct") @db.Decimal(10, 4)
+  loanLossAllowanceMillionNtd Int     @map("loan_loss_allowance_million_ntd")
+  allowanceCoverageRatioPct   Decimal @map("allowance_coverage_ratio_pct") @db.Decimal(10, 4)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month])
+  @@map("monthly_domestic_bank_overdue_loan")
+  @@schema("public")
+}
+
+/// 每家本國銀行每月的存款、放款、逾期放款，由 /api/ingest/monthly-bank-asset-quality 觸發。最新一個月是銀行局的 CSV（data.gov.tw/dataset/10525，GODL v1，只留最新一月）；
+/// 2005 年起的歷史是 data/history/bank-asset-quality.csv.gz，從銀行局每月公布的 Excel 轉出來的（見 data/README.md）。
+model MonthlyBankAssetQuality {
+  year                             Int
+  month                            Int
+  bankName                         String   @map("bank_name")
+  depositMillionNtd                Int?     @map("deposit_million_ntd")
+  cumulativePretaxIncomeMillionNtd Int?     @map("cumulative_pretax_income_million_ntd")
+  totalLoanMillionNtd              Int?     @map("total_loan_million_ntd")
+  nonPerformingLoanMillionNtd      Int?     @map("non_performing_loan_million_ntd")
+  nonPerformingLoanRatioPct        Decimal? @map("non_performing_loan_ratio_pct") @db.Decimal(10, 4)
+  loanLossAllowanceMillionNtd      Int?     @map("loan_loss_allowance_million_ntd")
+  allowanceCoverageRatioPct        Decimal? @map("allowance_coverage_ratio_pct") @db.Decimal(16, 4)
+  netWorthMillionNtd               Int?     @map("net_worth_million_ntd")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, bankName])
+  @@map("monthly_bank_asset_quality")
+  @@schema("public")
+}
+
+/// 每家發卡機構每月的卡數、簽帳、循環信用，由 /api/ingest/monthly-credit-card-issuer-statistic 觸發向銀行局抓取（data.gov.tw/dataset/45209，GODL v1）。每次都是 2015 年起整段。
+/// 來源有 50 列是兩家黏在一起的，拆法見 parser。
+model MonthlyCreditCardIssuerStatistic {
+  year                              Int
+  month                             Int
+  issuerType                        String  @map("issuer_type")
+  issuerName                        String  @map("issuer_name")
+  cardsInCirculation                Int     @map("cards_in_circulation")
+  activeCards                       Int     @map("active_cards")
+  cardsIssued                       Int     @map("cards_issued")
+  cardsCancelled                    Int     @map("cards_cancelled")
+  revolvingBalanceMillionNtd        Int     @map("revolving_balance_million_ntd")
+  spendingMillionNtd                Int     @map("spending_million_ntd")
+  cashAdvanceMillionNtd             Int     @map("cash_advance_million_ntd")
+  overdueRatioPct                   Decimal @map("overdue_ratio_pct") @db.Decimal(10, 4)
+  allowanceAdequacyRatioPct         Decimal @map("allowance_adequacy_ratio_pct") @db.Decimal(16, 4)
+  writeOffMillionNtd                Int     @map("write_off_million_ntd")
+  revolvingInterestIncomeMillionNtd Int     @map("revolving_interest_income_million_ntd")
+  merchantFeeIncomeMillionNtd       Int     @map("merchant_fee_income_million_ntd")
+  cashAdvanceFeeIncomeMillionNtd    Int     @map("cash_advance_fee_income_million_ntd")
+  merchantCount                     Int?    @map("merchant_count")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, issuerName])
+  @@map("monthly_credit_card_issuer_statistic")
+  @@schema("public")
+}
+
+/// 每家發卡機構的循環利率摘要和各項收費原文，由 /api/ingest/credit-card-issuer-term 觸發向銀行局抓取（data.gov.tw/dataset/11711～11714，GODL v1）。來源只放最新一版，各版自己累積。
+model CreditCardIssuerTerm {
+  dataDate                    DateTime @map("data_date") @db.Date
+  issuerName                  String   @map("issuer_name")
+  averageRevolvingRatePct     Decimal  @map("average_revolving_rate_pct") @db.Decimal(10, 4)
+  medianRevolvingRatePct      Decimal  @map("median_revolving_rate_pct") @db.Decimal(10, 4)
+  modeRevolvingRatePct        Decimal  @map("mode_revolving_rate_pct") @db.Decimal(10, 4)
+  rateReviewFrequency         String?  @map("rate_review_frequency")
+  annualFeeTerms              String   @map("annual_fee_terms")
+  interestStartTerms          String   @map("interest_start_terms")
+  cashAdvanceFeeTerms         String   @map("cash_advance_fee_terms")
+  foreignTransactionFeeTerms  String   @map("foreign_transaction_fee_terms")
+  latePaymentPenaltyTerms     String   @map("late_payment_penalty_terms")
+  lostCardFeeTerms            String   @map("lost_card_fee_terms")
+  overpaymentRefundFeeTerms   String   @map("overpayment_refund_fee_terms")
+  cashAdvanceInstallmentTerms String?  @map("cash_advance_installment_terms")
+  purchaseInstallmentTerms    String?  @map("purchase_installment_terms")
+  statementInstallmentTerms   String?  @map("statement_installment_terms")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([dataDate, issuerName])
+  @@map("credit_card_issuer_term")
+  @@schema("public")
+}
+
+/// 每家發卡機構每一級循環利率有幾戶，跟 credit_card_issuer_term 同一次匯入，從 data.gov.tw/dataset/11713 的原文拆出來。
+model CreditCardRevolvingRateTier {
+  dataDate        DateTime @map("data_date") @db.Date
+  issuerName      String   @map("issuer_name")
+  cardType        String   @map("card_type")
+  tierOrdinal     Int      @map("tier_ordinal")
+  ratePlan        String   @map("rate_plan")
+  rateFromPct     Decimal  @map("rate_from_pct") @db.Decimal(10, 4)
+  rateToPct       Decimal  @map("rate_to_pct") @db.Decimal(10, 4)
+  accountCount    Int      @map("account_count")
+  accountSharePct Decimal  @map("account_share_pct") @db.Decimal(10, 4)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([dataDate, issuerName, cardType, tierOrdinal])
+  @@map("credit_card_revolving_rate_tier")
+  @@schema("public")
+}
