@@ -10,7 +10,7 @@ registry.registerPath({
   path: '/api/ingest/annual-income-tax',
   summary: '向財政部抓取村里所得、綜所稅分組統計，以及遺贈稅和房地產相關稅率',
   description:
-    'data.gov.tw 103066、17935、8391、17873（2012 年起，一年一個檔）和 133609、135899、136321、136322、135901。同鍵覆寫，沒有 force。',
+    'data.gov.tw 103066、17935、8391、17873（2012 年起，一年一個檔）；稅率表 133609、135899、136321、136322、135901 放在 repo 的 data/tax。同鍵覆寫，沒有 force。',
   tags: ['Ingestion'],
   security: [{ TaskSecret: [] }],
   responses: {

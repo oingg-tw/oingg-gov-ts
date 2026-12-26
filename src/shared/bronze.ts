@@ -133,16 +133,16 @@ const usesPrdDatabase = (): boolean => {
 export const logWriteFailure = (dataset: string, url: string, error: string): void =>
   console.error(JSON.stringify({ severity: 'ERROR', message: `[bronze-write-failed] ${dataset} ${url}：${error}`, dataset, source_url: url, error }));
 
-// 同一個網域，兩次請求的開始時間至少隔這麼久（使用者 2026-12-26 問到沒有加延遲）。戶政司一輪 32 個檔連著抓，回過「連線數已達上限」。
-// 算的是開始時間，本來就要抓好幾秒的檔不會變慢；同時發出的請求會排隊。服務只有一個實例，記在記憶體就夠。
+// 同一個網域一次只開一個請求，抓完隨機等 1～2 秒再抓下一個（使用者 2026-12-26 定的，照禮貌爬蟲的做法）。戶政司一輪 32 個檔連著抓，回過「連線數已達上限」。
+// 同時發出的請求會排隊。服務只有一個實例，排隊記在記憶體就夠。對方要我們等更久（429、503）時這次匯入就失敗，排程隔 10 分鐘再試。
 const HOST_GAP_MS = 1_000;
-const nextRequestAt = new Map<string, number>();
-export const waitForHost = async (url: string): Promise<void> => {
+const hostQueues = new Map<string, Promise<unknown>>();
+export const inHostTurn = <T>(url: string, download: () => Promise<T>): Promise<T> => {
   const { host } = new URL(url);
-  const now = Date.now();
-  const at = Math.max(now, nextRequestAt.get(host) ?? 0);
-  nextRequestAt.set(host, at + HOST_GAP_MS);
-  if (at > now) await new Promise((resolve) => setTimeout(resolve, at - now));
+  const turn = (hostQueues.get(host) ?? Promise.resolve()).then(download);
+  const pause = () => new Promise((resolve) => setTimeout(resolve, HOST_GAP_MS * (1 + Math.random())));
+  hostQueues.set(host, turn.then(pause, pause));
+  return turn;
 };
 
 // download 要對任何 HTTP 狀態都回傳（不要遇到 4xx/5xx 就丟錯），錯誤回應也要存；要不要丟錯由呼叫端看 ok 決定。
@@ -161,8 +161,7 @@ export const keepUpstream = async (
     throw new Error(`本機連的是 PRD 資料庫，不能連上游匯入（${url}）：這種匯入只能在 Cloud Run 跑，重跑請帶 replayRunId。`);
   }
 
-  await waitForHost(url);
-  const response = await download();
+  const response = await inHostTurn(url, download);
   const bucket = readCleanEnv('BRONZE_BUCKET');
   if (!run || !bucket) {
     if (config.isProduction) logWriteFailure(run?.dataset ?? 'unknown', url, run ? '沒設 BRONZE_BUCKET' : '不在匯入範圍裡');
@@ -202,15 +201,28 @@ export const keepUpstream = async (
 // 是哪個網址（2026-12-22 ECB 那次跑了 177.8 秒）。一次匯入最多連抓 4 個網址（ECB），40 秒 × 4 還在 180 秒裡；平常每個都在 10 秒內。
 const FETCH_TIMEOUT_MS = 40_000;
 
+// 連不上（DNS、TCP、TLS 握手）還是連上了沒回應。連不上時換一台執行個體常常就好，連上了沒回應多半是對方的問題，處理方式不同。
+const CONNECT_ERROR_CODES = new Set(['UND_ERR_CONNECT_TIMEOUT', 'ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'EHOSTUNREACH', 'ENETUNREACH']);
+const logUpstreamFailure = (url: string, error: unknown, startedAt: number): void => {
+  const cause = error instanceof Error && error.cause instanceof Error ? error.cause : error;
+  const causeCode = (cause as { code?: unknown } | undefined)?.code; // 逾時的 DOMException 的 code 是數字，看 name 才懂
+  const code = typeof causeCode === 'string' ? causeCode : error instanceof Error ? error.name : 'unknown';
+  const phase = CONNECT_ERROR_CODES.has(code) ? 'connect' : 'response';
+  const { host } = new URL(url);
+  console.warn(JSON.stringify({ severity: 'WARNING', message: `[upstream-failed] ${host} ${phase === 'connect' ? '連不上' : '連上了沒回完'}（${code}）`, host, phase, code, elapsed_ms: Date.now() - startedAt }));
+};
+
 export const fetchUpstream = (url: string, ext: string, init?: RequestInit, comparable?: Comparable): Promise<UpstreamResponse> =>
   keepUpstream(
     url,
     ext,
     async () => {
+      const startedAt = Date.now();
       try {
         const response = await fetch(url, { ...init, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
         return { ok: response.ok, status: response.status, headers: response.headers, body: Buffer.from(await response.arrayBuffer()) };
       } catch (error) {
+        logUpstreamFailure(url, error, startedAt);
         // Node 的 fetch 只說「fetch failed」，逾時、連線被重設、DNS 這些原因在 cause 裡；不帶出來，502 的 log 查不到根因
         if (error instanceof Error && error.name === 'TimeoutError') throw new Error(`上游超過 ${FETCH_TIMEOUT_MS / 1000} 秒沒回完（${url}）`, { cause: error });
         const cause = error instanceof Error ? error.cause : undefined;

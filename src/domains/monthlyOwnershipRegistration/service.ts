@@ -26,7 +26,7 @@ const load = async (propertyType: PropertyType): Promise<MonthlyOwnershipRegistr
 
 export const ingestMonthlyOwnershipRegistration = () =>
   ingestSeries(EXPORT_DATASET, async () => {
-    const rows = (await Promise.all([load('building'), load('land')])).flat();
+    const rows = [...(await load('building')), ...(await load('land'))];
     return {
       tables: [{ model: 'MonthlyOwnershipRegistration', keys: ['year', 'month', 'propertyType', 'countyCode', 'registrationType'], rows }],
       dates: rows.map((p) => monthStart(p.year, p.month)),
