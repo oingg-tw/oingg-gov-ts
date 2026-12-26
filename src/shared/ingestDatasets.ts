@@ -32,6 +32,9 @@ import { EXPORT_DATASET as monthlyTradeValue } from '@/domains/monthlyTradeValue
 import { EXPORT_DATASET as bimonthlyBusinessSales } from '@/domains/bimonthlyBusinessSales/service';
 import { EXPORT_DATASET as monthlyEinvoiceSales } from '@/domains/monthlyEinvoiceSales/service';
 import { EXPORT_DATASET as monthlyWholesaleRetailFoodSales } from '@/domains/monthlyWholesaleRetailFoodSales/service';
+import { EXPORT_DATASET as monthlyLoanBalance } from '@/domains/monthlyLoanBalance/service';
+import { EXPORT_DATASET as monthlyFundExpense } from '@/domains/monthlyFundExpense/service';
+import { EXPORT_DATASET as insurerFinancial } from '@/domains/insurerFinancial/service';
 import { EXPORT_DATASET as monthlyOwnershipRegistration } from '@/domains/monthlyOwnershipRegistration/service';
 import { EXPORT_DATASET as monthlyBuildingStart } from '@/domains/monthlyBuildingStart/service';
 import { EXPORT_DATASET as monthlyTaipeiHousingPriceIndex } from '@/domains/monthlyTaipeiHousingPriceIndex/service';
@@ -83,6 +86,9 @@ export const DATASET_BY_JOB: Record<string, string> = {
   'bimonthly-business-sales': bimonthlyBusinessSales,
   'monthly-einvoice-sales': monthlyEinvoiceSales,
   'monthly-wholesale-retail-food-sales': monthlyWholesaleRetailFoodSales,
+  'monthly-loan-balance': monthlyLoanBalance,
+  'monthly-fund-expense': monthlyFundExpense,
+  'insurer-financial': insurerFinancial,
   'monthly-ownership-registration': monthlyOwnershipRegistration,
   'monthly-building-start': monthlyBuildingStart,
   'monthly-taipei-housing-price-index': monthlyTaipeiHousingPriceIndex,
@@ -107,6 +113,8 @@ const SNAPSHOT_WINDOW_DATASETS = new Set([
   dailyTaibirRate,
   monthlyYouthHomeLoan,
   monthlyTownshipPopulation,
+  monthlyFundExpense,
+  insurerFinancial,
   monthlyLaborFundSectorWeight,
   quarterlyInsurerDispute,
 ]);

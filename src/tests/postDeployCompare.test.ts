@@ -50,6 +50,12 @@ describe('post-deploy compare', () => {
       'v_monthly_export_orders_by_product_versions',
       'v_monthly_credit_card_spending_by_income',
       'v_monthly_credit_card_online_spending',
+      'v_monthly_mortgage_balances_by_county',
+      'v_monthly_personal_loan_distributions',
+      'v_monthly_construction_loans_by_region',
+      'v_monthly_credit_card_rate_distributions',
+      'v_annual_loan_delinquencies_by_age',
+      'v_annual_insurer_business_overviews',
     ];
     expect(Object.keys(VIEW_KEYS).sort()).toEqual([...Object.values(DATASET_BY_JOB), ...companionViews].sort());
   });

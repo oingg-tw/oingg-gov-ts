@@ -50,6 +50,9 @@ vi.mock('@/domains/monthlyTaipeiHousingPriceIndex/service', () => ({ ingestMonth
 vi.mock('@/domains/monthlyConsumerLoanBalance/service', () => ({ ingestMonthlyConsumerLoanBalance: ingest }));
 vi.mock('@/domains/monthlyYouthHomeLoan/service', () => ({ ingestMonthlyYouthHomeLoan: ingest }));
 vi.mock('@/domains/monthlyTownshipPopulation/service', () => ({ ingestMonthlyTownshipPopulation: ingest }));
+vi.mock('@/domains/monthlyLoanBalance/service', () => ({ ingestMonthlyLoanBalance: ingest }));
+vi.mock('@/domains/monthlyFundExpense/service', () => ({ ingestMonthlyFundExpense: ingest }));
+vi.mock('@/domains/insurerFinancial/service', () => ({ ingestInsurerFinancial: ingest }));
 vi.mock('@/domains/monthlyTradeValue/service', () => ({ ingestMonthlyTradeValue: ingest }));
 vi.mock('@/domains/monthlyCreditCardSpending/service', () => ({ ingestMonthlyCreditCardSpending: ingest }));
 vi.mock('@/domains/monthlyFiveMajorBankNewLoan/service', () => ({ ingestMonthlyFiveMajorBankNewLoan: ingest }));
@@ -90,6 +93,9 @@ import '@/domains/monthlyBuildingPermit/route';
 import '@/domains/monthlyBuildingSaleRegistration/route';
 import '@/domains/monthlyCreditCardSpending/route';
 import '@/domains/monthlyTradeValue/route';
+import '@/domains/monthlyLoanBalance/route';
+import '@/domains/monthlyFundExpense/route';
+import '@/domains/insurerFinancial/route';
 import '@/domains/monthlyOwnershipRegistration/route';
 import '@/domains/monthlyBuildingStart/route';
 import '@/domains/monthlyTaipeiHousingPriceIndex/route';
@@ -171,6 +177,9 @@ const rebuildRoutes = [
   ['/monthly-consumer-loan-balance', 'Failed to fetch consumer loan balances from CBC.', 'Ingested consumer loan balances', 'rows', 'Consumer loan balance ingestion failed:'],
   ['/monthly-youth-home-loan', 'Failed to fetch youth home loans from the National Treasury Administration.', 'Ingested youth home loans', 'rows', 'Youth home loan ingestion failed:'],
   ['/monthly-township-population', 'Failed to fetch township populations from the Department of Household Registration.', 'Ingested township populations', 'rows', 'Township population ingestion failed:'],
+  ['/monthly-loan-balance', 'Failed to fetch loan balances from JCIC.', 'Ingested loan balances', 'rows', 'Loan balance ingestion failed:'],
+  ['/monthly-fund-expense', 'Failed to fetch fund expenses from SITCA.', 'Ingested fund expenses', 'rows', 'Fund expense ingestion failed:'],
+  ['/insurer-financial', 'Failed to fetch insurer financials from the Insurance Bureau.', 'Ingested insurer financials', 'rows', 'Insurer financial ingestion failed:'],
   ['/monthly-trade-value', 'Failed to fetch trade values from the Ministry of Finance.', 'Ingested trade values', 'rows', 'Trade value ingestion failed:'],
   ['/monthly-credit-card-spending', 'Failed to fetch credit card spending from NCCC.', 'Ingested credit card spending', 'rows', 'Credit card spending ingestion failed:'],
   ['/monthly-five-major-bank-new-loan', 'Failed to fetch new loans of the five major banks from CBC.', 'Ingested new loans of the five major banks', 'rows', 'Five major bank new loan ingestion failed:'],

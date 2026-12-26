@@ -6,7 +6,7 @@ import { parseSourceNumber } from '@/shared/parseSourceValue';
 // 只有表頭文字不同；每份都是 2012-01 起的整段歷史，最後有一列空白。
 const FIRST_YEAR = 2012;
 
-const AGE_FILES: Record<NewLoanType, { header: string; ageGroups: Record<string, BorrowerAgeGroup> }> = {
+export const AGE_FILES: Record<NewLoanType, { header: string; ageGroups: Record<string, BorrowerAgeGroup> }> = {
   mortgage: {
     header: '年,月,借款人年齡區間,人數,授信餘額[仟元],平均利率[%]',
     ageGroups: { '20-30': 'age_20_30', '30-40': 'age_30_40', '40-50': 'age_40_50', '50-60': 'age_50_60', '60以上': 'age_60_over' },
@@ -24,7 +24,7 @@ const AGE_FILES: Record<NewLoanType, { header: string; ageGroups: Record<string,
 };
 const COUNTY_HEADER = '年,月,擔保品所在縣市別,人數,授信餘額[仟元],平均利率[%]';
 
-const parseRows = (csv: string, header: string, name: string) => {
+export const parseJcicRows = (csv: string, header: string, name: string) => {
   const [head, ...rows] = parseCsv(csv);
   if (head?.join(',') !== header) throw new Error(`聯徵中心${name}的表頭欄位跟預期不符，格式可能已變更。`);
   const parsed = rows.map((row) => {
@@ -52,7 +52,7 @@ const parseRows = (csv: string, header: string, name: string) => {
 
 export const parseMonthlyNewLoanByAge = (csv: string, loanType: NewLoanType): MonthlyNewLoanByAgePoint[] => {
   const { header, ageGroups } = AGE_FILES[loanType];
-  return parseRows(csv, header, loanType === 'mortgage' ? '房貸年齡別' : '個人信貸年齡別').map(({ group, label, figures }) => {
+  return parseJcicRows(csv, header, loanType === 'mortgage' ? '房貸年齡別' : '個人信貸年齡別').map(({ group, label, figures }) => {
     const ageGroup = ageGroups[group];
     if (!ageGroup) throw new Error(`${label}：沒看過的年齡區間，來源格式可能已變更。`);
     return { ...figures, loanType, ageGroup };
@@ -60,7 +60,7 @@ export const parseMonthlyNewLoanByAge = (csv: string, loanType: NewLoanType): Mo
 };
 
 export const parseMonthlyNewMortgageByCounty = (csv: string): MonthlyNewMortgageByCountyPoint[] =>
-  parseRows(csv, COUNTY_HEADER, '房貸縣市別').map(({ group, label, figures }) => {
+  parseJcicRows(csv, COUNTY_HEADER, '房貸縣市別').map(({ group, label, figures }) => {
     const [, countyCode, countyName] = /^([A-Z])(.+)$/.exec(group) ?? [];
     if (!countyCode || !countyName) throw new Error(`${label}：縣市不是「英文字母＋名稱」，來源格式可能已變更。`);
     return { ...figures, countyCode, countyName };
