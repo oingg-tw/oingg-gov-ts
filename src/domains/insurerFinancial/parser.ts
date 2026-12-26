@@ -75,6 +75,13 @@ export const parseQuarterlyInsurerFinancial = (json: string): QuarterlyInsurerFi
     };
   });
 
+/** 檔案是人工換的，最新一季過了八個月還沒換就當成失敗，走排程失敗的告警提醒換檔。 */
+export const assertRecent = (points: QuarterlyInsurerFinancialPoint[], now: Date): void => {
+  const latest = Math.max(...points.map((p) => p.year * 12 + p.quarter * 3 - 1));
+  const months = now.getUTCFullYear() * 12 + now.getUTCMonth() - latest;
+  if (months > 8) throw new Error(`保險公司財報最新一季是 ${Math.floor(latest / 12)} Q${Math.floor((latest % 12) / 3) + 1}，已經過了 ${months} 個月，要從台灣下載新檔（做法見 data/README.md）。`);
+};
+
 export const parseLifeInsurerOverview = (json: string): AnnualInsurerBusinessOverviewPoint[] =>
   readRows(json, LIFE_FIELDS, '壽險業務概況').map(({ year, insurerName, n }) => ({
     year,

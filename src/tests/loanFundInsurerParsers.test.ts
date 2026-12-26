@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseLifeInsurerOverview, parseQuarterlyInsurerFinancial } from '@/domains/insurerFinancial/parser';
+import { assertRecent, parseLifeInsurerOverview, parseQuarterlyInsurerFinancial } from '@/domains/insurerFinancial/parser';
 import { parseMonthlyFundExpense } from '@/domains/monthlyFundExpense/parser';
 import {
   parseAnnualLoanDelinquency,
@@ -70,6 +70,12 @@ describe('保險公司', () => {
     expect(parseQuarterlyInsurerFinancial(JSON.stringify([row]))[0]).toMatchObject({ year: 2026, quarter: 3, equityThousandNtd: 969902134, netIncomeThousandNtd: null, allowanceCoverageRatioPercent: 995 });
     expect(() => parseQuarterlyInsurerFinancial(JSON.stringify([{ ...row, AMOUNT3: '1' }]))).toThrow('資產不等於負債加權益');
     expect(() => parseQuarterlyInsurerFinancial(JSON.stringify([{ ...row, AMOUNT9: '1' }]))).toThrow('欄位跟預期不符');
+  });
+
+  it('最新一季過了八個月還沒換檔就丟錯', () => {
+    const points = parseQuarterlyInsurerFinancial(JSON.stringify([row]));
+    expect(() => assertRecent(points, new Date('2027-05-31'))).not.toThrow();
+    expect(() => assertRecent(points, new Date('2027-06-01'))).toThrow('2026 Q3');
   });
 
   it('壽險業務概況沒有產險才有的欄位', () => {
