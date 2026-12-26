@@ -12,7 +12,7 @@ export interface TipoPatent {
   'publication-reference': { 'notice-date': string | null; 'publish-no': string; 'publish-date': string };
   'application-reference': { 'appl-no': string; 'appl-date': string };
   'patent-title': { 'patent-name-chinese': string | null };
-  'patent-right': { 'patent-no': string | null };
+  'patent-right': { 'patent-no': string | null; 'licence-date': string | null };
   parties: { applicants?: { '-sequence': number; 'chinese-name': string | null; 'english-country': string | null }[] | null };
   'classification-ipc'?: { '-sequence': number; 'ipc-full': string }[] | null;
 }
