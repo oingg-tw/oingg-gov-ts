@@ -1084,3 +1084,65 @@ model DailyTaibirRate {
   @@map("daily_taibir_rate")
   @@schema("public")
 }
+
+/// 全國營利事業家數和銷售額，按稅務行業分，由 /api/ingest/bimonthly-business-sales 觸發向財政部統計處抓取
+/// （data.gov.tw/dataset/8468、90558、161861，GODL v1），2013-01 起。存來源的每月原值：營業稅兩個月報一次，雙數月包含前一個月，
+/// 讀者用的 view 是兩個月合計。
+model MonthlyBusinessSales {
+  year             Int // 西元年
+  month            Int // 1-12
+  taxIndustryLevel String @map("tax_industry_level") // total | section | division | group
+  taxIndustryCode  String @map("tax_industry_code")
+
+  classificationVersion  Int      @map("classification_version") // 稅務行業標準分類第幾次修訂
+  taxIndustryName        String   @map("tax_industry_name")
+  businessCount          Int      @map("business_count")
+  salesAmountThousandNtd Decimal? @map("sales_amount_thousand_ntd") @db.Decimal(16, 0) // null 是來源不公開
+  isSuppressed           Boolean  @map("is_suppressed")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, taxIndustryLevel, taxIndustryCode])
+  @@map("monthly_business_sales")
+  @@schema("public")
+}
+
+/// 電子發票消費，按縣市、行業、有沒有用載具分，由 /api/ingest/monthly-einvoice-sales 觸發向財政部抓取
+/// （data.gov.tw/dataset/24826，GODL v1），2023-01 起，檔案是整段歷史。
+model MonthlyEinvoiceSales {
+  year                 Int // 西元年
+  month                Int // 1-12
+  countyCode           String  @map("county_code")
+  einvoiceIndustryName String  @map("einvoice_industry_name")
+  usesCarrier          Boolean @map("uses_carrier")
+
+  countyName       String  @map("county_name")
+  invoiceCount     Int     @map("invoice_count")
+  invoiceAmountNtd Decimal @map("invoice_amount_ntd") @db.Decimal(16, 0)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, countyCode, einvoiceIndustryName, usesCarrier])
+  @@map("monthly_einvoice_sales")
+  @@schema("public")
+}
+
+/// 批發、零售、餐飲各行業營業額，由 /api/ingest/monthly-wholesale-retail-food-sales 觸發向經濟部統計處抓取
+/// （data.gov.tw/dataset/6842，GODL v1），1999-01 起，檔案是整段歷史。
+model MonthlyWholesaleRetailFoodSales {
+  year                 Int // 西元年
+  month                Int // 1-12
+  standardIndustryCode String @map("standard_industry_code")
+
+  standardIndustryName   String  @map("standard_industry_name")
+  salesAmountThousandNtd Decimal @map("sales_amount_thousand_ntd") @db.Decimal(16, 0)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, standardIndustryCode])
+  @@map("monthly_wholesale_retail_food_sales")
+  @@schema("public")
+}

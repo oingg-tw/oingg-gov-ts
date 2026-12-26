@@ -29,6 +29,9 @@ import { EXPORT_DATASET as monthlyNewLoan } from '@/domains/monthlyNewLoan/servi
 import { EXPORT_DATASET as monthlyPurchasingManagersIndex } from '@/domains/monthlyPurchasingManagersIndex/service';
 import { EXPORT_DATASET as monthlyStockMarketSummary } from '@/domains/monthlyStockMarketSummary/service';
 import { EXPORT_DATASET as monthlyTradeValue } from '@/domains/monthlyTradeValue/service';
+import { EXPORT_DATASET as bimonthlyBusinessSales } from '@/domains/bimonthlyBusinessSales/service';
+import { EXPORT_DATASET as monthlyEinvoiceSales } from '@/domains/monthlyEinvoiceSales/service';
+import { EXPORT_DATASET as monthlyWholesaleRetailFoodSales } from '@/domains/monthlyWholesaleRetailFoodSales/service';
 import { EXPORT_DATASET as monthlyUnemploymentRate } from '@/domains/monthlyUnemploymentRate/service';
 import { EXPORT_DATASET as quarterlyGdp } from '@/domains/quarterlyGdp/service';
 import { EXPORT_DATASET as quarterlyGdpExpenditure } from '@/domains/quarterlyGdpExpenditure/service';
@@ -71,6 +74,9 @@ export const DATASET_BY_JOB: Record<string, string> = {
   'monthly-purchasing-managers-index': monthlyPurchasingManagersIndex,
   'monthly-stock-market-summary': monthlyStockMarketSummary,
   'monthly-trade-value': monthlyTradeValue,
+  'bimonthly-business-sales': bimonthlyBusinessSales,
+  'monthly-einvoice-sales': monthlyEinvoiceSales,
+  'monthly-wholesale-retail-food-sales': monthlyWholesaleRetailFoodSales,
   'monthly-unemployment-rate': monthlyUnemploymentRate,
   'quarterly-gdp': quarterlyGdp,
   'quarterly-gdp-expenditure': quarterlyGdpExpenditure,

@@ -41,6 +41,9 @@ vi.mock('@/domains/monthlyLaborFundSectorWeight/service', () => ({ ingestMonthly
 vi.mock('@/domains/monthlyBuildingPermit/service', () => ({ ingestMonthlyBuildingPermit: ingest }));
 vi.mock('@/domains/monthlyBuildingSaleRegistration/service', () => ({ ingestMonthlyBuildingSaleRegistration: ingest }));
 vi.mock('@/domains/dailyTaibirRate/service', () => ({ ingestDailyTaibirRate: ingest }));
+vi.mock('@/domains/bimonthlyBusinessSales/service', () => ({ ingestBimonthlyBusinessSales: ingest }));
+vi.mock('@/domains/monthlyEinvoiceSales/service', () => ({ ingestMonthlyEinvoiceSales: ingest }));
+vi.mock('@/domains/monthlyWholesaleRetailFoodSales/service', () => ({ ingestMonthlyWholesaleRetailFoodSales: ingest }));
 vi.mock('@/domains/monthlyTradeValue/service', () => ({ ingestMonthlyTradeValue: ingest }));
 vi.mock('@/domains/monthlyCreditCardSpending/service', () => ({ ingestMonthlyCreditCardSpending: ingest }));
 vi.mock('@/domains/monthlyFiveMajorBankNewLoan/service', () => ({ ingestMonthlyFiveMajorBankNewLoan: ingest }));
@@ -81,6 +84,9 @@ import '@/domains/monthlyBuildingPermit/route';
 import '@/domains/monthlyBuildingSaleRegistration/route';
 import '@/domains/monthlyCreditCardSpending/route';
 import '@/domains/monthlyTradeValue/route';
+import '@/domains/bimonthlyBusinessSales/route';
+import '@/domains/monthlyEinvoiceSales/route';
+import '@/domains/monthlyWholesaleRetailFoodSales/route';
 import '@/domains/dailyTaibirRate/route';
 import '@/domains/monthlyFiveMajorBankNewLoan/route';
 import '@/domains/monthlyConstructionCostIndex/route';
@@ -144,6 +150,9 @@ const rebuildRoutes = [
   ['/monthly-building-permit', 'Failed to fetch building permits from the Ministry of the Interior.', 'Ingested building permits', 'rows', 'Building permit ingestion failed:'],
   ['/monthly-building-sale-registration', 'Failed to fetch building sale registrations from the Ministry of the Interior.', 'Ingested building sale registrations', 'rows', 'Building sale registration ingestion failed:'],
   ['/daily-taibir-rate', 'Failed to fetch TAIBIR rates from TDCC.', 'Ingested TAIBIR rates', 'rows', 'TAIBIR rate ingestion failed:'],
+  ['/bimonthly-business-sales', 'Failed to fetch business sales from the Ministry of Finance.', 'Ingested business sales', 'rows', 'Business sales ingestion failed:'],
+  ['/monthly-einvoice-sales', 'Failed to fetch e-invoice sales from the Ministry of Finance.', 'Ingested e-invoice sales', 'rows', 'E-invoice sales ingestion failed:'],
+  ['/monthly-wholesale-retail-food-sales', 'Failed to fetch wholesale, retail and food service sales from MOEA.', 'Ingested wholesale, retail and food service sales', 'rows', 'Wholesale, retail and food service sales ingestion failed:'],
   ['/monthly-trade-value', 'Failed to fetch trade values from the Ministry of Finance.', 'Ingested trade values', 'rows', 'Trade value ingestion failed:'],
   ['/monthly-credit-card-spending', 'Failed to fetch credit card spending from NCCC.', 'Ingested credit card spending', 'rows', 'Credit card spending ingestion failed:'],
   ['/monthly-five-major-bank-new-loan', 'Failed to fetch new loans of the five major banks from CBC.', 'Ingested new loans of the five major banks', 'rows', 'Five major bank new loan ingestion failed:'],
