@@ -1251,34 +1251,36 @@ model MonthlyYouthHomeLoan {
 }
 
 /// 鄉鎮市區每月戶數、人口、年齡層、出生、死亡、結婚、離婚，由 /api/ingest/monthly-township-population 觸發向內政部戶政司抓取
-/// （data.gov.tw/dataset/77140、77132，GODL v1），從村里加總，2018-01 起。村里和單一年齡的原始檔在銅層。
+/// （data.gov.tw/dataset/77140、131138、77132，GODL v1），從村里加總，2018-01 起。村里和單一年齡的原始檔在銅層。
 model MonthlyTownshipPopulation {
   year         Int // 西元年
   month        Int // 1-12
   townshipCode String @map("township_code") // 戶政司行政區代碼前 8 碼
 
-  countyCode          String @map("county_code")
-  countyName          String @map("county_name")
-  townshipName        String @map("township_name")
-  householdCount      Int    @map("household_count")
-  populationTotal     Int    @map("population_total")
-  populationMale      Int    @map("population_male")
-  populationFemale    Int    @map("population_female")
-  birthCount          Int    @map("birth_count")
-  deathCount          Int    @map("death_count")
-  marriageCount       Int    @map("marriage_count")
-  divorceCount        Int    @map("divorce_count")
-  populationAge0To9   Int    @map("population_age_0_9")
-  populationAge10To19 Int    @map("population_age_10_19")
-  populationAge20To29 Int    @map("population_age_20_29")
-  populationAge30To39 Int    @map("population_age_30_39")
-  populationAge40To49 Int    @map("population_age_40_49")
-  populationAge50To59 Int    @map("population_age_50_59")
-  populationAge60To69 Int    @map("population_age_60_69")
-  populationAge70To79 Int    @map("population_age_70_79")
-  populationAge80Over Int    @map("population_age_80_over")
-  populationAge0To14  Int    @map("population_age_0_14")
-  populationAge65Over Int    @map("population_age_65_over")
+  countyCode               String @map("county_code")
+  countyName               String @map("county_name")
+  townshipName             String @map("township_name")
+  householdCount           Int    @map("household_count")
+  populationTotal          Int    @map("population_total")
+  populationMale           Int    @map("population_male")
+  populationFemale         Int    @map("population_female")
+  birthCount               Int    @map("birth_count")
+  deathCount               Int    @map("death_count")
+  oppositeSexMarriageCount Int    @map("opposite_sex_marriage_count")
+  oppositeSexDivorceCount  Int    @map("opposite_sex_divorce_count")
+  sameSexMarriageCount     Int?   @map("same_sex_marriage_count") // 2020-08 以前來源沒有給，是 null
+  sameSexDivorceCount      Int?   @map("same_sex_divorce_count")
+  populationAge0To9        Int    @map("population_age_0_9")
+  populationAge10To19      Int    @map("population_age_10_19")
+  populationAge20To29      Int    @map("population_age_20_29")
+  populationAge30To39      Int    @map("population_age_30_39")
+  populationAge40To49      Int    @map("population_age_40_49")
+  populationAge50To59      Int    @map("population_age_50_59")
+  populationAge60To69      Int    @map("population_age_60_69")
+  populationAge70To79      Int    @map("population_age_70_79")
+  populationAge80Over      Int    @map("population_age_80_over")
+  populationAge0To14       Int    @map("population_age_0_14")
+  populationAge65Over      Int    @map("population_age_65_over")
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)

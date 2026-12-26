@@ -3,7 +3,7 @@ import { parseMonthlyBuildingStart } from '@/domains/monthlyBuildingStart/parser
 import { parseMonthlyConsumerLoanBalance } from '@/domains/monthlyConsumerLoanBalance/parser';
 import { parseMonthlyOwnershipRegistration } from '@/domains/monthlyOwnershipRegistration/parser';
 import { parseMonthlyTaipeiHousingPriceIndex } from '@/domains/monthlyTaipeiHousingPriceIndex/parser';
-import { TownshipAggregator } from '@/domains/monthlyTownshipPopulation/parser';
+import { parseVitalsCsv, TownshipAggregator } from '@/domains/monthlyTownshipPopulation/parser';
 import { assertRecent, parseMonthlyYouthHomeLoan } from '@/domains/monthlyYouthHomeLoan/parser';
 
 describe('parseMonthlyOwnershipRegistration', () => {
@@ -95,7 +95,19 @@ describe('TownshipAggregator', () => {
     month.addPopulation([population('65000010001', '留侯里'), population('65000010002', '流芳里')]);
     month.addVitals([vitals('65000010001', '留侯里'), vitals('65000010002', '流芳里')]);
     expect(month.result()).toEqual([
-      expect.objectContaining({ townshipCode: '65000010', countyCode: 'F', countyName: '新北市', townshipName: '板橋區', householdCount: 6, populationTotal: 6, populationAge0To9: 2, populationAge80Over: 4, populationAge0To14: 2, populationAge65Over: 4, birthCount: 2, deathCount: 4, marriageCount: 6, divorceCount: 8 }),
+      expect.objectContaining({ townshipCode: '65000010', countyCode: 'F', countyName: '新北市', townshipName: '板橋區', householdCount: 6, populationTotal: 6, populationAge0To9: 2, populationAge80Over: 4, populationAge0To14: 2, populationAge65Over: 4, birthCount: 2, deathCount: 4, oppositeSexMarriageCount: 6, sameSexMarriageCount: null, oppositeSexDivorceCount: 8, sameSexDivorceCount: null }),
+    ]);
+  });
+
+  it('高雄三民一、三民二併回三民區，同性對數分開存', () => {
+    const month = new TownshipAggregator(2026, 11);
+    const at = (code: string, site: string) => ({ district_code: code, site_id: site });
+    month.addPopulation([population('', '甲里', at('64000051001', '高雄市三民一')), population('', '乙里', at('64000052001', '高雄市三民二'))]);
+    const header =
+      '統計年月,區域別代碼,區域別,村里名稱,出生數,出生數-男,出生數-女,死亡數,死亡數-男,死亡數-女,結婚對數_異性,結婚對數_同性,結婚對數_同性_男,結婚對數_同性_女,離婚對數_異性,離婚對數_同性,離婚對數_同性_男,離婚對數_同性_女';
+    month.addVitals(parseVitalsCsv(`${header}\n11511,64000051001,高雄市三民一,甲里,1,0,1,2,1,1,3,4,0,4,5,6,6,0\n11511,64000052001,高雄市三民二,乙里,1,0,1,2,1,1,3,4,0,4,5,6,6,0`));
+    expect(month.result()).toEqual([
+      expect.objectContaining({ townshipCode: '64000050', countyCode: 'E', townshipName: '三民區', populationTotal: 6, birthCount: 2, deathCount: 4, oppositeSexMarriageCount: 6, sameSexMarriageCount: 8, oppositeSexDivorceCount: 10, sameSexDivorceCount: 12 }),
     ]);
   });
 

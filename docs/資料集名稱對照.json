@@ -923,10 +923,10 @@
     {
       "export_view": "v_monthly_township_populations",
       "source_agency": "內政部戶政司",
-      "source_url": "https://www.ris.gov.tw/rs-opendata/api/v1/datastore/ODRP010/<民國年月>、ODRP014/<民國年月>",
-      "source_name": "ODRP010、ODRP014（API 的資料集編號；回應裡沒有表名）",
-      "platform_dataset_id": "77140、77132",
-      "platform_title": "各村（里）戶籍人口統計月報表（新增區域代碼）、村里戶數、單一年齡人口（新增區域代碼）",
+      "source_url": "https://www.ris.gov.tw/rs-opendata/api/v1/datastore/ODRP010/<民國年月>（2020-08 以前）、ODRP060/<民國年月>（2020-09 起）、ODRP014/<民國年月>",
+      "source_name": "ODRP010、ODRP060、ODRP014（API 的資料集編號；回應裡沒有表名）",
+      "platform_dataset_id": "77140、131138、77132",
+      "platform_title": "各村（里）戶籍人口統計月報表（新增區域代碼）、各村（里）人口統計月報表（含同婚）、村里戶數、單一年齡人口（新增區域代碼）",
       "platform_publisher": "戶政司",
       "platform_links_to": {
         "download": "www.ris.gov.tw 和 opdadm.moi.gov.tw（一個月一個檔）",
@@ -937,7 +937,7 @@
         "77140 的 API 說明寫在「資料集描述」，77132 的寫在「備註」；兩筆都寫明 API 路徑要填年月。",
         "平臺的提供機關只寫「戶政司」，是內政部戶政司。"
       ],
-      "notes": "2018-01 起，從村里加總到鄉鎮市區。"
+      "notes": "2018-01 起，從村里加總到鄉鎮市區。77140 只算異性結婚、離婚，2020-09 起的 API 大多查無資料，改用 131138。131138 的 API 缺 2022-03，那個月用平臺的檔案。"
     }
   ],
   "歸屬邊界": {
