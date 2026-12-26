@@ -169,7 +169,7 @@ is the single source of truth (job name / path / cron), and
 Scheduler and applies the difference.
 
 ```
-pnpm scheduler:check    # dry run — report drift, warn about same-minute collisions
+pnpm scheduler:check    # dry run — report drift
 pnpm scheduler:apply    # create missing jobs / update mismatched ones
 ```
 
@@ -464,7 +464,7 @@ tuning the pg pool size, which is currently not worth doing (see
 
 ## 待辦
 
-### 進行中（2026-12-24 整理）
+### 進行中（2026-12-26 整理）
 
 使用者 11-24 要各 agent 整理待辦，11-25 要各 session 直接跟他回報（管理站轉達）。日期是台北時間。有日期的提醒只活在政府資料後台那個 Claude session 裡，session 斷了就照這張表手動做。細節記在那個 session 的記憶。
 
@@ -475,6 +475,10 @@ tuning the pg pool size, which is currently not worth doing (see
 **排了日期**
 
 - 12-29～12-31：央行統計資料庫月更後，政策利率第一次拿資料庫跟「重貼現率」網頁比對重疊的日期；對不上會回 502 並告警。
+- 排程 56 併 4：四支新的都在跑。12-26 已停用三支對應的 26 支舊排程；gov-history-weekly 還差國際清算銀行（網站回 503）那一份，它對應的 28 支加不排程的 2 支先留著。
+  1. 國際清算銀行恢復後，手動觸發 gov-history-weekly 到成功，停用剩下的 30 支。
+  2. 2026-12-31：四支都照排程跑過一次後（淨值 12-26 22:02、每日 12-28 03:05、週二 12-29 03:30、週四 12-31 03:30），刪掉 56 支舊的（要使用者帳號）。
+- 2026-12-28 22:13：核對 12-24 的基金淨值，要從 494 筆變成約 4,500 筆；沒補到，12-29 22:02 前手動補。
 - 2027-01-25：測試用的 `oingg-gov-bronze-dev` 12-24 起不再寫入，裡面的檔滿 30 天自動刪完，確認空了就把 bucket 刪掉。
 - 2027-03-22：看銀行局提前清償違約金有沒有新版，做法見 [data/README.md](data/README.md)，之後每季一次。
 
