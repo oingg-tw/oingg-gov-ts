@@ -185,8 +185,8 @@ each `/api/ingest/<dataset>` on the same instance (`src/shared/ingestGroupHandle
 |---|---|---|
 | `gov-fund-nav-daily` | every day 22:02 | fund NAVs and distributions, three TAIFEX files; the sources keep one or two trading days |
 | `gov-macro-daily` | Mon–Sat 03:05 | 18 that change daily or are wanted the morning after release, plus a second try at the two TAIFEX position files |
-| `gov-latest-only-weekly` | Tue 03:30 | 6 whose source keeps only the latest file or a few periods |
-| `gov-history-weekly` | Thu 03:30 | 28 whose source gives the whole history every time |
+| `gov-latest-only-weekly` | Tue 03:30 | 12 whose source keeps only the latest file or a few periods |
+| `gov-history-weekly` | Thu 03:30 | 35 whose source gives the whole history every time |
 
 - `src/shared/ingestGroups.ts` says which dataset is in which job. A new dataset only has to
   be added to a group; two that read fixed files from this repo are listed there as
@@ -479,7 +479,7 @@ tuning the pg pool size, which is currently not worth doing (see
 
 **等使用者決定**
 
-- 實價登錄要不要整套放進資料庫：12-27 用一季試載，約 3.0 GB、每月約 1.1 美元。
+- 地圖選房的座標：19 個縣市有免費的門牌坐標檔（缺基隆、宜蘭、連江），臺北市試配買賣案件 93～99% 對得到。要不要收、用來替實價登錄加經緯度。
 - 銀行局的檔要不要在使用者的電腦上設成每月自動抓（`scripts/fetchLocalOnly.ts`），還是照下面的日期手動跑。
 
 **排了日期**
@@ -491,6 +491,7 @@ tuning the pg pool size, which is currently not worth doing (see
 - 期交所三支 2026-12-26 從 oingg-taifex-ts 收回，那邊的排程當天已刪，專案、資料庫、程式庫也會刪（使用者同日定），現在只有 gov 在抓。12-28 的資料在 12-29 06:36～12-30 06:36 抓得到，這段時間要確認進了正式庫，沒有就手動補跑。端點清單在 [docs/期交所OpenAPI端點清單.md](docs/期交所OpenAPI端點清單.md)。
 - 2026-12-28 22:13：核對 12-24 的基金淨值，要從 494 筆變成約 4,500 筆；沒補到，12-29 22:02 前手動補。
 - 2027-01-15，之後每月一次：在台灣的電腦跑 `npx tsx scripts/fetchLocalOnly.ts`，抓銀行局各銀行逾放、信用卡的新檔（這個網站擋 Cloud Run）。
+- 2027-01 中（115S4 季檔出現時）：實價登錄第一次有季檔和旬檔重疊。核對已經從旬檔收過的案件值沒變、`release_code` 還是旬檔的公布日。
 - 2027-01-25：測試用的 `oingg-gov-bronze-dev` 12-24 起不再寫入，裡面的檔滿 30 天自動刪完，確認空了就把 bucket 刪掉。
 - 2027-03-22：看銀行局提前清償違約金有沒有新版，做法見 [data/README.md](data/README.md)，之後每季一次。
 

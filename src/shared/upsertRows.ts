@@ -16,7 +16,8 @@ export const upsertRows = async (
   model: Prisma.ModelName,
   keys: string[],
   data: object[],
-  chunkSize = 500
+  chunkSize = 500,
+  notCompared: string[] = [] // 只有這幾欄不同時不算變了，那列不動
 ): Promise<{ inserted: number; updated: number }> => {
   const first = data[0];
   if (!first) return { inserted: 0, updated: 0 };
@@ -33,7 +34,8 @@ export const upsertRows = async (
   const insertColumns = fields.map(column).join(', ');
   const conflict = keys.map(column).join(', ');
   const set = values.map((f) => `${column(f)} = EXCLUDED.${column(f)}`).join(', ');
-  const changed = `(${values.map((f) => `t.${column(f)}`).join(', ')}) IS DISTINCT FROM (${values.map((f) => `EXCLUDED.${column(f)}`).join(', ')})`;
+  const compared = values.filter((f) => !notCompared.includes(f));
+  const changed = `(${compared.map((f) => `t.${column(f)}`).join(', ')}) IS DISTINCT FROM (${compared.map((f) => `EXCLUDED.${column(f)}`).join(', ')})`;
 
   let inserted = 0;
   let updated = 0;

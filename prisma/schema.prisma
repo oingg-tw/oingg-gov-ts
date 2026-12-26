@@ -2244,3 +2244,169 @@ model CreditCardRevolvingRateTier {
   @@map("credit_card_revolving_rate_tier")
   @@schema("public")
 }
+
+/// 實價登錄的買賣案件，由 /api/ingest/real-estate-transaction 觸發向內政部抓取（data.gov.tw/dataset/18703，GODL v1）。季檔和旬檔都抓，抓過的記在 real_estate_release。
+model RealEstateSale {
+  transactionNo             String    @map("transaction_no")
+  releaseCode               String    @map("release_code")
+  countyCode                String    @map("county_code")
+  countyName                String    @map("county_name")
+  townshipName              String?   @map("township_name")
+  transactionTarget         String?   @map("transaction_target")
+  address                   String?
+  transactionDate           DateTime? @map("transaction_date") @db.Date
+  landCount                 Int       @map("land_count")
+  buildingCount             Int       @map("building_count")
+  parkingCount              Int       @map("parking_count")
+  buildingType              String?   @map("building_type")
+  floorLabel                String?   @map("floor_label")
+  totalFloors               Int?      @map("total_floors")
+  mainUse                   String?   @map("main_use")
+  mainMaterial              String?   @map("main_material")
+  completionDate            DateTime? @map("completion_date") @db.Date
+  landAreaSqm               Decimal   @map("land_area_sqm") @db.Decimal(14, 2)
+  buildingAreaSqm           Decimal   @map("building_area_sqm") @db.Decimal(14, 2)
+  bedroomCount              Int?      @map("bedroom_count")
+  livingRoomCount           Int?      @map("living_room_count")
+  bathroomCount             Int?      @map("bathroom_count")
+  hasPartition              Boolean?  @map("has_partition")
+  hasManagementOrganization Boolean?  @map("has_management_organization")
+  mainBuildingAreaSqm       Decimal   @map("main_building_area_sqm") @db.Decimal(14, 2)
+  auxiliaryBuildingAreaSqm  Decimal   @map("auxiliary_building_area_sqm") @db.Decimal(14, 2)
+  balconyAreaSqm            Decimal   @map("balcony_area_sqm") @db.Decimal(14, 2)
+  hasElevator               Boolean?  @map("has_elevator")
+  urbanZoning               String?   @map("urban_zoning")
+  nonUrbanZoning            String?   @map("non_urban_zoning")
+  nonUrbanLandUse           String?   @map("non_urban_land_use")
+  totalPriceNtd             BigInt    @map("total_price_ntd")
+  pricePerSqm               Int?      @map("price_per_sqm")
+  parkingType               String?   @map("parking_type")
+  parkingAreaSqm            Decimal?  @map("parking_area_sqm") @db.Decimal(14, 2)
+  parkingPriceNtd           BigInt?   @map("parking_price_ntd")
+  transferNo                String?   @map("transfer_no")
+  note                      String?
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([transactionNo])
+  @@index([countyCode, townshipName, transactionDate])
+  @@map("real_estate_sale")
+  @@schema("public")
+}
+
+/// 實價登錄的預售屋案件，跟 real_estate_sale 同一次匯入。
+model RealEstatePresale {
+  transactionNo             String    @map("transaction_no")
+  releaseCode               String    @map("release_code")
+  countyCode                String    @map("county_code")
+  countyName                String    @map("county_name")
+  townshipName              String?   @map("township_name")
+  transactionTarget         String?   @map("transaction_target")
+  address                   String?
+  transactionDate           DateTime? @map("transaction_date") @db.Date
+  projectName               String?   @map("project_name")
+  unitLabel                 String?   @map("unit_label")
+  landCount                 Int       @map("land_count")
+  buildingCount             Int       @map("building_count")
+  parkingCount              Int       @map("parking_count")
+  buildingType              String?   @map("building_type")
+  floorLabel                String?   @map("floor_label")
+  totalFloors               Int?      @map("total_floors")
+  mainUse                   String?   @map("main_use")
+  mainMaterial              String?   @map("main_material")
+  landAreaSqm               Decimal   @map("land_area_sqm") @db.Decimal(14, 2)
+  buildingAreaSqm           Decimal   @map("building_area_sqm") @db.Decimal(14, 2)
+  bedroomCount              Int?      @map("bedroom_count")
+  livingRoomCount           Int?      @map("living_room_count")
+  bathroomCount             Int?      @map("bathroom_count")
+  hasPartition              Boolean?  @map("has_partition")
+  hasManagementOrganization Boolean?  @map("has_management_organization")
+  urbanZoning               String?   @map("urban_zoning")
+  nonUrbanZoning            String?   @map("non_urban_zoning")
+  nonUrbanLandUse           String?   @map("non_urban_land_use")
+  totalPriceNtd             BigInt    @map("total_price_ntd")
+  pricePerSqm               Int?      @map("price_per_sqm")
+  parkingType               String?   @map("parking_type")
+  parkingAreaSqm            Decimal?  @map("parking_area_sqm") @db.Decimal(14, 2)
+  parkingPriceNtd           BigInt?   @map("parking_price_ntd")
+  cancelledDate             DateTime? @map("cancelled_date") @db.Date
+  cancellationScope         String?   @map("cancellation_scope")
+  note                      String?
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([transactionNo])
+  @@index([countyCode, townshipName, transactionDate])
+  @@map("real_estate_presale")
+  @@schema("public")
+}
+
+/// 實價登錄的租賃案件，跟 real_estate_sale 同一次匯入。
+model RealEstateRental {
+  transactionNo             String    @map("transaction_no")
+  releaseCode               String    @map("release_code")
+  countyCode                String    @map("county_code")
+  countyName                String    @map("county_name")
+  townshipName              String?   @map("township_name")
+  transactionTarget         String?   @map("transaction_target")
+  address                   String?
+  leaseDate                 DateTime? @map("lease_date") @db.Date
+  leaseStartDate            DateTime? @map("lease_start_date") @db.Date
+  leaseEndDate              DateTime? @map("lease_end_date") @db.Date
+  rentalType                String?   @map("rental_type")
+  housingServiceType        String?   @map("housing_service_type")
+  landCount                 Int       @map("land_count")
+  buildingCount             Int       @map("building_count")
+  parkingCount              Int       @map("parking_count")
+  buildingType              String?   @map("building_type")
+  floorLabel                String?   @map("floor_label")
+  totalFloors               Int?      @map("total_floors")
+  mainUse                   String?   @map("main_use")
+  mainMaterial              String?   @map("main_material")
+  completionDate            DateTime? @map("completion_date") @db.Date
+  landAreaSqm               Decimal   @map("land_area_sqm") @db.Decimal(14, 2)
+  buildingAreaSqm           Decimal   @map("building_area_sqm") @db.Decimal(14, 2)
+  bedroomCount              Int?      @map("bedroom_count")
+  livingRoomCount           Int?      @map("living_room_count")
+  bathroomCount             Int?      @map("bathroom_count")
+  hasPartition              Boolean?  @map("has_partition")
+  hasManagementOrganization Boolean?  @map("has_management_organization")
+  hasElevator               Boolean?  @map("has_elevator")
+  hasFurniture              Boolean?  @map("has_furniture")
+  hasBuildingManager        Boolean?  @map("has_building_manager")
+  equipment                 String?
+  urbanZoning               String?   @map("urban_zoning")
+  nonUrbanZoning            String?   @map("non_urban_zoning")
+  nonUrbanLandUse           String?   @map("non_urban_land_use")
+  monthlyRentNtd            BigInt    @map("monthly_rent_ntd")
+  rentPerSqm                Int?      @map("rent_per_sqm")
+  parkingType               String?   @map("parking_type")
+  parkingAreaSqm            Decimal?  @map("parking_area_sqm") @db.Decimal(14, 2)
+  parkingRentNtd            BigInt?   @map("parking_rent_ntd")
+  note                      String?
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([transactionNo])
+  @@index([countyCode, townshipName, leaseDate])
+  @@map("real_estate_rental")
+  @@schema("public")
+}
+
+/// 抓過的實價登錄檔，一個檔一列，下次只抓沒抓過的。要整批重抓就刪掉這裡的列。
+model RealEstateRelease {
+  releaseCode  String @map("release_code")
+  saleCount    Int    @map("sale_count")
+  presaleCount Int    @map("presale_count")
+  rentalCount  Int    @map("rental_count")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([releaseCode])
+  @@map("real_estate_release")
+  @@schema("public")
+}

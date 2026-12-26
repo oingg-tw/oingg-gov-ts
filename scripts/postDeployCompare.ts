@@ -26,13 +26,13 @@ const fetchSnapshot = () =>
         `SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = 'export' ORDER BY table_name, ordinal_position`
       );
       const snapshot: Snapshot = {};
-      for (const [view, { period = [], key = [] }] of Object.entries(VIEW_KEYS)) {
+      for (const [view, { period = [], key = [], only }] of Object.entries(VIEW_KEYS)) {
         const all = existing.filter((c) => c.table_name === view).map((c) => c.column_name);
         if (all.length === 0) continue; // view 不見了：diff 會把它整個算成少了
         const columns = all.filter((c) => ![...period, ...key, 'updated_at'].includes(c));
         const cells = columns.map((c) => `coalesce(left(md5(${quote(c)}::text), ${CELL}), '${NULL_CELL}')`).join(', ');
         const rows = await tx.$queryRawUnsafe<{ k: string; p: string; v: string }[]>(
-          `SELECT ${joined(key)} AS k, ${joined(period)} AS p, concat(${cells}) AS v FROM export.${quote(view)}`
+          `SELECT ${joined(key)} AS k, ${joined(period)} AS p, concat(${cells}) AS v FROM export.${quote(view)}${only ? ` WHERE ${only}` : ''}`
         );
         const byKey: ViewSnapshot['rows'] = {};
         for (const { k, p, v } of rows) {

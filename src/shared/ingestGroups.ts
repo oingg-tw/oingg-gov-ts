@@ -43,6 +43,7 @@ export const INGEST_GROUPS: Record<string, string[]> = {
     'home-contract',
     'monthly-bank-asset-quality',
     'credit-card-issuer-term',
+    'real-estate-transaction', // 旬檔只留 8 批
   ],
   // 週四 03:30。來源給整段歷史，漏一週下週就補回來。
   'gov-history-weekly': [

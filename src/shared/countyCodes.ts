@@ -26,3 +26,8 @@ const COUNTY_CODES: Record<string, string> = {
 
 /** 不是 22 縣市（例如「國家公園」）回 null，由呼叫端決定能不能接受。 */
 export const countyCodeOf = (countyName: string): string | null => COUNTY_CODES[countyName.replace('台', '臺')] ?? null;
+
+const COUNTY_NAMES = Object.fromEntries(Object.entries(COUNTY_CODES).map(([name, code]) => [code, name]));
+
+/** 字母代碼的縣市名稱；不是 22 縣市的代碼回 null。 */
+export const countyNameOf = (countyCode: string): string | null => COUNTY_NAMES[countyCode] ?? null;

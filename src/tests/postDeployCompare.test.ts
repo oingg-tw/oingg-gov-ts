@@ -71,6 +71,8 @@ describe('post-deploy compare', () => {
       'v_annual_insurer_business_overviews',
       'v_mortgage_prepayment_penalty_tiers',
       'v_quarterly_home_contract_prices',
+      'v_real_estate_presales',
+      'v_real_estate_rentals',
       'v_credit_card_revolving_rate_tiers',
     ];
     expect(Object.keys(VIEW_KEYS).sort()).toEqual([...Object.values(DATASET_BY_JOB), ...companionViews].sort());

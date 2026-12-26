@@ -71,6 +71,7 @@ vi.mock('@/domains/monthlySalary/service', () => ({ ingestMonthlySalary: ingest 
 vi.mock('@/domains/annualOccupationSalary/service', () => ({ ingestAnnualOccupationSalary: ingest }));
 vi.mock('@/domains/annualStartingSalary/service', () => ({ ingestAnnualStartingSalary: ingest }));
 vi.mock('@/domains/homeContract/service', () => ({ ingestHomeContract: ingest }));
+vi.mock('@/domains/realEstateTransaction/service', () => ({ ingestRealEstateTransaction: ingest }));
 vi.mock('@/domains/quarterlyDepositLoanRate/service', () => ({ ingestQuarterlyDepositLoanRate: ingest }));
 vi.mock('@/domains/monthlyDomesticBankOverdueLoan/service', () => ({ ingestMonthlyDomesticBankOverdueLoan: ingest }));
 vi.mock('@/domains/monthlyBankAssetQuality/service', () => ({ ingestMonthlyBankAssetQuality: ingest }));
@@ -122,6 +123,7 @@ import '@/domains/monthlySalary/route';
 import '@/domains/annualOccupationSalary/route';
 import '@/domains/annualStartingSalary/route';
 import '@/domains/homeContract/route';
+import '@/domains/realEstateTransaction/route';
 import '@/domains/quarterlyDepositLoanRate/route';
 import '@/domains/monthlyDomesticBankOverdueLoan/route';
 import '@/domains/monthlyBankAssetQuality/route';
@@ -241,6 +243,7 @@ const rebuildRoutes = [
   ['/monthly-salary', 'Failed to fetch monthly salaries from DGBAS.', 'Ingested monthly salaries', 'rows', 'Monthly salary ingestion failed:'],
   ['/annual-occupation-salary', 'Failed to fetch occupation salaries from the Ministry of Labor.', 'Ingested occupation salaries', 'rows', 'Occupation salary ingestion failed:'],
   ['/annual-starting-salary', 'Failed to fetch starting salaries from the Ministry of Labor.', 'Ingested starting salaries', 'rows', 'Starting salary ingestion failed:'],
+  ['/real-estate-transaction', 'Failed to fetch real estate transactions from the Ministry of the Interior.', 'Ingested real estate transactions', 'rows', 'Real estate transaction ingestion failed:'],
   ['/home-contract', 'Failed to fetch home contracts from the Joint Credit Information Center.', 'Ingested home contracts', 'rows', 'Home contract ingestion failed:'],
   ['/quarterly-deposit-loan-rate', 'Failed to fetch deposit and loan rates from the central bank.', 'Ingested deposit and loan rates', 'rows', 'Deposit and loan rate ingestion failed:'],
   ['/monthly-domestic-bank-overdue-loan', 'Failed to fetch domestic bank overdue loans from the central bank.', 'Ingested domestic bank overdue loans', 'rows', 'Domestic bank overdue loan ingestion failed:'],

@@ -29,6 +29,14 @@ describe('upsertRows (same-key overwrite)', () => {
     expect(Prisma.sql(...(db.$queryRaw.mock.calls[1] as [string[], ...unknown[]])).values).toEqual([2026, 10, null, 1.7, 2.9]);
   });
 
+  it('leaves a row alone when only a notCompared column differs', async () => {
+    db.$queryRaw.mockResolvedValueOnce([]);
+    await upsertRows('RealEstateRelease', ['releaseCode'], [{ releaseCode: '115S4', saleCount: 1, rentalCount: 2 }], 500, ['rentalCount']);
+    const { sql } = Prisma.sql(...(db.$queryRaw.mock.calls[0] as [string[], ...unknown[]]));
+    expect(sql).toContain('SET "sale_count" = EXCLUDED."sale_count", "rental_count" = EXCLUDED."rental_count"');
+    expect(sql).toContain('WHERE (t."sale_count") IS DISTINCT FROM (EXCLUDED."sale_count")');
+  });
+
   it('rejects a field the model does not have', async () => {
     await expect(upsertRows('MonthlyCpi', ['year'], [{ year: 2026, nope: 1 }])).rejects.toThrow('MonthlyCpi 沒有欄位 nope');
     expect(db.$queryRaw).not.toHaveBeenCalled();

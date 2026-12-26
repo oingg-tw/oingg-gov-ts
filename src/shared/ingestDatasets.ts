@@ -39,6 +39,7 @@ import { EXPORT_DATASET as monthlySalary } from '@/domains/monthlySalary/service
 import { EXPORT_DATASET as annualOccupationSalary } from '@/domains/annualOccupationSalary/service';
 import { EXPORT_DATASET as annualStartingSalary } from '@/domains/annualStartingSalary/service';
 import { EXPORT_DATASET as homeContract } from '@/domains/homeContract/service';
+import { EXPORT_DATASET as realEstateTransaction } from '@/domains/realEstateTransaction/service';
 import { EXPORT_DATASET as quarterlyDepositLoanRate } from '@/domains/quarterlyDepositLoanRate/service';
 import { EXPORT_DATASET as monthlyDomesticBankOverdueLoan } from '@/domains/monthlyDomesticBankOverdueLoan/service';
 import { EXPORT_DATASET as monthlyBankAssetQuality } from '@/domains/monthlyBankAssetQuality/service';
@@ -115,6 +116,7 @@ export const DATASET_BY_JOB: Record<string, string> = {
   'annual-occupation-salary': annualOccupationSalary,
   'annual-starting-salary': annualStartingSalary,
   'home-contract': homeContract,
+  'real-estate-transaction': realEstateTransaction,
   'quarterly-deposit-loan-rate': quarterlyDepositLoanRate,
   'monthly-domestic-bank-overdue-loan': monthlyDomesticBankOverdueLoan,
   'monthly-bank-asset-quality': monthlyBankAssetQuality,
@@ -169,6 +171,7 @@ const SNAPSHOT_WINDOW_DATASETS = new Set([
   homeContract, // 逐筆的是整段，分位數只有最新一季
   monthlyBankAssetQuality,
   creditCardIssuerTerm,
+  realEstateTransaction, // 每次只抓新的幾批
 ]);
 export const pickRunsToReplay = <T>(dataset: string, runsInOrder: T[]): T[] =>
   SNAPSHOT_WINDOW_DATASETS.has(dataset) ? runsInOrder : runsInOrder.slice(-1);

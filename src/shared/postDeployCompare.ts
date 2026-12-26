@@ -5,7 +5,9 @@
 // 雜湊每欄各一個，部署加了欄（先加新名）或刪了欄只比兩邊都有的欄，不會整個 view 都算改值，也看得出改到哪幾欄。
 
 /** 每個 export view 的自然鍵（對應 prisma/schema.prisma 的 @id／@@unique）：period 是期別欄，key 是期別以外的鍵 */
-export const VIEW_KEYS: Record<string, { period?: string[]; key?: string[] }> = {
+// only：幾百萬列的 view 全部讀進來會撐爆記憶體，只比一小塊
+const SMALL_COUNTIES = `county_code in ('W', 'X', 'Z')`; // 金門、澎湖、連江
+export const VIEW_KEYS: Record<string, { period?: string[]; key?: string[]; only?: string }> = {
   v_bank_prepayment_penalties: { key: ['bank_name'] },
   v_business_cycle_reference_dates: { key: ['cycle_no'] },
   v_cbc_policy_rates: { period: ['effective_date'] },
@@ -115,6 +117,9 @@ export const VIEW_KEYS: Record<string, { period?: string[]; key?: string[] }> = 
   v_quarterly_insurer_disputes: { period: ['year', 'quarter'], key: ['insurer_name'] },
   v_quarterly_us_gnp_deflators: { period: ['year', 'quarter'] },
   v_us_policy_rates: { period: ['effective_date'] },
+  v_real_estate_sales: { key: ['transaction_no'], only: SMALL_COUNTIES },
+  v_real_estate_presales: { key: ['transaction_no'], only: SMALL_COUNTIES },
+  v_real_estate_rentals: { key: ['transaction_no'], only: SMALL_COUNTIES },
 };
 
 /** 門檻：同一期改值、少了超過 max(5 列, 1%)；任一欄空值率多 2 個百分點以上 */

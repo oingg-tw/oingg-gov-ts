@@ -1,5 +1,5 @@
 {
-  "說明": "gov-ts 每支 export view（2026-12-21 加 v_fund_distributions、12-22 加利率健檢四支、12-23 加總經歷史七支和期交所、評議中心、勞退基金六支、營建房市四支、12-26 加外銷訂單分產品別兩支、加信用卡消費三支、進出口按貨品分、TAIBIR 各一支、行業銷售三支、房市五支、人口一支、貸款六支、基金費用一支、保險四支、退休八支、平均餘命一支、稅五支、地價兩支、家庭收支兩支、藥品與醫材許可證一支、發明專利兩支、12-27 加薪資三支、買房契約兩支、銀行存放款和資產品質三支、信用卡機構三支，共 103 支） 的來源名稱、政府資料開放平臺登記，以及看到的登記錯誤。給數據中台盤點網站出處的資料集名稱和提供機關用（2026-12-21 請求）。平臺欄位取自 data.gov.tw 目錄匯出（https://data.gov.tw/datasets/export/csv，2026-12-21 下載）和 https://data.gov.tw/api/v2/rest/dataset/<id>；來源名稱取自 2026-12-21 實際回應。export.ingestion_runs 不是資料 view，不列。",
+  "說明": "gov-ts 每支 export view（2026-12-21 加 v_fund_distributions、12-22 加利率健檢四支、12-23 加總經歷史七支和期交所、評議中心、勞退基金六支、營建房市四支、12-26 加外銷訂單分產品別兩支、加信用卡消費三支、進出口按貨品分、TAIBIR 各一支、行業銷售三支、房市五支、人口一支、貸款六支、基金費用一支、保險四支、退休八支、平均餘命一支、稅五支、地價兩支、家庭收支兩支、藥品與醫材許可證一支、發明專利兩支、12-27 加薪資三支、買房契約兩支、銀行存放款和資產品質三支、信用卡機構三支、實價登錄三支，共 106 支） 的來源名稱、政府資料開放平臺登記，以及看到的登記錯誤。給數據中台盤點網站出處的資料集名稱和提供機關用（2026-12-21 請求）。平臺欄位取自 data.gov.tw 目錄匯出（https://data.gov.tw/datasets/export/csv，2026-12-21 下載）和 https://data.gov.tw/api/v2/rest/dataset/<id>；來源名稱取自 2026-12-21 實際回應。export.ingestion_runs 不是資料 view，不列。",
   "查核日期": "2026-12-21",
   "欄位": {
     "export_view": "export 下的 view 名",
@@ -1607,6 +1607,54 @@
       "same_url_as_platform": true,
       "registration_issues": [],
       "notes": "TABLE_C：逐筆契約，2023 年第 1 季起，沒有澎湖縣、連江縣。只含有向銀行貸款、送到聯徵中心的契約。"
+    },
+    {
+      "export_view": "v_real_estate_sales",
+      "source_agency": "內政部地政司",
+      "source_url": "https://plvr.land.moi.gov.tw/DownloadSeason?season=<季別>&type=zip&fileName=lvr_landcsv.zip；旬檔是 …/DownloadHistory?type=history&fileName=<公布日>",
+      "source_name": "不動產成交案件實際資訊",
+      "platform_dataset_id": "18703",
+      "platform_title": "非本期發布之實價批次資料",
+      "platform_publisher": "地政司",
+      "platform_links_to": {
+        "download": "同一個網址（季檔）",
+        "related": "https://plvr.land.moi.gov.tw/DownloadOpenData"
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "買賣成交案件，2012 年 8 月起，季檔和旬檔都收。同一個編號後來又公布的留最新的。"
+    },
+    {
+      "export_view": "v_real_estate_presales",
+      "source_agency": "內政部地政司",
+      "source_url": "https://plvr.land.moi.gov.tw/DownloadSeason?season=<季別>&type=zip&fileName=lvr_landcsv.zip；旬檔是 …/DownloadHistory?type=history&fileName=<公布日>",
+      "source_name": "不動產成交案件實際資訊",
+      "platform_dataset_id": "18703",
+      "platform_title": "非本期發布之實價批次資料",
+      "platform_publisher": "地政司",
+      "platform_links_to": {
+        "download": "同一個網址（季檔）",
+        "related": "https://plvr.land.moi.gov.tw/DownloadOpenData"
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "預售屋成交案件，同一個壓縮檔。解約的也留著。"
+    },
+    {
+      "export_view": "v_real_estate_rentals",
+      "source_agency": "內政部地政司",
+      "source_url": "https://plvr.land.moi.gov.tw/DownloadSeason?season=<季別>&type=zip&fileName=lvr_landcsv.zip；旬檔是 …/DownloadHistory?type=history&fileName=<公布日>",
+      "source_name": "不動產成交案件實際資訊",
+      "platform_dataset_id": "18703",
+      "platform_title": "非本期發布之實價批次資料",
+      "platform_publisher": "地政司",
+      "platform_links_to": {
+        "download": "同一個網址（季檔）",
+        "related": "https://plvr.land.moi.gov.tw/DownloadOpenData"
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "租賃成交案件，同一個壓縮檔。房東自己出租的不用申報，多半是仲介、代管業者和社會住宅的案件。"
     },
     {
       "export_view": "v_quarterly_deposit_loan_rates",
