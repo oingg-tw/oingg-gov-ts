@@ -854,10 +854,32 @@ model BankPrepaymentPenalty {
   personalLoanPenaltyTerms String?  @map("personal_loan_penalty_terms")
   dataDate                 DateTime @map("data_date") @db.Date // 來源的資料更新年月日
 
+  mortgageTierMissingReason String? @map("mortgage_tier_missing_reason") // mortgage_prepayment_penalty_tier 沒有這家的原因，有列的是 null
+
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("bank_prepayment_penalty")
+  @@schema("public")
+}
+
+/// 各銀行房貸提前清償違約金，一種方案的一段期間一列：由人讀 bank_prepayment_penalty 的房貸原文整理，見 bankPrepaymentPenalty/mortgageTiers.ts
+model MortgagePrepaymentPenaltyTier {
+  bankName       String   @map("bank_name")
+  planOrdinal    Int      @map("plan_ordinal")
+  planName       String?  @map("plan_name")
+  fromMonth      Int      @map("from_month")
+  toMonth        Int?     @map("to_month")
+  penaltyRatePct Decimal  @map("penalty_rate_pct") @db.Decimal(8, 4)
+  penaltyBase    String?  @map("penalty_base")
+  penaltyTrigger String   @map("penalty_trigger") // none 是免收，view 給 null
+  dataDate       DateTime @map("data_date") @db.Date
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([bankName, planOrdinal, fromMonth, penaltyTrigger])
+  @@map("mortgage_prepayment_penalty_tier")
   @@schema("public")
 }
 

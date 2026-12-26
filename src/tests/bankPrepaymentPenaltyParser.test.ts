@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { MORTGAGE_PLANS, structureMortgageTerms } from '@/domains/bankPrepaymentPenalty/mortgageTiers';
 import { parseBankPrepaymentPenalty } from '@/domains/bankPrepaymentPenalty/parser';
 
 const HEADER = '序號,銀行,房貸,車貸,信貸,資料更新年,資料更新月,資料更新日';
@@ -47,5 +48,65 @@ describe('parseBankPrepaymentPenalty', () => {
     ['a partial file', [HEADER, row('臺灣銀行', '未收取')].join('\n'), /檔案可能不完整/],
   ])('throws on %s', (_, csv, message) => {
     expect(() => parseBankPrepaymentPenalty(csv)).toThrow(message);
+  });
+});
+
+describe('structureMortgageTerms', () => {
+  const points = parseBankPrepaymentPenalty(readFileSync('data/banking11828.csv', 'utf8').replace(/^\uFEFF/, ''));
+
+  // 換新版的檔時這裡會先擋：哪一家的原文改了就要重讀那一家
+  it('has every rate of the bundled source file, in the order written', () => {
+    const { tiers } = structureMortgageTerms(points);
+    for (const { bankName, mortgagePenaltyTerms } of points) {
+      const rows = tiers.filter((t) => t.bankName === bankName && t.penaltyTrigger !== 'none');
+      if (rows.length === 0) continue;
+      const written = [...mortgagePenaltyTerms!.matchAll(/([\d.]+)\s*[%％]/g)].map((m) => Number(m[1]));
+      if (bankName === '元大銀行') rows.sort((x, y) => x.fromMonth - y.fromMonth); // 原文逐年寫，一年裡先全部、再部分
+      if (bankName === '台灣新光銀行') written.push(...written); // 兩種方案共用一組比率
+      expect([bankName, ...rows.map((t) => t.penaltyRatePct)]).toEqual([bankName, ...written]);
+    }
+    expect(tiers.filter((t) => t.penaltyTrigger === 'none').map((t) => t.bankName)).toEqual(['中國信託銀行']);
+  });
+
+  it('says why a bank has no tiers, and only then', () => {
+    const { banks, tiers } = structureMortgageTerms(points);
+    expect(Object.fromEntries(banks.filter((b) => b.mortgageTierMissingReason !== null).map((b) => [b.bankName, b.mortgageTierMissingReason]))).toEqual({
+      國泰世華銀行: 'source_error',
+      台新銀行: 'source_error',
+      連線商業銀行: 'not_offered',
+      樂天銀行: 'not_offered',
+      星展銀行: 'not_a_rate',
+      遠東銀行: 'rate_missing',
+      安泰銀行: 'period_missing',
+    });
+    expect(new Set(tiers.map((t) => t.bankName))).toEqual(new Set(banks.filter((b) => b.mortgageTierMissingReason === null).map((b) => b.bankName)));
+  });
+
+  it('covers the months of each plan without gaps or overlaps', () => {
+    const { tiers } = structureMortgageTerms(points);
+    const seriesOf = (t: (typeof tiers)[number]) => [t.bankName, t.planOrdinal, t.penaltyTrigger].join();
+    for (const series of new Set(tiers.map(seriesOf))) {
+      const rows = tiers.filter((t) => seriesOf(t) === series);
+      expect([series, ...rows.map((t) => t.fromMonth)]).toEqual([series, 1, ...rows.slice(0, -1).map((t) => t.toMonth! + 1)]);
+    }
+  });
+
+  it('keeps full and partial repayment under one plan', () => {
+    const yuanta = structureMortgageTerms(points).tiers.filter((t) => t.bankName === '元大銀行');
+    expect(yuanta.map((t) => [t.planOrdinal, t.penaltyTrigger, t.penaltyRatePct])).toEqual([
+      [1, 'full_repayment', 1.5],
+      [1, 'full_repayment', 1.25],
+      [1, 'full_repayment', 1],
+      [1, 'partial_repayment', 1],
+      [1, 'partial_repayment', 0.75],
+      [1, 'partial_repayment', 0.5],
+    ]);
+  });
+
+  it('throws when the terms of a bank changed or a bank is new', () => {
+    const [first] = points;
+    expect(() => structureMortgageTerms([{ ...first!, mortgagePenaltyTerms: '第一年2%' }])).toThrow(/臺灣銀行/);
+    expect(() => structureMortgageTerms([{ ...first!, bankName: '新的銀行' }])).toThrow(/新的銀行/);
+    expect(Object.keys(MORTGAGE_PLANS)).toHaveLength(35);
   });
 });
