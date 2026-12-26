@@ -40,6 +40,9 @@ vi.mock('@/domains/monthlyLaborPensionFundReturn/service', () => ({ ingestMonthl
 vi.mock('@/domains/monthlyLaborFundSectorWeight/service', () => ({ ingestMonthlyLaborFundSectorWeight: ingest }));
 vi.mock('@/domains/monthlyBuildingPermit/service', () => ({ ingestMonthlyBuildingPermit: ingest }));
 vi.mock('@/domains/monthlyBuildingSaleRegistration/service', () => ({ ingestMonthlyBuildingSaleRegistration: ingest }));
+vi.mock('@/domains/dailyFuturesInstitutionalPosition/service', () => ({ ingestDailyFuturesInstitutionalPosition: ingest }));
+vi.mock('@/domains/dailyFuturesLargeTraderPosition/service', () => ({ ingestDailyFuturesLargeTraderPosition: ingest }));
+vi.mock('@/domains/dailyTaiexOptionPutCallRatio/service', () => ({ ingestDailyTaiexOptionPutCallRatio: ingest }));
 vi.mock('@/domains/dailyTaibirRate/service', () => ({ ingestDailyTaibirRate: ingest }));
 vi.mock('@/domains/bimonthlyBusinessSales/service', () => ({ ingestBimonthlyBusinessSales: ingest }));
 vi.mock('@/domains/monthlyEinvoiceSales/service', () => ({ ingestMonthlyEinvoiceSales: ingest }));
@@ -119,6 +122,9 @@ import '@/domains/monthlyTownshipPopulation/route';
 import '@/domains/bimonthlyBusinessSales/route';
 import '@/domains/monthlyEinvoiceSales/route';
 import '@/domains/monthlyWholesaleRetailFoodSales/route';
+import '@/domains/dailyFuturesInstitutionalPosition/route';
+import '@/domains/dailyFuturesLargeTraderPosition/route';
+import '@/domains/dailyTaiexOptionPutCallRatio/route';
 import '@/domains/dailyTaibirRate/route';
 import '@/domains/monthlyFiveMajorBankNewLoan/route';
 import '@/domains/monthlyConstructionCostIndex/route';
@@ -181,6 +187,9 @@ const rebuildRoutes = [
   ['/monthly-labor-fund-sector-weight', 'Failed to fetch labor fund sector weights from the Ministry of Labor.', 'Ingested labor fund sector weights', 'sectors', 'Labor fund sector weight ingestion failed:'],
   ['/monthly-building-permit', 'Failed to fetch building permits from the Ministry of the Interior.', 'Ingested building permits', 'rows', 'Building permit ingestion failed:'],
   ['/monthly-building-sale-registration', 'Failed to fetch building sale registrations from the Ministry of the Interior.', 'Ingested building sale registrations', 'rows', 'Building sale registration ingestion failed:'],
+  ['/daily-futures-institutional-position', 'Failed to fetch institutional futures positions from TAIFEX.', 'Ingested institutional futures positions', 'rows', 'Institutional futures position ingestion failed:'],
+  ['/daily-futures-large-trader-position', 'Failed to fetch large trader futures positions from TAIFEX.', 'Ingested large trader futures positions', 'rows', 'Large trader futures position ingestion failed:'],
+  ['/daily-taiex-option-put-call-ratio', 'Failed to fetch the TAIEX option put/call ratio from TAIFEX.', 'Ingested TAIEX option put/call ratios', 'days', 'TAIEX option put/call ratio ingestion failed:'],
   ['/daily-taibir-rate', 'Failed to fetch TAIBIR rates from TDCC.', 'Ingested TAIBIR rates', 'rows', 'TAIBIR rate ingestion failed:'],
   ['/bimonthly-business-sales', 'Failed to fetch business sales from the Ministry of Finance.', 'Ingested business sales', 'rows', 'Business sales ingestion failed:'],
   ['/monthly-einvoice-sales', 'Failed to fetch e-invoice sales from the Ministry of Finance.', 'Ingested e-invoice sales', 'rows', 'E-invoice sales ingestion failed:'],
@@ -213,7 +222,7 @@ beforeEach(() => vi.clearAllMocks());
 
 describe('ingest routes', () => {
   it('every dataset has exactly one handler', () => {
-    const scheduled = [...Object.values(INGEST_GROUPS).flat(), ...UNSCHEDULED].map((job) => `/${job}`);
+    const scheduled = [...new Set([...Object.values(INGEST_GROUPS).flat(), ...UNSCHEDULED])].map((job) => `/${job}`);
     expect([...handlers.keys()].sort()).toEqual(scheduled.sort());
     expect([...upsertRoutes, ...rebuildRoutes].map((r) => r[0]).sort()).toEqual(scheduled.sort());
   });

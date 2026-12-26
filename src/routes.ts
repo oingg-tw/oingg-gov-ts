@@ -54,6 +54,9 @@ import monthlyTaipeiHousingPriceIndexRouter from '@/domains/monthlyTaipeiHousing
 import monthlyConsumerLoanBalanceRouter from '@/domains/monthlyConsumerLoanBalance/route';
 import monthlyYouthHomeLoanRouter from '@/domains/monthlyYouthHomeLoan/route';
 import monthlyTownshipPopulationRouter from '@/domains/monthlyTownshipPopulation/route';
+import dailyFuturesInstitutionalPositionRouter from '@/domains/dailyFuturesInstitutionalPosition/route';
+import dailyFuturesLargeTraderPositionRouter from '@/domains/dailyFuturesLargeTraderPosition/route';
+import dailyTaiexOptionPutCallRatioRouter from '@/domains/dailyTaiexOptionPutCallRatio/route';
 import dailyTaibirRateRouter from '@/domains/dailyTaibirRate/route';
 import monthlyConstructionCostIndexRouter from '@/domains/monthlyConstructionCostIndex/route';
 import { requireTaskSecret } from '@/shared/middleware';
@@ -145,6 +148,9 @@ ingestRouter.use(monthlyConsumerLoanBalanceRouter);
 ingestRouter.use(monthlyYouthHomeLoanRouter);
 ingestRouter.use(monthlyTownshipPopulationRouter);
 ingestRouter.use(dailyTaibirRateRouter);
+ingestRouter.use(dailyFuturesInstitutionalPositionRouter);
+ingestRouter.use(dailyFuturesLargeTraderPositionRouter);
+ingestRouter.use(dailyTaiexOptionPutCallRatioRouter);
 ingestRouter.use(monthlyConstructionCostIndexRouter);
 
 router.use('/api/ingest', ingestRouter);
