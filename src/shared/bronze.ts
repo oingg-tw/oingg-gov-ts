@@ -133,6 +133,18 @@ const usesPrdDatabase = (): boolean => {
 export const logWriteFailure = (dataset: string, url: string, error: string): void =>
   console.error(JSON.stringify({ severity: 'ERROR', message: `[bronze-write-failed] ${dataset} ${url}：${error}`, dataset, source_url: url, error }));
 
+// 同一個網域，兩次請求的開始時間至少隔這麼久（使用者 2026-12-26 問到沒有加延遲）。戶政司一輪 32 個檔連著抓，回過「連線數已達上限」。
+// 算的是開始時間，本來就要抓好幾秒的檔不會變慢；同時發出的請求會排隊。服務只有一個實例，記在記憶體就夠。
+const HOST_GAP_MS = 1_000;
+const nextRequestAt = new Map<string, number>();
+export const waitForHost = async (url: string): Promise<void> => {
+  const { host } = new URL(url);
+  const now = Date.now();
+  const at = Math.max(now, nextRequestAt.get(host) ?? 0);
+  nextRequestAt.set(host, at + HOST_GAP_MS);
+  if (at > now) await new Promise((resolve) => setTimeout(resolve, at - now));
+};
+
 // download 要對任何 HTTP 狀態都回傳（不要遇到 4xx/5xx 就丟錯），錯誤回應也要存；要不要丟錯由呼叫端看 ok 決定。
 export const keepUpstream = async (
   url: string,
@@ -149,6 +161,7 @@ export const keepUpstream = async (
     throw new Error(`本機連的是 PRD 資料庫，不能連上游匯入（${url}）：這種匯入只能在 Cloud Run 跑，重跑請帶 replayRunId。`);
   }
 
+  await waitForHost(url);
   const response = await download();
   const bucket = readCleanEnv('BRONZE_BUCKET');
   if (!run || !bucket) {

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { Request, Response } from 'ultimate-express';
 import { withoutPreparedTime } from '@/adapters/cbc/index';
 import { withoutCloudflareParams } from '@/adapters/fed/client';
-import { currentRawObjects, fetchUpstream, keepUpstream, rawObjectName, runRawContext, type UpstreamResponse } from '@/shared/bronze';
+import { currentRawObjects, fetchUpstream, keepUpstream, rawObjectName, runRawContext, waitForHost, type UpstreamResponse } from '@/shared/bronze';
 import { bronzeRun } from '@/shared/bronzeRun';
 import { DATASET_BY_JOB, pickRunsToReplay } from '@/shared/ingestDatasets';
 import { createHash } from 'node:crypto';
@@ -35,10 +35,44 @@ const storedObjects = (objects: Record<string, { url?: string; text: string; sta
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // 同網域請求的間隔另外測，其他測試不真的等
+  vi.spyOn(globalThis, 'setTimeout').mockImplementation((run: () => void) => {
+    queueMicrotask(run);
+    return 0 as unknown as NodeJS.Timeout;
+  });
   process.env.BRONZE_BUCKET = 'bronze-test';
 });
 afterEach(() => {
+  vi.restoreAllMocks();
   delete process.env.BRONZE_BUCKET;
+});
+
+describe('waitForHost', () => {
+  it('同一個網域隔 1 秒，同時發出的排隊；不同網域不用等', async () => {
+    vi.restoreAllMocks();
+    vi.useFakeTimers({ now: new Date('2030-01-01T00:00:00Z') });
+    try {
+      const started: string[] = [];
+      const start = (name: string, url: string) => waitForHost(url).then(() => started.push(name));
+      void start('a1', 'https://a.example/1');
+      void start('a2', 'https://a.example/2');
+      void start('a3', 'https://a.example/3');
+      void start('b1', 'https://b.example/1');
+      await vi.advanceTimersByTimeAsync(0);
+      expect(started).toEqual(['a1', 'b1']);
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(started).toEqual(['a1', 'b1', 'a2']);
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(started).toEqual(['a1', 'b1', 'a2', 'a3']);
+      // 前一次已經過了 1 秒以上，下一次馬上開始
+      await vi.advanceTimersByTimeAsync(5_000);
+      void start('a4', 'https://a.example/4');
+      await vi.advanceTimersByTimeAsync(0);
+      expect(started.at(-1)).toBe('a4');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe('bronze layer', () => {
