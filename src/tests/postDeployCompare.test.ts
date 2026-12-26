@@ -51,7 +51,6 @@ describe('post-deploy compare', () => {
       'v_monthly_credit_card_spending_by_income',
       'v_monthly_credit_card_online_spending',
       'v_annual_household_spending_shares',
-      'v_nhi_medical_service_fees',
       'v_labor_insurance_salary_grades',
       'v_labor_pension_contribution_grades',
       'v_national_pension_premiums',

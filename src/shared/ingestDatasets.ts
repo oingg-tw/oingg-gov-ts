@@ -33,7 +33,6 @@ import { EXPORT_DATASET as bimonthlyBusinessSales } from '@/domains/bimonthlyBus
 import { EXPORT_DATASET as monthlyEinvoiceSales } from '@/domains/monthlyEinvoiceSales/service';
 import { EXPORT_DATASET as monthlyWholesaleRetailFoodSales } from '@/domains/monthlyWholesaleRetailFoodSales/service';
 import { EXPORT_DATASET as annualHouseholdFinance } from '@/domains/annualHouseholdFinance/service';
-import { EXPORT_DATASET as medicalFee } from '@/domains/medicalFee/service';
 import { EXPORT_DATASET as pension } from '@/domains/pension/service';
 import { EXPORT_DATASET as annualLifeExpectancy } from '@/domains/annualLifeExpectancy/service';
 import { EXPORT_DATASET as monthlyInsuranceMarket } from '@/domains/monthlyInsuranceMarket/service';
@@ -95,7 +94,6 @@ export const DATASET_BY_JOB: Record<string, string> = {
   'monthly-einvoice-sales': monthlyEinvoiceSales,
   'monthly-wholesale-retail-food-sales': monthlyWholesaleRetailFoodSales,
   'annual-household-finance': annualHouseholdFinance,
-  'medical-fee': medicalFee,
   'pension': pension,
   'annual-life-expectancy': annualLifeExpectancy,
   'monthly-insurance-market': monthlyInsuranceMarket,

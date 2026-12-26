@@ -60,7 +60,6 @@ vi.mock('@/domains/monthlyTaxRevenue/service', () => ({ ingestMonthlyTaxRevenue:
 vi.mock('@/domains/annualIncomeTax/service', () => ({ ingestAnnualIncomeTax: ingest }));
 vi.mock('@/domains/landPrice/service', () => ({ ingestLandPrice: ingest }));
 vi.mock('@/domains/annualHouseholdFinance/service', () => ({ ingestAnnualHouseholdFinance: ingest }));
-vi.mock('@/domains/medicalFee/service', () => ({ ingestMedicalFee: ingest }));
 vi.mock('@/domains/monthlyTradeValue/service', () => ({ ingestMonthlyTradeValue: ingest }));
 vi.mock('@/domains/monthlyCreditCardSpending/service', () => ({ ingestMonthlyCreditCardSpending: ingest }));
 vi.mock('@/domains/monthlyFiveMajorBankNewLoan/service', () => ({ ingestMonthlyFiveMajorBankNewLoan: ingest }));
@@ -102,7 +101,6 @@ import '@/domains/monthlyBuildingSaleRegistration/route';
 import '@/domains/monthlyCreditCardSpending/route';
 import '@/domains/monthlyTradeValue/route';
 import '@/domains/annualHouseholdFinance/route';
-import '@/domains/medicalFee/route';
 import '@/domains/pension/route';
 import '@/domains/annualLifeExpectancy/route';
 import '@/domains/monthlyInsuranceMarket/route';
@@ -203,7 +201,6 @@ const rebuildRoutes = [
   ['/annual-income-tax', 'Failed to fetch income tax statistics from the Ministry of Finance.', 'Ingested income tax statistics', 'rows', 'Income tax ingestion failed:'],
   ['/land-price', 'Failed to fetch land prices from the Ministry of the Interior.', 'Ingested land prices', 'rows', 'Land price ingestion failed:'],
   ['/annual-household-finance', 'Failed to fetch household finances from DGBAS.', 'Ingested household finances', 'rows', 'Household finance ingestion failed:'],
-  ['/medical-fee', 'Failed to fetch medical fees from the National Health Insurance Administration.', 'Ingested medical fees', 'rows', 'Medical fee ingestion failed:'],
   ['/monthly-trade-value', 'Failed to fetch trade values from the Ministry of Finance.', 'Ingested trade values', 'rows', 'Trade value ingestion failed:'],
   ['/monthly-credit-card-spending', 'Failed to fetch credit card spending from NCCC.', 'Ingested credit card spending', 'rows', 'Credit card spending ingestion failed:'],
   ['/monthly-five-major-bank-new-loan', 'Failed to fetch new loans of the five major banks from CBC.', 'Ingested new loans of the five major banks', 'rows', 'Five major bank new loan ingestion failed:'],

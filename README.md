@@ -9,8 +9,8 @@ and so are official statistics agencies abroad — except sources that have thei
 service: TWSE, TPEx, MOPS, TDCC custody and fund data, and TAIFEX (oingg-taifex-ts
 since 2026-12-26).
 
-57 ingest domains are live, all of them scheduled, drawing on 23 sources
-(CBC, DGBAS, NDC, SITCA, JCIC, the FSC Banking Bureau, the MOEA, the Financial Ombudsman Institution, the Ministry of Labor, the Ministry of the Interior, the National Credit Card Center, the Ministry of Finance, TDCC for short-term bill rates, the Taipei City Government for its housing price index, the FSC Insurance Bureau, the Taiwan Insurance Institute, the National Health Insurance Administration, plus BEA, the Federal Reserve, the
+56 ingest domains are live, all of them scheduled, drawing on 22 sources
+(CBC, DGBAS, NDC, SITCA, JCIC, the FSC Banking Bureau, the MOEA, the Financial Ombudsman Institution, the Ministry of Labor, the Ministry of the Interior, the National Credit Card Center, the Ministry of Finance, TDCC for short-term bill rates, the Taipei City Government for its housing price index, the FSC Insurance Bureau, the Taiwan Insurance Institute, plus BEA, the Federal Reserve, the
 US Treasury and the EIA for US series, the ECB for euro-area ones and the BIS for exchange rates; two US
 series came from FRED until 2026-12-21). Interactive docs at
 `/api-docs`. New domains get added one at a time, from whichever agency has
@@ -445,13 +445,13 @@ tuning the pg pool size, which is currently not worth doing (see
 
 **等使用者決定**
 
-- 預售屋建案備查（176351）、黃金牌價（26404）、健保藥品申報量（22131）要不要收，見 [docs/OpenAPI盤點.md](docs/OpenAPI盤點.md) 最後的表。
+- 預售屋建案備查（176351）、黃金牌價（26404）要不要收，見 [docs/OpenAPI盤點.md](docs/OpenAPI盤點.md) 最後的表。
 
 **排了日期**
 
 - 12-29～12-31：央行統計資料庫月更後，政策利率第一次拿資料庫跟「重貼現率」網頁比對重疊的日期；對不上會回 502 並告警。
 - 2027-01-25：測試用的 `oingg-gov-bronze-dev` 12-24 起不再寫入，裡面的檔滿 30 天自動刪完，確認空了就把 bucket 刪掉。
-- 2027-03-22：看銀行局提前清償違約金、保險公司財報、賦稅署稅率有沒有新版（檔案放在 repo），做法見 [data/README.md](data/README.md)，之後每季一次。
+- 2027-03-22：看銀行局提前清償違約金有沒有新版，做法見 [data/README.md](data/README.md)，之後每季一次。
 
 **沒排日期**
 
