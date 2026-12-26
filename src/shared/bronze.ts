@@ -91,13 +91,17 @@ const replayFrom = async (run: RawRun, url: string): Promise<UpstreamResponse> =
   throw new Error(`要重跑的那次匯入沒有存 ${url} 的原始回應`);
 };
 
+// bucket 只增不刪，檔案的 metadata 不會變，讀過就記著。同一個端點一次抓幾十頁的，不記的話每一頁都要把前面的檔再查一遍。
+const metadataByRef = new Map<string, Record<string, string>>();
+
 // 同一網址最近一次存的檔：從新到舊看這次和最近幾次匯入記的檔，只取最新那一個，所以 A → B → A 的第三次照樣存。
 // 端點路徑不含查詢參數，要讀 metadata 的 source_url 才分得出是哪個請求。別的 bucket 的檔不算（DEV 分支裡有 PRD 的紀錄）。
 const latestStored = async (run: RawRun, bucket: string, url: string): Promise<{ ref: string; metadata: Record<string, string> } | undefined> => {
   const folder = `gs://${bucket}/${endpointFolder(url)}`;
   const candidates = [...new Set([...run.objects, ...run.previous])].filter((ref) => ref.startsWith(folder)).sort().reverse();
   for (const ref of candidates) {
-    const metadata = await getObjectMetadata(bucket, ref.slice(`gs://${bucket}/`.length));
+    const metadata = metadataByRef.get(ref) ?? (await getObjectMetadata(bucket, ref.slice(`gs://${bucket}/`.length)));
+    metadataByRef.set(ref, metadata);
     if (metadata.source_url === encodeURI(url)) return { ref, metadata };
   }
   return undefined;
@@ -183,7 +187,7 @@ export const keepUpstream = async (
   const lastModified = response.headers.get('last-modified');
   const etag = response.headers.get('etag');
   try {
-    await putObjectIfAbsent(bucket, name, response.body, response.headers.get('content-type') ?? 'application/octet-stream', {
+    const metadata = {
       source_url: encodeURI(url),
       method,
       http_status: String(response.status),
@@ -192,7 +196,9 @@ export const keepUpstream = async (
       ...(process.env.K_REVISION ? { revision: process.env.K_REVISION } : {}),
       ...(lastModified ? { last_modified: lastModified } : {}),
       ...(etag ? { etag } : {}),
-    });
+    };
+    await putObjectIfAbsent(bucket, name, response.body, response.headers.get('content-type') ?? 'application/octet-stream', metadata);
+    metadataByRef.set(`gs://${bucket}/${name}`, metadata);
     run.objects.push(`gs://${bucket}/${name}`);
   } catch (error) {
     logWriteFailure(run.dataset, url, error instanceof Error ? error.message : String(error));

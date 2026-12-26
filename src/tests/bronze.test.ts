@@ -145,6 +145,14 @@ describe('bronze layer', () => {
     expect(objects).toEqual([same]);
   });
 
+  it('reads the metadata of each stored object only once', async () => {
+    const pages = [navRef('2026-11-06', 'one'), navRef('2026-11-07', 'two')];
+    storedObjects({ [pages[0]!]: { url: `${NAV_URL}?page=1`, text: 'one' }, [pages[1]!]: { url: `${NAV_URL}?page=2`, text: 'two' } });
+    const fetchPage = (page: number) => inRun(() => keepUpstream(`${NAV_URL}?page=${page}`, 'csv', async () => response(200, `new ${page}`)), undefined, pages);
+    for (const page of [3, 4, 5]) await fetchPage(page);
+    expect(gcs.getObjectMetadata).toHaveBeenCalledTimes(2);
+  });
+
   it('stores again when the latest object of the URL differs in content (A → B → A) or status', async () => {
     const a = navRef('2026-11-09', 'csv');
     const b = navRef('2026-11-10', 'changed');
@@ -197,7 +205,7 @@ describe('bronze layer', () => {
   it('stores when the last object cannot be read', async () => {
     gcs.getObjectMetadata.mockRejectedValueOnce(new Error('HTTP 403'));
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const [, objects] = await inRun(() => keepUpstream(NAV_URL, 'csv', async () => response(200, 'csv')), undefined, [navRef('2026-11-10', 'csv')]);
+    const [, objects] = await inRun(() => keepUpstream(NAV_URL, 'csv', async () => response(200, 'csv')), undefined, [navRef('2026-11-08', 'csv')]); // 別的測試沒用過的檔：metadata 讀過就不再讀
     expect(gcs.putObjectIfAbsent).toHaveBeenCalledOnce();
     expect(objects).toEqual([`gs://bronze-test/${gcs.putObjectIfAbsent.mock.calls[0]![1]}`]);
     warn.mockRestore();
