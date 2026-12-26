@@ -3,7 +3,7 @@ import { parseMonthlyBuildingStart } from '@/domains/monthlyBuildingStart/parser
 import { parseMonthlyConsumerLoanBalance } from '@/domains/monthlyConsumerLoanBalance/parser';
 import { parseMonthlyOwnershipRegistration } from '@/domains/monthlyOwnershipRegistration/parser';
 import { parseMonthlyTaipeiHousingPriceIndex } from '@/domains/monthlyTaipeiHousingPriceIndex/parser';
-import { parseVitalsCsv, TownshipAggregator } from '@/domains/monthlyTownshipPopulation/parser';
+import { parseRisCsv, TownshipAggregator } from '@/domains/monthlyTownshipPopulation/parser';
 import { assertRecent, parseMonthlyYouthHomeLoan } from '@/domains/monthlyYouthHomeLoan/parser';
 
 describe('parseMonthlyOwnershipRegistration', () => {
@@ -105,7 +105,7 @@ describe('TownshipAggregator', () => {
     month.addPopulation([population('', '甲里', at('64000051001', '高雄市三民一')), population('', '乙里', at('64000052001', '高雄市三民二'))]);
     const header =
       '統計年月,區域別代碼,區域別,村里名稱,出生數,出生數-男,出生數-女,死亡數,死亡數-男,死亡數-女,結婚對數_異性,結婚對數_同性,結婚對數_同性_男,結婚對數_同性_女,離婚對數_異性,離婚對數_同性,離婚對數_同性_男,離婚對數_同性_女';
-    month.addVitals(parseVitalsCsv(`${header}\n11511,64000051001,高雄市三民一,甲里,1,0,1,2,1,1,3,4,0,4,5,6,6,0\n11511,64000052001,高雄市三民二,乙里,1,0,1,2,1,1,3,4,0,4,5,6,6,0`));
+    month.addVitals(parseRisCsv(`${header}\n11511,64000051001,高雄市三民一,甲里,1,0,1,2,1,1,3,4,0,4,5,6,6,0\n11511,64000052001,高雄市三民二,乙里,1,0,1,2,1,1,3,4,0,4,5,6,6,0`));
     expect(month.result()).toEqual([
       expect.objectContaining({ townshipCode: '64000050', countyCode: 'E', townshipName: '三民區', populationTotal: 6, birthCount: 2, deathCount: 4, oppositeSexMarriageCount: 6, sameSexMarriageCount: 8, oppositeSexDivorceCount: 10, sameSexDivorceCount: 12 }),
     ]);
@@ -117,6 +117,22 @@ describe('TownshipAggregator', () => {
     month.addVitals([vitals('65000010001', '留侯里')]);
     expect(() => month.addVitals([vitals('65000010001', '留侯里')])).toThrow('村里重複');
     month.addVitals([vitals('65000010002', '流芳里')]);
+    month.addPopulation([population('65000010009', '百壽里')]);
     expect(() => month.result()).toThrow('村里不一樣');
+  });
+
+  it('剛裁併、數字全 0 的里不影響，沒有出生死亡資料的里要丟錯', () => {
+    const month = new TownshipAggregator(2026, 11);
+    month.addPopulation([population('65000010001', '留侯里')]);
+    month.addVitals([vitals('65000010001', '留侯里'), { ...vitals('65000010002', '流芳里'), birth_total: '0', death_total: '0', marry_pair: '0', divorce_pair: '0' }]);
+    expect(month.result()).toHaveLength(1);
+    month.addPopulation([population('65000010003', '赤松里')]);
+    expect(() => month.result()).toThrow('65000010003');
+  });
+
+  it('平臺檔案的中文欄名換成 API 的欄名', () => {
+    expect(parseRisCsv('統計年月,區域別代碼,區域別,村里,戶數,人口數-女,9歲-男,100歲以上-女\n11308,65000010001,新北市板橋區,留侯里,708,881,3,2')).toEqual([
+      { statistic_yyymm: '11308', district_code: '65000010001', site_id: '新北市板橋區', village: '留侯里', household_no: '708', people_total_f: '881', people_age_009_m: '3', people_age_100up_f: '2' },
+    ]);
   });
 });

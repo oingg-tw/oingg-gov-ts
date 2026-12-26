@@ -34,31 +34,46 @@ const AGES = Array.from({ length: 101 }, (_, age) => (age === 100 ? 'people_age_
 
 type Row = Record<string, string>;
 
-const VITALS_CSV_HEADER =
-  '統計年月,區域別代碼,區域別,村里名稱,出生數,出生數-男,出生數-女,死亡數,死亡數-男,死亡數-女,結婚對數_異性,結婚對數_同性,結婚對數_同性_男,結婚對數_同性_女,離婚對數_異性,離婚對數_同性,離婚對數_同性_男,離婚對數_同性_女';
-
-/** API 缺的月份改用平臺上的 CSV，欄位跟 ODRP060 一樣，只是表頭寫中文。 */
-export const parseVitalsCsv = (csv: string): Row[] => {
-  const [head, ...rows] = parseCsv(csv);
-  if (head?.join(',') !== VITALS_CSV_HEADER) throw new Error('戶政司各村里人口統計月報表（含同婚）的表頭欄位跟預期不符，格式可能已變更。');
-  return rows.map((v) => ({
-    statistic_yyymm: v[0] ?? '',
-    district_code: v[1] ?? '',
-    site_id: v[2] ?? '',
-    village: v[3] ?? '',
-    birth_total: v[4] ?? '',
-    death_total: v[7] ?? '',
-    marry_pair_OppositeSex: v[10] ?? '',
-    marry_pair_SameSex: v[11] ?? '',
-    divorce_pair_OppositeSex: v[14] ?? '',
-    divorce_pair_SameSex: v[15] ?? '',
-  }));
+// 平臺 CSV 的中文欄名 → API 的欄名。單一年齡是「0歲-男」…「100歲以上-女」，另外換。
+const CSV_FIELDS: Record<string, string> = {
+  統計年月: 'statistic_yyymm',
+  區域別代碼: 'district_code',
+  區域別: 'site_id',
+  村里: 'village',
+  村里名稱: 'village',
+  戶數: 'household_no',
+  人口數: 'people_total',
+  '人口數-男': 'people_total_m',
+  '人口數-女': 'people_total_f',
+  出生數: 'birth_total',
+  死亡數: 'death_total',
+  結婚對數_異性: 'marry_pair_OppositeSex',
+  結婚對數_同性: 'marry_pair_SameSex',
+  離婚對數_異性: 'divorce_pair_OppositeSex',
+  離婚對數_同性: 'divorce_pair_SameSex',
 };
+
+/** API 缺的或掉列的月份改用平臺上的 CSV，換成跟 API 一樣的欄名。用不到的欄不收，少了要用的欄會在讀那一欄時丟錯。 */
+export const parseRisCsv = (csv: string): Row[] => {
+  const [head = [], ...rows] = parseCsv(csv);
+  const fields = head.map((name) => {
+    const [, age, sex] = /^(\d+)歲(?:以上)?-([男女])$/.exec(name) ?? [];
+    return age ? `${AGES[Number(age)]}_${sex === '男' ? 'm' : 'f'}` : CSV_FIELDS[name];
+  });
+  return rows.map((row) => {
+    if (row.length !== head.length) throw new Error(`戶政司平臺檔案有一列是 ${row.length} 欄（預期 ${head.length}）：「${row.slice(0, 4).join(',')}」`);
+    return Object.fromEntries(fields.flatMap((field, i) => (field ? [[field, row[i]!]] : [])));
+  });
+};
+
+// 人口有、出生死亡那份沒有的里，2026-12-26 逐月核對過只有這一個（花蓮市民治里，62 人）
+const POPULATION_ONLY_VILLAGES = ['10704 10015010011'];
 
 /** 把一個月的村里資料加總到鄉鎮市區。ODRP014 是戶數和單一年齡人口，ODRP010、ODRP060 是出生、死亡、結婚、離婚，兩份的村里要一樣。 */
 export class TownshipAggregator {
   private readonly townships = new Map<string, MonthlyTownshipPopulationPoint>();
   private readonly villages = { population: new Set<string>(), vitals: new Set<string>() };
+  private readonly villagesWithEvents = new Set<string>();
 
   constructor(
     private readonly year: number,
@@ -88,6 +103,9 @@ export class TownshipAggregator {
   addVitals = (rows: Row[]): void => {
     for (const row of rows) {
       const { township, n } = this.read(row, this.villages.vitals);
+      if (['birth_total', 'death_total', row.marry_pair_SameSex === undefined ? 'marry_pair' : 'marry_pair_OppositeSex'].some((field) => n(field) > 0)) {
+        this.villagesWithEvents.add(row.district_code!);
+      }
       township.birthCount += n('birth_total');
       township.deathCount += n('death_total');
       // ODRP010 只有異性的對數；ODRP060（含同婚）異性、同性分開給
@@ -105,18 +123,25 @@ export class TownshipAggregator {
 
   result = (): MonthlyTownshipPopulationPoint[] => {
     const { population, vitals } = this.villages;
-    const missing = [...population].find((code) => !vitals.has(code)) ?? [...vitals].find((code) => !population.has(code));
-    if (missing || population.size === 0) throw new Error(`戶政司 ${this.year}-${this.month}：人口和出生死亡兩份的村里不一樣（例如 ${missing ?? '沒有資料'}），檔案可能不完整。`);
+    // 剛裁併的里會留在出生死亡那份、數字全 0，不影響加總；其他對不起來的就是檔案不完整
+    const missing =
+      [...population].find((code) => !vitals.has(code) && !POPULATION_ONLY_VILLAGES.includes(`${this.period} ${code}`)) ??
+      [...this.villagesWithEvents].find((code) => !population.has(code));
+    if (missing || population.size === 0) throw new Error(`戶政司 ${this.period}：人口和出生死亡兩份的村里不一樣（例如 ${missing ?? '沒有資料'}），檔案可能不完整。`);
     return [...this.townships.values()];
   };
 
+  private get period(): string {
+    return `${this.year - 1911}${String(this.month).padStart(2, '0')}`;
+  }
+
   private read(row: Row, seen: Set<string>) {
+    const { period } = this;
     const code = row.district_code ?? '';
     // 高雄三民、鳳山早年各有兩個戶政事務所，寫成「三民一」（64000051）、「三民二」（64000052），併回現在的三民區（64000050）
     const split = /^高雄市(三民|鳳山)[一二]$/.exec(row.site_id ?? '');
     const [, countyName, townshipName] = /^(.{2}[縣市])(.+)$/.exec(split ? `高雄市${split[1]}區` : (row.site_id ?? '')) ?? [];
     const countyCode = countyCodeOf(countyName ?? '');
-    const period = `${this.year - 1911}${String(this.month).padStart(2, '0')}`;
     if (!/^\d{11}$/.test(code) || !countyCode || !countyName || !townshipName || row.statistic_yyymm !== period || seen.has(code)) {
       throw new Error(`戶政司 ${period}：有一列的年月、行政區代碼或名稱看不懂，或村里重複（${row.statistic_yyymm} ${code} ${row.site_id}${row.village}）。`);
     }

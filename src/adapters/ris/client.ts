@@ -23,6 +23,9 @@ export const fetchRisMonth = async (dataset: string, rocPeriod: string, onRows: 
     const body = JSON.parse(response.body.toString('utf8').replaceAll('\uFEFF', '')) as RisPage; // 早年月份的第一個欄名夾了 BOM
     if (page === 1 && body.responseCode === NO_DATA) return null;
     if (!body.responseData || !Number(body.totalPage)) throw new Error(`戶政司 ${dataset} ${rocPeriod} 第 ${page} 頁的回應看不懂：${body.responseCode} ${body.responseMessage}`);
+    if (body.responseData.some((row) => row.statistic_yyymm === undefined)) {
+      throw new Error(`戶政司 ${dataset} ${rocPeriod} 的欄名不是英文；這種月份的 API 會掉第一個里，要改用 data.gov.tw 上那個月的檔案。`);
+    }
     received += body.responseData.length;
     onRows(body.responseData);
     if (page >= Number(body.totalPage)) {
