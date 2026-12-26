@@ -1289,3 +1289,195 @@ model MonthlyTownshipPopulation {
   @@map("monthly_township_population")
   @@schema("public")
 }
+
+/// 個人貸款餘額，按貸款種類和年齡分，由 /api/ingest/monthly-loan-balance 觸發向聯徵中心抓取
+/// （data.gov.tw/dataset/21942、24632、32317，GODL v1），2012-01 起，每次是整段歷史。
+model MonthlyLoanBalanceByAge {
+  year               Int
+  month              Int
+  loanType           String  @map("loan_type")
+  ageGroup           String  @map("age_group")
+  borrowerCount      Int     @map("borrower_count")
+  balanceThousandNtd Decimal @map("balance_thousand_ntd") @db.Decimal(20, 0)
+  averageRatePercent Decimal @map("average_rate_percent") @db.Decimal(13, 10)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, loanType, ageGroup])
+  @@map("monthly_loan_balance_by_age")
+  @@schema("public")
+}
+
+/// 房貸餘額，按擔保品所在縣市分，跟 monthly_loan_balance_by_age 同一次匯入寫（data.gov.tw/dataset/21944，GODL v1），2012-01 起。
+model MonthlyMortgageBalanceByCounty {
+  year               Int
+  month              Int
+  countyCode         String  @map("county_code")
+  countyName         String  @map("county_name")
+  borrowerCount      Int     @map("borrower_count")
+  balanceThousandNtd Decimal @map("balance_thousand_ntd") @db.Decimal(20, 0)
+  averageRatePercent Decimal @map("average_rate_percent") @db.Decimal(13, 10)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, countyCode])
+  @@map("monthly_mortgage_balance_by_county")
+  @@schema("public")
+}
+
+/// 每個人的貸款金額分布，跟 monthly_loan_balance_by_age 同一次匯入寫
+/// （data.gov.tw/dataset/13373～13375、21935、21937～21940、54478、54479，GODL v1），2012-01 起。
+model MonthlyPersonalLoanDistribution {
+  year                     Int
+  month                    Int
+  loanType                 String  @map("loan_type")
+  loanBasis                String  @map("loan_basis")
+  borrowerCount            Int     @map("borrower_count")
+  totalAmountThousandNtd   Decimal @map("total_amount_thousand_ntd") @db.Decimal(20, 0)
+  averageAmountThousandNtd Decimal @map("average_amount_thousand_ntd") @db.Decimal(16, 3)
+  p25AmountThousandNtd     Decimal @map("p25_amount_thousand_ntd") @db.Decimal(16, 3)
+  medianAmountThousandNtd  Decimal @map("median_amount_thousand_ntd") @db.Decimal(16, 3)
+  p75AmountThousandNtd     Decimal @map("p75_amount_thousand_ntd") @db.Decimal(16, 3)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, loanType, loanBasis])
+  @@map("monthly_personal_loan_distribution")
+  @@schema("public")
+}
+
+/// 建築貸款（借給建商的），按地區分，跟 monthly_loan_balance_by_age 同一次匯入寫（data.gov.tw/dataset/170262、170263，GODL v1），2021-01 起。
+model MonthlyConstructionLoanByRegion {
+  year                     Int
+  month                    Int
+  regionName               String  @map("region_name")
+  countyCode               String? @map("county_code")
+  balanceThousandNtd       Decimal @map("balance_thousand_ntd") @db.Decimal(20, 0)
+  newLoanAmountThousandNtd Decimal @map("new_loan_amount_thousand_ntd") @db.Decimal(20, 0)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, regionName])
+  @@map("monthly_construction_loan_by_region")
+  @@schema("public")
+}
+
+/// 信用卡循環利率的級距分布，跟 monthly_loan_balance_by_age 同一次匯入寫（data.gov.tw/dataset/143859，GODL v1），2016-01 起。
+model MonthlyCreditCardRateDistribution {
+  year            Int
+  month           Int
+  rateFromPercent Int     @map("rate_from_percent")
+  rateToPercent   Int?    @map("rate_to_percent")
+  sharePercent    Decimal @map("share_percent") @db.Decimal(6, 2)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, rateFromPercent])
+  @@map("monthly_credit_card_rate_distribution")
+  @@schema("public")
+}
+
+/// 個人貸款的逾放比，按性別、年齡、貸款種類分，跟 monthly_loan_balance_by_age 同一次匯入寫（data.gov.tw/dataset/151726，GODL v1），2021 年起，每年年底一次。
+model AnnualLoanDelinquency {
+  year                  Int
+  sex                   String
+  ageGroup              String   @map("age_group")
+  loanType              String   @map("loan_type")
+  borrowerCount         Int      @map("borrower_count")
+  accountCount          Int      @map("account_count")
+  creditLimitMillionNtd Decimal  @map("credit_limit_million_ntd") @db.Decimal(20, 0)
+  balanceMillionNtd     Decimal  @map("balance_million_ntd") @db.Decimal(20, 0)
+  overdueRatioPercent   Decimal? @map("overdue_ratio_percent") @db.Decimal(10, 6)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, sex, ageGroup, loanType])
+  @@map("annual_loan_delinquency")
+  @@schema("public")
+}
+
+/// 境內基金每月實際扣的各項費用，由 /api/ingest/monthly-fund-expense 觸發向投信投顧公會抓取
+/// （data.gov.tw/dataset/46443，GODL v1）。來源只有最新一個月，2026-11 起累積。
+model MonthlyFundExpense {
+  year                  Int
+  month                 Int
+  fundTaxId             String  @map("fund_tax_id")
+  fundTypeCode          String  @map("fund_type_code")
+  companyName           String  @map("company_name")
+  fundName              String  @map("fund_name")
+  brokerageFeeNtd       Decimal @map("brokerage_fee_ntd") @db.Decimal(20, 0)
+  brokerageFeePercent   Decimal @map("brokerage_fee_percent") @db.Decimal(12, 5)
+  transactionTaxNtd     Decimal @map("transaction_tax_ntd") @db.Decimal(20, 0)
+  transactionTaxPercent Decimal @map("transaction_tax_percent") @db.Decimal(12, 5)
+  managementFeeNtd      Decimal @map("management_fee_ntd") @db.Decimal(20, 0)
+  managementFeePercent  Decimal @map("management_fee_percent") @db.Decimal(12, 5)
+  custodyFeeNtd         Decimal @map("custody_fee_ntd") @db.Decimal(20, 0)
+  custodyFeePercent     Decimal @map("custody_fee_percent") @db.Decimal(12, 5)
+  guaranteeFeeNtd       Decimal @map("guarantee_fee_ntd") @db.Decimal(20, 0)
+  guaranteeFeePercent   Decimal @map("guarantee_fee_percent") @db.Decimal(12, 5)
+  otherExpenseNtd       Decimal @map("other_expense_ntd") @db.Decimal(20, 0)
+  otherExpensePercent   Decimal @map("other_expense_percent") @db.Decimal(12, 5)
+  totalExpenseNtd       Decimal @map("total_expense_ntd") @db.Decimal(20, 0)
+  totalExpensePercent   Decimal @map("total_expense_percent") @db.Decimal(12, 5)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, fundTaxId])
+  @@map("monthly_fund_expense")
+  @@schema("public")
+}
+
+/// 保險公司財務報表摘要，由 /api/ingest/insurer-financial 觸發向保險業公開資訊觀測站抓取
+/// （data.gov.tw/dataset/7190，GODL v1）。來源每家公司只有最新一季，2026 Q3 起累積。
+model QuarterlyInsurerFinancial {
+  year                          Int
+  quarter                       Int
+  insurerName                   String   @map("insurer_name")
+  totalAssetsThousandNtd        Decimal  @map("total_assets_thousand_ntd") @db.Decimal(20, 0)
+  totalLiabilitiesThousandNtd   Decimal  @map("total_liabilities_thousand_ntd") @db.Decimal(20, 0)
+  equityThousandNtd             Decimal  @map("equity_thousand_ntd") @db.Decimal(20, 0)
+  paidInCapitalThousandNtd      Decimal  @map("paid_in_capital_thousand_ntd") @db.Decimal(20, 0)
+  operatingRevenueThousandNtd   Decimal? @map("operating_revenue_thousand_ntd") @db.Decimal(20, 0)
+  netIncomeThousandNtd          Decimal? @map("net_income_thousand_ntd") @db.Decimal(20, 0)
+  epsNtd                        Decimal? @map("eps_ntd") @db.Decimal(12, 4)
+  overdueLoanRatioPercent       Decimal  @map("overdue_loan_ratio_percent") @db.Decimal(16, 10)
+  allowanceCoverageRatioPercent Decimal? @map("allowance_coverage_ratio_percent") @db.Decimal(20, 10)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, quarter, insurerName])
+  @@map("quarterly_insurer_financial")
+  @@schema("public")
+}
+
+/// 保險公司每年的市占率、保費、理賠，跟 quarterly_insurer_financial 同一次匯入寫（data.gov.tw/dataset/7193、7194，GODL v1）。每家公司只有最新一年，2025 年起累積。
+model AnnualInsurerBusinessOverview {
+  year                                 Int
+  insurerName                          String   @map("insurer_name")
+  insuranceType                        String   @map("insurance_type")
+  marketSharePercent                   Decimal  @map("market_share_percent") @db.Decimal(8, 4)
+  premiumIncomeNtd                     Decimal  @map("premium_income_ntd") @db.Decimal(20, 0)
+  claimsPaidNtd                        Decimal  @map("claims_paid_ntd") @db.Decimal(20, 0)
+  retainedPremiumNtd                   Decimal? @map("retained_premium_ntd") @db.Decimal(20, 0)
+  retainedClaimsNtd                    Decimal? @map("retained_claims_ntd") @db.Decimal(20, 0)
+  reinsurancePremiumNtd                Decimal? @map("reinsurance_premium_ntd") @db.Decimal(20, 0)
+  averageNewPolicyInsuredAmountNtd     Decimal? @map("average_new_policy_insured_amount_ntd") @db.Decimal(16, 2)
+  averageInforcePolicyInsuredAmountNtd Decimal? @map("average_inforce_policy_insured_amount_ntd") @db.Decimal(16, 2)
+  averageNewPolicyPremiumNtd           Decimal? @map("average_new_policy_premium_ntd") @db.Decimal(16, 2)
+  averageInforcePolicyPremiumNtd       Decimal? @map("average_inforce_policy_premium_ntd") @db.Decimal(16, 2)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, insurerName])
+  @@map("annual_insurer_business_overview")
+  @@schema("public")
+}

@@ -124,5 +124,9 @@ export const schedulerConfig = {
     { name: 'monthly-consumer-loan-balance-weekly', path: '/api/ingest/monthly-consumer-loan-balance', schedule: '39 3 * * 4' },
     { name: 'monthly-youth-home-loan-weekly', path: '/api/ingest/monthly-youth-home-loan', schedule: '40 3 * * 4' },
     { name: 'monthly-township-population-weekly', path: '/api/ingest/monthly-township-population', schedule: '41 3 * * 4' },
+    // 貸款、基金費用、保險公司（使用者 2026-12-26 決定收）。基金費用只有最新一個月、保險公司只有最新一季，漏了補不回來。
+    { name: 'monthly-loan-balance-weekly', path: '/api/ingest/monthly-loan-balance', schedule: '42 3 * * 4' },
+    { name: 'monthly-fund-expense-weekly', path: '/api/ingest/monthly-fund-expense', schedule: '43 3 * * 4' },
+    { name: 'insurer-financial-weekly', path: '/api/ingest/insurer-financial', schedule: '44 3 * * 4' },
   ] satisfies SchedulerJobConfig[],
 };
