@@ -6,11 +6,10 @@ style as its sibling
 [oingg-mops-ts](https://github.com/oingg-tw/oingg-mops-ts). Scope isn't
 limited to any one agency — any Taiwan government data source is fair game,
 and so are official statistics agencies abroad — except sources that have their own
-service: TWSE, TPEx, MOPS, TDCC custody and fund data, and TAIFEX (oingg-taifex-ts
-since 2026-12-26).
+service: TWSE, TPEx, MOPS, and TDCC custody and fund data.
 
-56 ingest domains are live, all of them scheduled, drawing on 22 sources
-(CBC, DGBAS, NDC, SITCA, JCIC, the FSC Banking Bureau, the MOEA, the Financial Ombudsman Institution, the Ministry of Labor, the Ministry of the Interior, the National Credit Card Center, the Ministry of Finance, TDCC for short-term bill rates, the Taipei City Government for its housing price index, the FSC Insurance Bureau, the Taiwan Insurance Institute, plus BEA, the Federal Reserve, the
+59 ingest domains are live, all but two scheduled, drawing on 23 sources
+(CBC, DGBAS, NDC, SITCA, JCIC, the FSC Banking Bureau, the MOEA, TAIFEX, the Financial Ombudsman Institution, the Ministry of Labor, the Ministry of the Interior, the National Credit Card Center, the Ministry of Finance, TDCC for short-term bill rates, the Taipei City Government for its housing price index, the FSC Insurance Bureau, the Taiwan Insurance Institute, plus BEA, the Federal Reserve, the
 US Treasury and the EIA for US series, the ECB for euro-area ones and the BIS for exchange rates; two US
 series came from FRED until 2026-12-21). Interactive docs at
 `/api-docs`. New domains get added one at a time, from whichever agency has
@@ -60,7 +59,7 @@ src/
     swagger/              # OpenAPI registry (zod-to-openapi); each route.ts registers its own path
     gcs/                  # object storage for the bronze layer
     cbc/                  # fetchCbcItem(itemCode) — the one place that talks to the CBC API
-    openData/             # fetchOpenDataCsv(url) — fixed-URL CSVs registered on data.gov.tw (JCIC, CBC posted rates, MOEA, PMI, the ombudsman, labor funds, the interior ministry, credit card spending, trade values, TAIBIR, industry sales, home loans, the Taipei housing price index, insurance, pensions, taxes, land prices, also the US Treasury; sitca re-exports it)
+    openData/             # fetchOpenDataCsv(url) — fixed-URL CSVs registered on data.gov.tw (JCIC, CBC posted rates, MOEA, PMI, TAIFEX, the ombudsman, labor funds, the interior ministry, credit card spending, trade values, TAIBIR, industry sales, home loans, the Taipei housing price index, insurance, pensions, taxes, land prices, also the US Treasury; sitca re-exports it)
     <agency>/             # one folder per external data source: dgbas, ndc, sitca, bea, fed, ecb, bis, eia
     ris/                  # fetchRisMonth(dataset, rocPeriod, onRows) — the household registration API, one month of villages at a time
     moi/                  # MOI_STATISTICS_URL and parseMoiMonthlyRows(csv, header) — the interior ministry's statistics query site
@@ -184,8 +183,8 @@ each `/api/ingest/<dataset>` on the same instance (`src/shared/ingestGroupHandle
 
 | Job | Taipei time | Datasets |
 |---|---|---|
-| `gov-fund-nav-daily` | every day 22:02 | fund NAVs and distributions; the source keeps two trading days |
-| `gov-macro-daily` | Mon–Sat 03:05 | 18 that change daily or are wanted the morning after release |
+| `gov-fund-nav-daily` | every day 22:02 | fund NAVs and distributions, three TAIFEX files; the sources keep one or two trading days |
+| `gov-macro-daily` | Mon–Sat 03:05 | 18 that change daily or are wanted the morning after release, plus a second try at the two TAIFEX position files |
 | `gov-latest-only-weekly` | Tue 03:30 | 6 whose source keeps only the latest file or a few periods |
 | `gov-history-weekly` | Thu 03:30 | 28 whose source gives the whole history every time |
 
@@ -196,6 +195,9 @@ each `/api/ingest/<dataset>` on the same instance (`src/shared/ingestGroupHandle
   skips datasets that succeeded in the last three hours, so it only fetches what is missing.
   So does a manual `gcloud scheduler jobs run`.
 - After 25 minutes no new dataset is started; the next retry carries on.
+- The two TAIFEX position files hold only the latest trading day and were seen changing at
+  06:36 the next morning. The 22:02 run gets the previous trading day; the 03:05 run tries
+  again before the file changes. If both runs fail, repeat one by hand before 06:36.
 - To re-run one dataset that just succeeded, POST its own `/api/ingest/<dataset>` with a user
   account (command in [data/README.md](data/README.md)).
 
@@ -256,7 +258,7 @@ Five policies; the four that email use the project's email channel:
 - `scripts/alert-policy-fund-daily-nav-absent.json` — `gov-fund-nav-daily` has had no
   HTTP 200 attempt in 25 hours. A 22:02 run that never ran, or failed all four attempts,
   alerts about an hour later.
-  - nav.csv holds two trading days, so this is the one job where "it never ran" loses
+  - nav.csv holds two trading days and the TAIFEX position files one, so this is the one job where "it never ran" loses
     data for good.
   - It is PromQL because a metric-absence condition tops out at 23.5 hours, shorter
     than a daily job's gap.
@@ -389,9 +391,9 @@ POSTing an ingest route with `{ "replayRunId": <run_id>, "force": true }` re-run
 run from its stored objects instead of the network, and records a new
 `ingestion_runs` row pointing at the same objects. `scripts/replayIngest.ts <dataset>
 --from YYYY-MM-DD --to YYYY-MM-DD` lists the runs it would replay and only writes with
-`--apply`. It replays every run for the three SITCA snapshots, and only the latest run
-for the other sources, whose files each hold the full history or the whole current
-state.
+`--apply`. It replays every run for sources that keep only a recent window
+(`SNAPSHOT_WINDOW_DATASETS` in `src/shared/ingestDatasets.ts`), and only the latest run for
+the others, whose files each hold the full history.
 
 The runtime identity holds only `objectCreator` and `objectViewer` on the production
 bucket, and writes use `x-goog-if-generation-match: 0`, so nothing in the service can
@@ -478,6 +480,7 @@ tuning the pg pool size, which is currently not worth doing (see
 - 排程 56 併 4：四支新的都在跑。12-26 已停用三支對應的 26 支舊排程；gov-history-weekly 還差國際清算銀行（網站回 503）那一份，它對應的 28 支加不排程的 2 支先留著。
   1. 國際清算銀行恢復後，手動觸發 gov-history-weekly 到成功，停用剩下的 30 支。
   2. 2026-12-31：四支都照排程跑過一次後（淨值 12-26 22:02、每日 12-28 03:05、週二 12-29 03:30、週四 12-31 03:30），刪掉 56 支舊的（要使用者帳號）。
+- 期交所三支從 oingg-taifex-ts 收回（使用者 2026-12-26 定）：gov 照排程抓到新的交易日、跟那邊逐列一致後，停掉那邊的三支排程。專案、資料庫、程式庫、bucket 先留著，要不要刪由使用者決定。
 - 2026-12-28 22:13：核對 12-24 的基金淨值，要從 494 筆變成約 4,500 筆；沒補到，12-29 22:02 前手動補。
 - 2027-01-25：測試用的 `oingg-gov-bronze-dev` 12-24 起不再寫入，裡面的檔滿 30 天自動刪完，確認空了就把 bucket 刪掉。
 - 2027-03-22：看銀行局提前清償違約金有沒有新版，做法見 [data/README.md](data/README.md)，之後每季一次。

@@ -78,7 +78,7 @@ const isTaipeiFriday = (ms: number): boolean => new Date(ms + 8 * 60 * 60 * 1000
  * 一週只寄一次；每週那支整支沒跑、跑到一半掛掉也查得到。
  */
 const logStale = async (now: number): Promise<void> => {
-  const datasets = Object.values(INGEST_GROUPS).flat().map(datasetOf);
+  const datasets = [...new Set(Object.values(INGEST_GROUPS).flat().map(datasetOf))];
   const last = await prisma.ingestionRun.groupBy({ by: ['dataset'], where: { dataset: { in: datasets }, status: 'success' }, _max: { completedAt: true } });
   const lastSuccessAt = new Map(last.map((row) => [row.dataset, row._max.completedAt]));
   for (const dataset of datasets) {

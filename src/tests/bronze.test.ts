@@ -5,7 +5,7 @@ import { withoutCloudflareParams } from '@/adapters/fed/client';
 import { currentRawObjects, fetchUpstream, inHostTurn, keepUpstream, rawObjectName, runRawContext, type UpstreamResponse } from '@/shared/bronze';
 import { bronzeRun } from '@/shared/bronzeRun';
 import { DATASET_BY_JOB, pickRunsToReplay } from '@/shared/ingestDatasets';
-import { INGEST_GROUPS, UNSCHEDULED } from '@/shared/ingestGroups';
+import { BACKUP, INGEST_GROUPS, UNSCHEDULED } from '@/shared/ingestGroups';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
@@ -238,10 +238,11 @@ describe('bronze layer', () => {
 });
 
 describe('job and dataset mapping', () => {
-  it('每個資料集剛好在一組排程裡（或列在不排程），每組剛好一支排程', () => {
+  it('每個資料集剛好在一組排程裡（或列在不排程；BACKUP 在兩組），每組剛好一支排程', () => {
     const jobs = [...Object.values(INGEST_GROUPS).flat(), ...UNSCHEDULED];
-    expect([...jobs].sort()).toEqual(Object.keys(DATASET_BY_JOB).sort());
-    expect(new Set(Object.values(DATASET_BY_JOB)).size).toBe(jobs.length);
+    const all = Object.keys(DATASET_BY_JOB);
+    expect([...jobs].sort()).toEqual([...all, ...BACKUP].sort());
+    expect(new Set(Object.values(DATASET_BY_JOB)).size).toBe(all.length);
     // scripts/ 不在 tsc 的 rootDir 裡，不能 import，直接讀檔（同 rateLimiter.test.ts）。
     const scheduled = [...readFileSync('scripts/scheduler.config.ts', 'utf-8').matchAll(/name: '([a-z-]+)', path: '\/api\/ingest-group\/([a-z-]+)'/g)];
     expect(scheduled.map((m) => m[1])).toEqual(Object.keys(INGEST_GROUPS));

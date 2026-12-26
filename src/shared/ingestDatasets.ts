@@ -1,6 +1,9 @@
 import { EXPORT_DATASET as bankPrepaymentPenalty } from '@/domains/bankPrepaymentPenalty/service';
 import { EXPORT_DATASET as businessCycleReferenceDate } from '@/domains/businessCycleReferenceDate/service';
 import { EXPORT_DATASET as cbcPolicyRate } from '@/domains/cbcPolicyRate/service';
+import { EXPORT_DATASET as dailyFuturesInstitutionalPosition } from '@/domains/dailyFuturesInstitutionalPosition/service';
+import { EXPORT_DATASET as dailyFuturesLargeTraderPosition } from '@/domains/dailyFuturesLargeTraderPosition/service';
+import { EXPORT_DATASET as dailyTaiexOptionPutCallRatio } from '@/domains/dailyTaiexOptionPutCallRatio/service';
 import { EXPORT_DATASET as dailyTaibirRate } from '@/domains/dailyTaibirRate/service';
 import { EXPORT_DATASET as dailyUsdTwdRate } from '@/domains/dailyUsdTwdRate/service';
 import { EXPORT_DATASET as dailyUsTreasuryYield10y } from '@/domains/dailyUsTreasuryYield10y/service';
@@ -62,7 +65,10 @@ export const DATASET_BY_JOB: Record<string, string> = {
   'bank-prepayment-penalty': bankPrepaymentPenalty,
   'business-cycle-reference-date': businessCycleReferenceDate,
   'cbc-policy-rate': cbcPolicyRate,
+  'daily-futures-institutional-position': dailyFuturesInstitutionalPosition,
+  'daily-futures-large-trader-position': dailyFuturesLargeTraderPosition,
   'daily-taibir-rate': dailyTaibirRate,
+  'daily-taiex-option-put-call-ratio': dailyTaiexOptionPutCallRatio,
   'daily-usd-twd-rate': dailyUsdTwdRate,
   'daily-us-treasury-yield-10y': dailyUsTreasuryYield10y,
   'daily-wti-crude-oil-price': dailyWtiCrudeOilPrice,
@@ -117,13 +123,16 @@ export const DATASET_BY_JOB: Record<string, string> = {
   'us-policy-rate': usPolicyRate,
 };
 
-// 重跑一段日期（scripts/replayIngest.ts）：SITCA 三支的檔案只涵蓋最近 2 個交易日／當月／約一個月的配息基準日，TAIBIR 是最近 30 個交易日，戶政司一次只抓
+// 重跑一段日期（scripts/replayIngest.ts）：SITCA 三支的檔案只涵蓋最近 2 個交易日／當月／約一個月的配息基準日，TAIBIR 是最近 30 個交易日，期交所的部位只有最新一個交易日（Put/Call 比約一個月），戶政司一次只抓
 // 幾個月，評議中心、新青安、勞退投資類別只有最新一期，區間裡每一次都要依序重跑；
 // 其他來源每個檔就是整段歷史，只重跑最後一次就好（依序全跑，最後留下的也是最後那次）。
 const SNAPSHOT_WINDOW_DATASETS = new Set([
   fundDailyNav,
   fundBasicInfo,
   fundDistribution,
+  dailyFuturesInstitutionalPosition,
+  dailyFuturesLargeTraderPosition,
+  dailyTaiexOptionPutCallRatio,
   dailyTaibirRate,
   monthlyYouthHomeLoan,
   monthlyTownshipPopulation,
