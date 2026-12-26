@@ -35,6 +35,7 @@ import monthlyBuildingSaleRegistrationRouter from '@/domains/monthlyBuildingSale
 import monthlyFiveMajorBankNewLoanRouter from '@/domains/monthlyFiveMajorBankNewLoan/route';
 import monthlyCreditCardSpendingRouter from '@/domains/monthlyCreditCardSpending/route';
 import monthlyTradeValueRouter from '@/domains/monthlyTradeValue/route';
+import dailyTaibirRateRouter from '@/domains/dailyTaibirRate/route';
 import monthlyConstructionCostIndexRouter from '@/domains/monthlyConstructionCostIndex/route';
 import { requireTaskSecret } from '@/shared/middleware';
 import { ingestRateLimit } from '@/shared/rateLimiter';
@@ -104,6 +105,7 @@ ingestRouter.use(monthlyBuildingSaleRegistrationRouter);
 ingestRouter.use(monthlyFiveMajorBankNewLoanRouter);
 ingestRouter.use(monthlyCreditCardSpendingRouter);
 ingestRouter.use(monthlyTradeValueRouter);
+ingestRouter.use(dailyTaibirRateRouter);
 ingestRouter.use(monthlyConstructionCostIndexRouter);
 
 router.use('/api/ingest', ingestRouter);

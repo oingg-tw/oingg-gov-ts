@@ -39,6 +39,8 @@ export const schedulerConfig = {
     attemptDeadline: '180s',
   },
   jobs: [
+    // 集保的 TAIBIR 短期票券利率（使用者 2026-12-26 決定收），每個交易日更新，來源只留 30 個交易日。
+    { name: 'daily-taibir-rate-daily', path: '/api/ingest/daily-taibir-rate', schedule: '1 3 * * 1-6' },
     // 央行統計資料庫（cpx.cbc.gov.tw）——月報系列（公債殖利率、貨幣總計數、匯率）都是隨《金融統計
     // 月報》在每月 25 日前後一起更新上個月的資料；匯率雖是日資料但也是這個節奏批次補上（見
     // dailyUsdTwdRate/route.ts）。週一到週六打，月報哪天出來隔天清晨就進來。cbc-policy-rate 是利率調整事件，
