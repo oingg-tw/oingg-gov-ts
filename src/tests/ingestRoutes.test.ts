@@ -53,6 +53,12 @@ vi.mock('@/domains/monthlyTownshipPopulation/service', () => ({ ingestMonthlyTow
 vi.mock('@/domains/monthlyLoanBalance/service', () => ({ ingestMonthlyLoanBalance: ingest }));
 vi.mock('@/domains/monthlyFundExpense/service', () => ({ ingestMonthlyFundExpense: ingest }));
 vi.mock('@/domains/insurerFinancial/service', () => ({ ingestInsurerFinancial: ingest }));
+vi.mock('@/domains/pension/service', () => ({ ingestPension: ingest }));
+vi.mock('@/domains/annualLifeExpectancy/service', () => ({ ingestAnnualLifeExpectancy: ingest }));
+vi.mock('@/domains/monthlyInsuranceMarket/service', () => ({ ingestMonthlyInsuranceMarket: ingest }));
+vi.mock('@/domains/monthlyTaxRevenue/service', () => ({ ingestMonthlyTaxRevenue: ingest }));
+vi.mock('@/domains/annualIncomeTax/service', () => ({ ingestAnnualIncomeTax: ingest }));
+vi.mock('@/domains/landPrice/service', () => ({ ingestLandPrice: ingest }));
 vi.mock('@/domains/monthlyTradeValue/service', () => ({ ingestMonthlyTradeValue: ingest }));
 vi.mock('@/domains/monthlyCreditCardSpending/service', () => ({ ingestMonthlyCreditCardSpending: ingest }));
 vi.mock('@/domains/monthlyFiveMajorBankNewLoan/service', () => ({ ingestMonthlyFiveMajorBankNewLoan: ingest }));
@@ -93,6 +99,12 @@ import '@/domains/monthlyBuildingPermit/route';
 import '@/domains/monthlyBuildingSaleRegistration/route';
 import '@/domains/monthlyCreditCardSpending/route';
 import '@/domains/monthlyTradeValue/route';
+import '@/domains/pension/route';
+import '@/domains/annualLifeExpectancy/route';
+import '@/domains/monthlyInsuranceMarket/route';
+import '@/domains/monthlyTaxRevenue/route';
+import '@/domains/annualIncomeTax/route';
+import '@/domains/landPrice/route';
 import '@/domains/monthlyLoanBalance/route';
 import '@/domains/monthlyFundExpense/route';
 import '@/domains/insurerFinancial/route';
@@ -180,6 +192,12 @@ const rebuildRoutes = [
   ['/monthly-loan-balance', 'Failed to fetch loan balances from JCIC.', 'Ingested loan balances', 'rows', 'Loan balance ingestion failed:'],
   ['/monthly-fund-expense', 'Failed to fetch fund expenses from SITCA.', 'Ingested fund expenses', 'rows', 'Fund expense ingestion failed:'],
   ['/insurer-financial', 'Failed to fetch insurer financials from the Insurance Bureau.', 'Ingested insurer financials', 'rows', 'Insurer financial ingestion failed:'],
+  ['/pension', 'Failed to fetch pension data from the Ministry of Labor.', 'Ingested pension data', 'rows', 'Pension ingestion failed:'],
+  ['/annual-life-expectancy', 'Failed to fetch life expectancies from the Ministry of the Interior.', 'Ingested life expectancies', 'rows', 'Life expectancy ingestion failed:'],
+  ['/monthly-insurance-market', 'Failed to fetch insurance market data from the Taiwan Insurance Institute.', 'Ingested insurance market data', 'rows', 'Insurance market ingestion failed:'],
+  ['/monthly-tax-revenue', 'Failed to fetch tax revenues from the Ministry of Finance.', 'Ingested tax revenues', 'rows', 'Tax revenue ingestion failed:'],
+  ['/annual-income-tax', 'Failed to fetch income tax statistics from the Ministry of Finance.', 'Ingested income tax statistics', 'rows', 'Income tax ingestion failed:'],
+  ['/land-price', 'Failed to fetch land prices from the Ministry of the Interior.', 'Ingested land prices', 'rows', 'Land price ingestion failed:'],
   ['/monthly-trade-value', 'Failed to fetch trade values from the Ministry of Finance.', 'Ingested trade values', 'rows', 'Trade value ingestion failed:'],
   ['/monthly-credit-card-spending', 'Failed to fetch credit card spending from NCCC.', 'Ingested credit card spending', 'rows', 'Credit card spending ingestion failed:'],
   ['/monthly-five-major-bank-new-loan', 'Failed to fetch new loans of the five major banks from CBC.', 'Ingested new loans of the five major banks', 'rows', 'Five major bank new loan ingestion failed:'],

@@ -128,5 +128,12 @@ export const schedulerConfig = {
     { name: 'monthly-loan-balance-weekly', path: '/api/ingest/monthly-loan-balance', schedule: '42 3 * * 4' },
     { name: 'monthly-fund-expense-weekly', path: '/api/ingest/monthly-fund-expense', schedule: '43 3 * * 4' },
     { name: 'insurer-financial-weekly', path: '/api/ingest/insurer-financial', schedule: '44 3 * * 4' },
+    // 退休、保險市場、稅、地價（使用者 2026-12-26 決定收）。國保基金收益率只有最近約 13 個月、勞退核發級距只有最近一年。稅收和所得各要一到兩分鐘，錯開。
+    { name: 'pension-weekly', path: '/api/ingest/pension', schedule: '45 3 * * 4' },
+    { name: 'annual-life-expectancy-weekly', path: '/api/ingest/annual-life-expectancy', schedule: '46 3 * * 4' },
+    { name: 'monthly-insurance-market-weekly', path: '/api/ingest/monthly-insurance-market', schedule: '47 3 * * 4' },
+    { name: 'monthly-tax-revenue-weekly', path: '/api/ingest/monthly-tax-revenue', schedule: '48 3 * * 4' },
+    { name: 'annual-income-tax-weekly', path: '/api/ingest/annual-income-tax', schedule: '50 3 * * 4' },
+    { name: 'land-price-weekly', path: '/api/ingest/land-price', schedule: '52 3 * * 4' },
   ] satisfies SchedulerJobConfig[],
 };
