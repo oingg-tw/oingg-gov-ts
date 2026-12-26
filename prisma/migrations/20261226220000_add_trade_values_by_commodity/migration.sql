@@ -29,7 +29,7 @@ SELECT
 FROM "public"."monthly_trade_value";
 
 COMMENT ON VIEW "export"."v_monthly_trade_values_by_commodity" IS
-  '每月進出口貿易值，按國際商品統一分類（HS）分（財政部統計處，data.gov.tw 8383），一個（月份, trade_flow, commodity_level, commodity_code）一列，2001-01 起。是通關的貨，跟外銷訂單（v_monthly_export_orders，接到的訂單）不同。不同 commodity_level 不要相加：section 加 other 等於 total，chapter 是 section 的細分（來源四捨五入，會差幾千美元）。名目值、沒有季節調整。只有最新值，初步值之後會修正。由 monthly-trade-value 匯入寫。';
+  '每月進出口貿易值，按國際商品統一分類（HS）分（財政部統計處，data.gov.tw 8383），一個（月份, trade_flow, commodity_level, commodity_code）一列，2001-01 起。是通關的貨，跟外銷訂單（v_monthly_export_orders，接到的訂單）不同。不同 commodity_level 不要相加：section 加 other 等於 total，chapter 是 section 的細分（來源四捨五入，會差幾千美元）。名目值、沒有季節調整。只有最新值，初步值之後會修正，不能拿來還原當時看到的數字。由 monthly-trade-value 匯入寫。';
 COMMENT ON COLUMN "export"."v_monthly_trade_values_by_commodity"."trade_flow" IS 'export 出口、import 進口';
 COMMENT ON COLUMN "export"."v_monthly_trade_values_by_commodity"."commodity_level" IS 'total 總計、section 類（21 個）、chapter 章（96 個）、other 來源沒有分到類的';
 COMMENT ON COLUMN "export"."v_monthly_trade_values_by_commodity"."commodity_code" IS '類是 01～21（第一類～第二十一類）；章是 HS 編碼的前兩碼 01～97，沒有 77（國際保留）；總計、其他是 total、other。類和章的號碼會重複，要跟 commodity_level 一起看';
