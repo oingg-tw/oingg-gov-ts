@@ -1146,3 +1146,144 @@ model MonthlyWholesaleRetailFoodSales {
   @@map("monthly_wholesale_retail_food_sales")
   @@schema("public")
 }
+
+/// 建物、土地所有權登記，按縣市和登記原因分，由 /api/ingest/monthly-ownership-registration 觸發向內政部抓取
+/// （data.gov.tw/dataset/13898、13867，GODL v1），1999-01 起，每次是整段歷史。monthly_building_sale_registration 是同一份來源只取買賣，先留著給既有讀者。
+model MonthlyOwnershipRegistration {
+  year             Int // 西元年
+  month            Int // 1-12
+  propertyType     String @map("property_type") // building | land
+  countyCode       String @map("county_code")
+  registrationType String @map("registration_type")
+
+  countyName        String  @map("county_name")
+  registrationCount Int     @map("registration_count") // 建物是棟，土地是筆
+  areaSqm           Decimal @map("area_sqm") @db.Decimal(16, 2)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, propertyType, countyCode, registrationType])
+  @@map("monthly_ownership_registration")
+  @@schema("public")
+}
+
+/// 建築物開工，按縣市分，由 /api/ingest/monthly-building-start 觸發向內政部抓取
+/// （data.gov.tw/dataset/13490，GODL v1），2009-01 起，每次是整段歷史。
+model MonthlyBuildingStart {
+  year       Int // 西元年
+  month      Int // 1-12
+  countyName String @map("county_name")
+
+  countyCode                  String? @map("county_code") // 國家公園、其他特設機關是 null
+  startCount                  Int     @map("start_count")
+  buildingCount               Int     @map("building_count")
+  floorAreaSqm                Int     @map("floor_area_sqm")
+  constructionCostThousandNtd Int     @map("construction_cost_thousand_ntd")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, countyName])
+  @@map("monthly_building_start")
+  @@schema("public")
+}
+
+/// 臺北市住宅價格月指數，由 /api/ingest/monthly-taipei-housing-price-index 觸發向臺北市地政局抓取
+/// （data.gov.tw/dataset/121381，GODL v1），2012-08 起，檔案是整段歷史。
+model MonthlyTaipeiHousingPriceIndex {
+  year        Int // 西元年
+  month       Int // 1-12
+  housingType String @map("housing_type") // all | walk_up | high_rise | small_unit
+
+  indexValue                  Decimal @map("index_value") @db.Decimal(8, 2) // 民國 107 年 = 100
+  standardTotalPriceNtd       Int     @map("standard_total_price_ntd")
+  standardUnitPriceNtdPerPing Int     @map("standard_unit_price_ntd_per_ping")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, housingType])
+  @@map("monthly_taipei_housing_price_index")
+  @@schema("public")
+}
+
+/// 消費者貸款和建築貸款月底餘額，由 /api/ingest/monthly-consumer-loan-balance 觸發向央行抓取
+/// （data.gov.tw/dataset/6549，GODL v1），1988-07 起，檔案是整段歷史。
+model MonthlyConsumerLoanBalance {
+  year     Int // 西元年
+  month    Int // 1-12
+  loanType String @map("loan_type")
+
+  balanceMillionNtd Int      @map("balance_million_ntd")
+  yoyChangePercent  Decimal? @map("yoy_change_percent") @db.Decimal(12, 5)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, loanType])
+  @@map("monthly_consumer_loan_balance")
+  @@schema("public")
+}
+
+/// 青年安心成家貸款，按承辦銀行分，由 /api/ingest/monthly-youth-home-loan 觸發向財政部國庫署抓取
+/// （data.gov.tw/dataset/7383，GODL v1）。來源只有最新一個月，2026-10 起累積。
+model MonthlyYouthHomeLoan {
+  year     Int // 西元年
+  month    Int // 1-12
+  bankName String @map("bank_name")
+
+  appliedCount                        Int @map("applied_count")
+  appliedAmountMillionNtd             Int @map("applied_amount_million_ntd")
+  cumulativeAppliedCount              Int @map("cumulative_applied_count")
+  cumulativeAppliedAmountMillionNtd   Int @map("cumulative_applied_amount_million_ntd")
+  disbursedCount                      Int @map("disbursed_count")
+  disbursedAmountMillionNtd           Int @map("disbursed_amount_million_ntd")
+  cumulativeDisbursedCount            Int @map("cumulative_disbursed_count")
+  cumulativeDisbursedAmountMillionNtd Int @map("cumulative_disbursed_amount_million_ntd")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, bankName])
+  @@map("monthly_youth_home_loan")
+  @@schema("public")
+}
+
+/// 鄉鎮市區每月戶數、人口、年齡層、出生、死亡、結婚、離婚，由 /api/ingest/monthly-township-population 觸發向內政部戶政司抓取
+/// （data.gov.tw/dataset/77140、77132，GODL v1），從村里加總，2018-01 起。村里和單一年齡的原始檔在銅層。
+model MonthlyTownshipPopulation {
+  year         Int // 西元年
+  month        Int // 1-12
+  townshipCode String @map("township_code") // 戶政司行政區代碼前 8 碼
+
+  countyCode          String @map("county_code")
+  countyName          String @map("county_name")
+  townshipName        String @map("township_name")
+  householdCount      Int    @map("household_count")
+  populationTotal     Int    @map("population_total")
+  populationMale      Int    @map("population_male")
+  populationFemale    Int    @map("population_female")
+  birthCount          Int    @map("birth_count")
+  deathCount          Int    @map("death_count")
+  marriageCount       Int    @map("marriage_count")
+  divorceCount        Int    @map("divorce_count")
+  populationAge0To9   Int    @map("population_age_0_9")
+  populationAge10To19 Int    @map("population_age_10_19")
+  populationAge20To29 Int    @map("population_age_20_29")
+  populationAge30To39 Int    @map("population_age_30_39")
+  populationAge40To49 Int    @map("population_age_40_49")
+  populationAge50To59 Int    @map("population_age_50_59")
+  populationAge60To69 Int    @map("population_age_60_69")
+  populationAge70To79 Int    @map("population_age_70_79")
+  populationAge80Over Int    @map("population_age_80_over")
+  populationAge0To14  Int    @map("population_age_0_14")
+  populationAge65Over Int    @map("population_age_65_over")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, townshipCode])
+  @@map("monthly_township_population")
+  @@schema("public")
+}

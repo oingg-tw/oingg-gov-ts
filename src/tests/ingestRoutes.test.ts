@@ -44,6 +44,12 @@ vi.mock('@/domains/dailyTaibirRate/service', () => ({ ingestDailyTaibirRate: ing
 vi.mock('@/domains/bimonthlyBusinessSales/service', () => ({ ingestBimonthlyBusinessSales: ingest }));
 vi.mock('@/domains/monthlyEinvoiceSales/service', () => ({ ingestMonthlyEinvoiceSales: ingest }));
 vi.mock('@/domains/monthlyWholesaleRetailFoodSales/service', () => ({ ingestMonthlyWholesaleRetailFoodSales: ingest }));
+vi.mock('@/domains/monthlyOwnershipRegistration/service', () => ({ ingestMonthlyOwnershipRegistration: ingest }));
+vi.mock('@/domains/monthlyBuildingStart/service', () => ({ ingestMonthlyBuildingStart: ingest }));
+vi.mock('@/domains/monthlyTaipeiHousingPriceIndex/service', () => ({ ingestMonthlyTaipeiHousingPriceIndex: ingest }));
+vi.mock('@/domains/monthlyConsumerLoanBalance/service', () => ({ ingestMonthlyConsumerLoanBalance: ingest }));
+vi.mock('@/domains/monthlyYouthHomeLoan/service', () => ({ ingestMonthlyYouthHomeLoan: ingest }));
+vi.mock('@/domains/monthlyTownshipPopulation/service', () => ({ ingestMonthlyTownshipPopulation: ingest }));
 vi.mock('@/domains/monthlyTradeValue/service', () => ({ ingestMonthlyTradeValue: ingest }));
 vi.mock('@/domains/monthlyCreditCardSpending/service', () => ({ ingestMonthlyCreditCardSpending: ingest }));
 vi.mock('@/domains/monthlyFiveMajorBankNewLoan/service', () => ({ ingestMonthlyFiveMajorBankNewLoan: ingest }));
@@ -84,6 +90,12 @@ import '@/domains/monthlyBuildingPermit/route';
 import '@/domains/monthlyBuildingSaleRegistration/route';
 import '@/domains/monthlyCreditCardSpending/route';
 import '@/domains/monthlyTradeValue/route';
+import '@/domains/monthlyOwnershipRegistration/route';
+import '@/domains/monthlyBuildingStart/route';
+import '@/domains/monthlyTaipeiHousingPriceIndex/route';
+import '@/domains/monthlyConsumerLoanBalance/route';
+import '@/domains/monthlyYouthHomeLoan/route';
+import '@/domains/monthlyTownshipPopulation/route';
 import '@/domains/bimonthlyBusinessSales/route';
 import '@/domains/monthlyEinvoiceSales/route';
 import '@/domains/monthlyWholesaleRetailFoodSales/route';
@@ -153,6 +165,12 @@ const rebuildRoutes = [
   ['/bimonthly-business-sales', 'Failed to fetch business sales from the Ministry of Finance.', 'Ingested business sales', 'rows', 'Business sales ingestion failed:'],
   ['/monthly-einvoice-sales', 'Failed to fetch e-invoice sales from the Ministry of Finance.', 'Ingested e-invoice sales', 'rows', 'E-invoice sales ingestion failed:'],
   ['/monthly-wholesale-retail-food-sales', 'Failed to fetch wholesale, retail and food service sales from MOEA.', 'Ingested wholesale, retail and food service sales', 'rows', 'Wholesale, retail and food service sales ingestion failed:'],
+  ['/monthly-ownership-registration', 'Failed to fetch ownership registrations from the Ministry of the Interior.', 'Ingested ownership registrations', 'rows', 'Ownership registration ingestion failed:'],
+  ['/monthly-building-start', 'Failed to fetch building starts from the Ministry of the Interior.', 'Ingested building starts', 'rows', 'Building start ingestion failed:'],
+  ['/monthly-taipei-housing-price-index', 'Failed to fetch the Taipei housing price index.', 'Ingested the Taipei housing price index', 'rows', 'Taipei housing price index ingestion failed:'],
+  ['/monthly-consumer-loan-balance', 'Failed to fetch consumer loan balances from CBC.', 'Ingested consumer loan balances', 'rows', 'Consumer loan balance ingestion failed:'],
+  ['/monthly-youth-home-loan', 'Failed to fetch youth home loans from the National Treasury Administration.', 'Ingested youth home loans', 'rows', 'Youth home loan ingestion failed:'],
+  ['/monthly-township-population', 'Failed to fetch township populations from the Department of Household Registration.', 'Ingested township populations', 'rows', 'Township population ingestion failed:'],
   ['/monthly-trade-value', 'Failed to fetch trade values from the Ministry of Finance.', 'Ingested trade values', 'rows', 'Trade value ingestion failed:'],
   ['/monthly-credit-card-spending', 'Failed to fetch credit card spending from NCCC.', 'Ingested credit card spending', 'rows', 'Credit card spending ingestion failed:'],
   ['/monthly-five-major-bank-new-loan', 'Failed to fetch new loans of the five major banks from CBC.', 'Ingested new loans of the five major banks', 'rows', 'Five major bank new loan ingestion failed:'],
