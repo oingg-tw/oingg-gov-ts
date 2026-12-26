@@ -1,5 +1,5 @@
 {
-  "說明": "gov-ts 每支 export view（2026-12-21 加 v_fund_distributions、12-22 加利率健檢四支、12-23 加總經歷史七支和期交所、評議中心、勞退基金六支、營建房市四支、12-26 加外銷訂單分產品別兩支、12-26 期交所三支移交 oingg-taifex-ts、加信用卡消費三支，共 45 支） 的來源名稱、政府資料開放平臺登記，以及看到的登記錯誤。給數據中台盤點網站出處的資料集名稱和提供機關用（2026-12-21 請求）。平臺欄位取自 data.gov.tw 目錄匯出（https://data.gov.tw/datasets/export/csv，2026-12-21 下載）和 https://data.gov.tw/api/v2/rest/dataset/<id>；來源名稱取自 2026-12-21 實際回應。export.ingestion_runs 不是資料 view，不列。",
+  "說明": "gov-ts 每支 export view（2026-12-21 加 v_fund_distributions、12-22 加利率健檢四支、12-23 加總經歷史七支和期交所、評議中心、勞退基金六支、營建房市四支、12-26 加外銷訂單分產品別兩支、12-26 期交所三支移交 oingg-taifex-ts、加信用卡消費三支、進出口按貨品分一支，共 46 支） 的來源名稱、政府資料開放平臺登記，以及看到的登記錯誤。給數據中台盤點網站出處的資料集名稱和提供機關用（2026-12-21 請求）。平臺欄位取自 data.gov.tw 目錄匯出（https://data.gov.tw/datasets/export/csv，2026-12-21 下載）和 https://data.gov.tw/api/v2/rest/dataset/<id>；來源名稱取自 2026-12-21 實際回應。export.ingestion_runs 不是資料 view，不列。",
   "查核日期": "2026-12-21",
   "欄位": {
     "export_view": "export 下的 view 名",
@@ -753,6 +753,22 @@
       "same_url_as_platform": true,
       "registration_issues": [],
       "notes": "2014-01 起，是信用卡消費裡的一部分。"
+    },
+    {
+      "export_view": "v_monthly_trade_values_by_commodity",
+      "source_agency": "財政部（統計處）",
+      "source_url": "https://web02.mof.gov.tw/njswww/webMain.aspx?sys=220&ym=9000&kind=21&type=4&funid=i8141&cycle=41&outmode=12&compmode=00&outkind=1&fld0=1&codlst0=11&codlst1=（140 個 1）&utf=1",
+      "source_name": "i8141（財政統計資料庫的表號；檔案本身沒有表名）",
+      "platform_dataset_id": "8383",
+      "platform_title": "進出口貿易值_按國際商品統一分類制度(HS)分",
+      "platform_publisher": "財政部統計處",
+      "platform_links_to": {
+        "download": "web02.mof.gov.tw（同一張表，登記的網址只選了總計）",
+        "related": null
+      },
+      "same_url_as_platform": false,
+      "registration_issues": [],
+      "notes": "2001-01 起，21 類、96 章；多帶 codlst1 才有分類。"
     }
   ],
   "歸屬邊界": {

@@ -1047,3 +1047,23 @@ model MonthlyCreditCardOnlineSpending {
   @@map("monthly_credit_card_online_spending")
   @@schema("public")
 }
+
+/// 進出口貿易值，按國際商品統一分類（HS）的類、章分，由 /api/ingest/monthly-trade-value 觸發向財政部統計處抓取
+/// （data.gov.tw/dataset/8383，GODL v1），2001-01 起，每次是整段歷史。初步值之後會修正，同鍵覆寫。
+model MonthlyTradeValue {
+  year           Int // 西元年
+  month          Int // 1-12
+  tradeFlow      String @map("trade_flow") // export | import
+  commodityLevel String @map("commodity_level") // total | section | chapter | other
+  commodityCode  String @map("commodity_code")
+
+  commodityName     String @map("commodity_name")
+  amountThousandUsd Int    @map("amount_thousand_usd")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([year, month, tradeFlow, commodityLevel, commodityCode])
+  @@map("monthly_trade_value")
+  @@schema("public")
+}

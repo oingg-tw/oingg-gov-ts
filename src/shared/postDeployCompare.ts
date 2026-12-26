@@ -47,6 +47,7 @@ export const VIEW_KEYS: Record<string, { period?: string[]; key?: string[] }> = 
   v_monthly_new_mortgages_by_county: { period: ['year_month'], key: ['county_code'] },
   v_monthly_purchasing_managers_indices: { period: ['year_month'] },
   v_monthly_stock_market_summaries: { period: ['year_month'] },
+  v_monthly_trade_values_by_commodity: { period: ['year_month'], key: ['trade_flow', 'commodity_level', 'commodity_code'] },
   v_monthly_unemployment_rates: { period: ['year_month'], key: ['category'] },
   v_monthly_usd_exchange_rates: { period: ['year_month'], key: ['currency_code'] },
   v_quarterly_gdp_expenditures: { period: ['year', 'quarter'], key: ['category'] },
