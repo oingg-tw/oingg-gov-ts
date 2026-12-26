@@ -40,6 +40,7 @@ vi.mock('@/domains/monthlyLaborPensionFundReturn/service', () => ({ ingestMonthl
 vi.mock('@/domains/monthlyLaborFundSectorWeight/service', () => ({ ingestMonthlyLaborFundSectorWeight: ingest }));
 vi.mock('@/domains/monthlyBuildingPermit/service', () => ({ ingestMonthlyBuildingPermit: ingest }));
 vi.mock('@/domains/monthlyBuildingSaleRegistration/service', () => ({ ingestMonthlyBuildingSaleRegistration: ingest }));
+vi.mock('@/domains/dailyTaibirRate/service', () => ({ ingestDailyTaibirRate: ingest }));
 vi.mock('@/domains/monthlyTradeValue/service', () => ({ ingestMonthlyTradeValue: ingest }));
 vi.mock('@/domains/monthlyCreditCardSpending/service', () => ({ ingestMonthlyCreditCardSpending: ingest }));
 vi.mock('@/domains/monthlyFiveMajorBankNewLoan/service', () => ({ ingestMonthlyFiveMajorBankNewLoan: ingest }));
@@ -80,6 +81,7 @@ import '@/domains/monthlyBuildingPermit/route';
 import '@/domains/monthlyBuildingSaleRegistration/route';
 import '@/domains/monthlyCreditCardSpending/route';
 import '@/domains/monthlyTradeValue/route';
+import '@/domains/dailyTaibirRate/route';
 import '@/domains/monthlyFiveMajorBankNewLoan/route';
 import '@/domains/monthlyConstructionCostIndex/route';
 
@@ -141,6 +143,7 @@ const rebuildRoutes = [
   ['/monthly-labor-fund-sector-weight', 'Failed to fetch labor fund sector weights from the Ministry of Labor.', 'Ingested labor fund sector weights', 'sectors', 'Labor fund sector weight ingestion failed:'],
   ['/monthly-building-permit', 'Failed to fetch building permits from the Ministry of the Interior.', 'Ingested building permits', 'rows', 'Building permit ingestion failed:'],
   ['/monthly-building-sale-registration', 'Failed to fetch building sale registrations from the Ministry of the Interior.', 'Ingested building sale registrations', 'rows', 'Building sale registration ingestion failed:'],
+  ['/daily-taibir-rate', 'Failed to fetch TAIBIR rates from TDCC.', 'Ingested TAIBIR rates', 'rows', 'TAIBIR rate ingestion failed:'],
   ['/monthly-trade-value', 'Failed to fetch trade values from the Ministry of Finance.', 'Ingested trade values', 'rows', 'Trade value ingestion failed:'],
   ['/monthly-credit-card-spending', 'Failed to fetch credit card spending from NCCC.', 'Ingested credit card spending', 'rows', 'Credit card spending ingestion failed:'],
   ['/monthly-five-major-bank-new-loan', 'Failed to fetch new loans of the five major banks from CBC.', 'Ingested new loans of the five major banks', 'rows', 'Five major bank new loan ingestion failed:'],

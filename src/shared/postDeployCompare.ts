@@ -9,6 +9,7 @@ export const VIEW_KEYS: Record<string, { period?: string[]; key?: string[] }> = 
   v_bank_prepayment_penalties: { key: ['bank_name'] },
   v_business_cycle_reference_dates: { key: ['cycle_no'] },
   v_cbc_policy_rates: { period: ['effective_date'] },
+  v_daily_taibir_rates: { period: ['trade_date'], key: ['market_type', 'term_days'] },
   v_daily_usd_twd_rates: { period: ['trade_date'] },
   v_daily_us_treasury_yields_10y: { period: ['trade_date'] },
   v_daily_wti_crude_oil_prices: { period: ['trade_date'] },

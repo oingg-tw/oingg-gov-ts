@@ -1067,3 +1067,20 @@ model MonthlyTradeValue {
   @@map("monthly_trade_value")
   @@schema("public")
 }
+
+/// TAIBIR（臺灣短期票券指標利率）每日定盤利率，由 /api/ingest/daily-taibir-rate 觸發向集保結算所抓取
+/// （data.gov.tw/dataset/11473、11474，GODL v1）。來源只有最近 30 個交易日，2026-11-13 起累積。
+model DailyTaibirRate {
+  tradeDate  DateTime @map("trade_date") @db.Date
+  marketType String   @map("market_type") // primary | secondary
+  termDays   Int      @map("term_days")
+
+  ratePercent Decimal @map("rate_percent") @db.Decimal(8, 4)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([tradeDate, marketType, termDays])
+  @@map("daily_taibir_rate")
+  @@schema("public")
+}
