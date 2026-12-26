@@ -323,6 +323,11 @@ fetch upstream: production data is only written by Cloud Run, so that
 `ingestion_runs.revision` always names the version that wrote it. Replays still work
 locally because they only read stored objects.
 
+`www.banking.gov.tw` refuses Cloud Run (403), so production never calls it: it reads the
+newest copy in the bucket (`LOCAL_ONLY_HOSTS` in `src/shared/bronze.ts`). Someone in Taiwan
+runs `npx tsx scripts/fetchLocalOnly.ts` once a month to put new files there. The two
+monthly datasets fail, and so alert, once their newest month is more than three months old.
+
 `plvr/` in the same bucket is not part of this format. It is a hand-made backup of the
 interior ministry's real-price archives (2026-12-24); its `README.md` describes it.
 

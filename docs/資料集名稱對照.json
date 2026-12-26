@@ -1,5 +1,5 @@
 {
-  "說明": "gov-ts 每支 export view（2026-12-21 加 v_fund_distributions、12-22 加利率健檢四支、12-23 加總經歷史七支和期交所、評議中心、勞退基金六支、營建房市四支、12-26 加外銷訂單分產品別兩支、加信用卡消費三支、進出口按貨品分、TAIBIR 各一支、行業銷售三支、房市五支、人口一支、貸款六支、基金費用一支、保險四支、退休八支、平均餘命一支、稅五支、地價兩支、家庭收支兩支、藥品與醫材許可證一支、發明專利兩支，共 91 支） 的來源名稱、政府資料開放平臺登記，以及看到的登記錯誤。給數據中台盤點網站出處的資料集名稱和提供機關用（2026-12-21 請求）。平臺欄位取自 data.gov.tw 目錄匯出（https://data.gov.tw/datasets/export/csv，2026-12-21 下載）和 https://data.gov.tw/api/v2/rest/dataset/<id>；來源名稱取自 2026-12-21 實際回應。export.ingestion_runs 不是資料 view，不列。",
+  "說明": "gov-ts 每支 export view（2026-12-21 加 v_fund_distributions、12-22 加利率健檢四支、12-23 加總經歷史七支和期交所、評議中心、勞退基金六支、營建房市四支、12-26 加外銷訂單分產品別兩支、加信用卡消費三支、進出口按貨品分、TAIBIR 各一支、行業銷售三支、房市五支、人口一支、貸款六支、基金費用一支、保險四支、退休八支、平均餘命一支、稅五支、地價兩支、家庭收支兩支、藥品與醫材許可證一支、發明專利兩支、12-27 加薪資三支、買房契約兩支、銀行存放款和資產品質三支、信用卡機構三支，共 103 支） 的來源名稱、政府資料開放平臺登記，以及看到的登記錯誤。給數據中台盤點網站出處的資料集名稱和提供機關用（2026-12-21 請求）。平臺欄位取自 data.gov.tw 目錄匯出（https://data.gov.tw/datasets/export/csv，2026-12-21 下載）和 https://data.gov.tw/api/v2/rest/dataset/<id>；來源名稱取自 2026-12-21 實際回應。export.ingestion_runs 不是資料 view，不列。",
   "查核日期": "2026-12-21",
   "欄位": {
     "export_view": "export 下的 view 名",
@@ -1083,7 +1083,7 @@
       },
       "same_url_as_platform": true,
       "registration_issues": [],
-      "notes": "2016-01 起。"
+      "notes": "2016-01 起。範圍比 v_monthly_bank_asset_qualities 大，放款多約 1%：央行的「本國銀行」報表還列了全國農業金庫，不歸銀行局管。這是推測，來源沒有寫明範圍。"
     },
     {
       "export_view": "v_annual_loan_delinquencies_by_age",
@@ -1527,6 +1527,182 @@
       "same_url_as_platform": false,
       "registration_issues": [],
       "notes": "每次讓與的讓與人、受讓人，來源沒有日期。自然人寫「個人」。"
+    },
+    {
+      "export_view": "v_monthly_salaries_by_industry",
+      "source_agency": "行政院主計總處",
+      "source_url": "https://ws.dgbas.gov.tw/001/Upload/461/relfile/11525/230037/mp05001.xml、mp05002.xml",
+      "source_name": "每人每月總薪資、每人每月經常性薪資",
+      "platform_dataset_id": "9634、9663",
+      "platform_title": "歷年受僱員工每人每月總薪資；歷年受僱員工每人每月經常性薪資",
+      "platform_publisher": "行政院主計總處",
+      "platform_links_to": {
+        "download": "同一個網址",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "1980-01 起。最近幾個月是初步數，之後會修正，release_status 有標。"
+    },
+    {
+      "export_view": "v_annual_salaries_by_occupation",
+      "source_agency": "勞動部",
+      "source_url": "https://apiservice.mol.gov.tw/OdService/download/A17000000J-…（17 個行業大類各一個檔，網址從平臺登記讀）；2003～2024 年由勞動部職類別薪資調查動態查詢 https://pswst.mol.gov.tw/psdn/ 轉成 data/history/occupation-salaries.csv.gz",
+      "source_name": "受僱員工人數、每人薪資（按職類別分）",
+      "platform_dataset_id": "6648、41685～41700",
+      "platform_title": "受僱員工人數、每人薪資-<行業>(按職類別分)",
+      "platform_publisher": "勞動部",
+      "platform_links_to": {
+        "download": "同一個網址",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "平臺只有最新一年。沒有 2007 年。官方說明：2023 年起的統計方法跟以前不同，前後不能直接比；2025 年合併了一部分職類。"
+    },
+    {
+      "export_view": "v_annual_starting_salaries",
+      "source_agency": "勞動部",
+      "source_url": "https://apiservice.mol.gov.tw/OdService/download/A17000000J-020066-…（網址從平臺登記讀）",
+      "source_name": "初任人員薪資",
+      "platform_dataset_id": "6647",
+      "platform_title": "初任人員薪資",
+      "platform_publisher": "勞動部",
+      "platform_links_to": {
+        "download": "同一個網址",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "只有最新一年，2025 年起累積。薪資是勞工退休金的月提繳工資，四捨五入到千元。"
+    },
+    {
+      "export_view": "v_quarterly_home_contract_prices",
+      "source_agency": "財團法人金融聯合徵信中心",
+      "source_url": "https://www.jcic.org.tw/jcweb/en/services/inquiry/public/files/Contract_Price.zip",
+      "source_name": "個人購置房屋契約價格資料",
+      "platform_dataset_id": "11724",
+      "platform_title": "個人購置房屋契約價格資料(已去識別化)",
+      "platform_publisher": "金融監督管理委員會銀行局",
+      "platform_links_to": {
+        "download": "同一個網址",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "TABLE_A、TABLE_B：各縣市、各建物類別的單價分位數，只有最新一季，2026 年第 3 季起累積。"
+    },
+    {
+      "export_view": "v_home_contracts",
+      "source_agency": "財團法人金融聯合徵信中心",
+      "source_url": "https://www.jcic.org.tw/jcweb/en/services/inquiry/public/files/Contract_Price.zip",
+      "source_name": "個人購置房屋契約價格資料",
+      "platform_dataset_id": "11724",
+      "platform_title": "個人購置房屋契約價格資料(已去識別化)",
+      "platform_publisher": "金融監督管理委員會銀行局",
+      "platform_links_to": {
+        "download": "同一個網址",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "TABLE_C：逐筆契約，2023 年第 1 季起，沒有澎湖縣、連江縣。只含有向銀行貸款、送到聯徵中心的契約。"
+    },
+    {
+      "export_view": "v_quarterly_deposit_loan_rates",
+      "source_agency": "中央銀行",
+      "source_url": "https://www.cbc.gov.tw/public/data/OpenData/經研處/EG39Q01.csv",
+      "source_name": "存放款加權平均利率",
+      "platform_dataset_id": "6550",
+      "platform_title": "存放款加權平均利率",
+      "platform_publisher": "中央銀行",
+      "platform_links_to": {
+        "download": "同一個網址",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "1997 年第 1 季起。平臺另外登記的 EG39Y01 是年平均，沒收。"
+    },
+    {
+      "export_view": "v_monthly_domestic_bank_overdue_loans",
+      "source_agency": "中央銀行",
+      "source_url": "https://www.cbc.gov.tw/public/data/OpenData/金檢處/本國銀行逾放比率序時表.csv",
+      "source_name": "本國銀行逾放比率序時表",
+      "platform_dataset_id": "13659",
+      "platform_title": "本國銀行逾放比率序時表",
+      "platform_publisher": "中央銀行",
+      "platform_links_to": {
+        "download": "同一個網址",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "2016-01 起。"
+    },
+    {
+      "export_view": "v_monthly_bank_asset_qualities",
+      "source_agency": "金融監督管理委員會銀行局",
+      "source_url": "https://www.banking.gov.tw/webdowndoc?file=/stat/itopendata/banking12.csv；2005-07～2026-09 由銀行局每月公布的 Excel 轉成 data/history/bank-asset-quality.csv.gz",
+      "source_name": "本國銀行逾放等財務資料",
+      "platform_dataset_id": "10525",
+      "platform_title": "本國銀行逾放等財務資料",
+      "platform_publisher": "金融監督管理委員會銀行局",
+      "platform_links_to": {
+        "download": "同一個網址",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "平臺只有最新一個月。歷史的出處和轉法見 data/README.md。"
+    },
+    {
+      "export_view": "v_monthly_credit_card_issuer_statistics",
+      "source_agency": "金融監督管理委員會銀行局",
+      "source_url": "https://www.banking.gov.tw/webdowndoc?file=/stat/opendata/banking66.csv",
+      "source_name": "信用卡重要業務與財務資訊",
+      "platform_dataset_id": "45209",
+      "platform_title": "信用卡重要業務與財務資訊",
+      "platform_publisher": "金融監督管理委員會銀行局",
+      "platform_links_to": {
+        "download": "同一個網址",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "2015-01 起。2023-04 之後來源有 50 列把兩家寫成一列，我們拆開，拆不開的特約商店家數是空值。"
+    },
+    {
+      "export_view": "v_credit_card_issuer_terms",
+      "source_agency": "中華民國銀行商業同業公會全國聯合會彙整、金融監督管理委員會銀行局公布",
+      "source_url": "https://www.banking.gov.tw/webdowndoc?file=/stat/itopendata/banking11711.csv、https://www.banking.gov.tw/webdowndoc?file=/stat/itopendata/banking11712.csv、https://www.banking.gov.tw/webdowndoc?file=/stat/itopendata/banking11713.csv、https://www.banking.gov.tw/webdowndoc?file=/stat/itopendata/banking11714.csv",
+      "source_name": "信用卡各項費用、年費收取方式、差別循環信用利率、分期付款手續費",
+      "platform_dataset_id": "11711、11712、11713、11714",
+      "platform_title": "信用卡各項費用及客服電話等資訊；信用卡發卡機構年費收取方式；信用卡發卡機構差別循環信用利率；信用卡分期付款手續費",
+      "platform_publisher": "金融監督管理委員會銀行局",
+      "platform_links_to": {
+        "download": "同一個網址",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "四個檔合成一家一列，內容是 2025-07-21 版。費用是各家寫的文字，原文照存。11711 的欄名比內容多一欄，已照內容對正。"
+    },
+    {
+      "export_view": "v_credit_card_revolving_rate_tiers",
+      "source_agency": "中華民國銀行商業同業公會全國聯合會彙整、金融監督管理委員會銀行局公布",
+      "source_url": "https://www.banking.gov.tw/webdowndoc?file=/stat/itopendata/banking11711.csv、https://www.banking.gov.tw/webdowndoc?file=/stat/itopendata/banking11712.csv、https://www.banking.gov.tw/webdowndoc?file=/stat/itopendata/banking11713.csv、https://www.banking.gov.tw/webdowndoc?file=/stat/itopendata/banking11714.csv",
+      "source_name": "信用卡各項費用、年費收取方式、差別循環信用利率、分期付款手續費",
+      "platform_dataset_id": "11711、11712、11713、11714",
+      "platform_title": "信用卡各項費用及客服電話等資訊；信用卡發卡機構年費收取方式；信用卡發卡機構差別循環信用利率；信用卡分期付款手續費",
+      "platform_publisher": "金融監督管理委員會銀行局",
+      "platform_links_to": {
+        "download": "同一個網址",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "從 11713 的文字拆成一級一列，每家各級占比加總都核對過是 100%。"
     }
   ],
   "歸屬邊界": {

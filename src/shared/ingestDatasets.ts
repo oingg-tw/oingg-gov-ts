@@ -35,6 +35,15 @@ import { EXPORT_DATASET as monthlyTradeValue } from '@/domains/monthlyTradeValue
 import { EXPORT_DATASET as medicalProductPermit } from '@/domains/medicalProductPermit/service';
 import { EXPORT_DATASET as inventionPatent } from '@/domains/inventionPatent/service';
 import { EXPORT_DATASET as inventionPatentTransfer } from '@/domains/inventionPatentTransfer/service';
+import { EXPORT_DATASET as monthlySalary } from '@/domains/monthlySalary/service';
+import { EXPORT_DATASET as annualOccupationSalary } from '@/domains/annualOccupationSalary/service';
+import { EXPORT_DATASET as annualStartingSalary } from '@/domains/annualStartingSalary/service';
+import { EXPORT_DATASET as homeContract } from '@/domains/homeContract/service';
+import { EXPORT_DATASET as quarterlyDepositLoanRate } from '@/domains/quarterlyDepositLoanRate/service';
+import { EXPORT_DATASET as monthlyDomesticBankOverdueLoan } from '@/domains/monthlyDomesticBankOverdueLoan/service';
+import { EXPORT_DATASET as monthlyBankAssetQuality } from '@/domains/monthlyBankAssetQuality/service';
+import { EXPORT_DATASET as monthlyCreditCardIssuerStatistic } from '@/domains/monthlyCreditCardIssuerStatistic/service';
+import { EXPORT_DATASET as creditCardIssuerTerm } from '@/domains/creditCardIssuerTerm/service';
 import { EXPORT_DATASET as bimonthlyBusinessSales } from '@/domains/bimonthlyBusinessSales/service';
 import { EXPORT_DATASET as monthlyEinvoiceSales } from '@/domains/monthlyEinvoiceSales/service';
 import { EXPORT_DATASET as monthlyWholesaleRetailFoodSales } from '@/domains/monthlyWholesaleRetailFoodSales/service';
@@ -102,6 +111,15 @@ export const DATASET_BY_JOB: Record<string, string> = {
   'medical-product-permit': medicalProductPermit,
   'invention-patent': inventionPatent,
   'invention-patent-transfer': inventionPatentTransfer,
+  'monthly-salary': monthlySalary,
+  'annual-occupation-salary': annualOccupationSalary,
+  'annual-starting-salary': annualStartingSalary,
+  'home-contract': homeContract,
+  'quarterly-deposit-loan-rate': quarterlyDepositLoanRate,
+  'monthly-domestic-bank-overdue-loan': monthlyDomesticBankOverdueLoan,
+  'monthly-bank-asset-quality': monthlyBankAssetQuality,
+  'monthly-credit-card-issuer-statistic': monthlyCreditCardIssuerStatistic,
+  'credit-card-issuer-term': creditCardIssuerTerm,
   'bimonthly-business-sales': bimonthlyBusinessSales,
   'monthly-einvoice-sales': monthlyEinvoiceSales,
   'monthly-wholesale-retail-food-sales': monthlyWholesaleRetailFoodSales,
@@ -130,7 +148,7 @@ export const DATASET_BY_JOB: Record<string, string> = {
 };
 
 // 重跑一段日期（scripts/replayIngest.ts）：SITCA 三支的檔案只涵蓋最近 2 個交易日／當月／約一個月的配息基準日，TAIBIR 是最近 30 個交易日，期交所的部位只有最新一個交易日（Put/Call 比約一個月），戶政司一次只抓
-// 幾個月，評議中心、新青安、勞退投資類別只有最新一期，區間裡每一次都要依序重跑；
+// 幾個月，評議中心、新青安、勞退投資類別、職業薪資、初任薪資、買房單價分位數、各銀行逾放、信用卡收費只有最新一期，區間裡每一次都要依序重跑；
 // 其他來源每個檔就是整段歷史，只重跑最後一次就好（依序全跑，最後留下的也是最後那次）。
 const SNAPSHOT_WINDOW_DATASETS = new Set([
   fundDailyNav,
@@ -146,6 +164,11 @@ const SNAPSHOT_WINDOW_DATASETS = new Set([
   monthlyFundExpense,
   monthlyLaborFundSectorWeight,
   quarterlyInsurerDispute,
+  annualOccupationSalary,
+  annualStartingSalary,
+  homeContract, // 逐筆的是整段，分位數只有最新一季
+  monthlyBankAssetQuality,
+  creditCardIssuerTerm,
 ]);
 export const pickRunsToReplay = <T>(dataset: string, runsInOrder: T[]): T[] =>
   SNAPSHOT_WINDOW_DATASETS.has(dataset) ? runsInOrder : runsInOrder.slice(-1);

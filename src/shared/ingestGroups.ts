@@ -38,6 +38,11 @@ export const INGEST_GROUPS: Record<string, string[]> = {
     'pension',
     'monthly-labor-fund-sector-weight',
     'quarterly-insurer-dispute',
+    'annual-occupation-salary',
+    'annual-starting-salary',
+    'home-contract',
+    'monthly-bank-asset-quality',
+    'credit-card-issuer-term',
   ],
   // 週四 03:30。來源給整段歷史，漏一週下週就補回來。
   'gov-history-weekly': [
@@ -72,6 +77,10 @@ export const INGEST_GROUPS: Record<string, string[]> = {
     'medical-product-permit',
     'invention-patent',
     'invention-patent-transfer',
+    'monthly-salary',
+    'quarterly-deposit-loan-rate',
+    'monthly-domestic-bank-overdue-loan',
+    'monthly-credit-card-issuer-statistic',
   ],
 };
 
