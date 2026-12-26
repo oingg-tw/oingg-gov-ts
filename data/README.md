@@ -17,3 +17,19 @@
 curl -sS 'https://www.banking.gov.tw/webdowndoc?file=/stat/itopendata/banking11828.csv' | sha256sum
 sha256sum data/banking11828.csv
 ```
+
+## insurer/
+
+提供機關／金融監督管理委員會保險局 [2026] [保險公司財務報表摘要、產險業務概況、壽險業務概況 2026 年第 3 季]
+此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。
+政府資料開放授權條款：https://data.gov.tw/license
+
+- 資料集：https://data.gov.tw/dataset/7190 、https://data.gov.tw/dataset/7193 、https://data.gov.tw/dataset/7194 ，2026-12-26 下載。
+- 為什麼放這裡：`ins-info.ib.gov.tw` 從 Cloud Run（新加坡機房）連線逾時，2026-12-26 試四次都一樣，從台灣的網路抓是 200。
+- 每家公司只有最新一季，漏掉一季就要去觀測站網頁一季一季查。每季看一次，跟上面的檔一起看：重新下載、跑測試，照平常的流程上線，再手動觸發 `insurer-financial-weekly`。
+  最新一季過了八個月還沒換，匯入會失敗並告警。
+
+```sh
+for f in json-06021011 json-07010801 json-07011010; do curl -sS "https://ins-info.ib.gov.tw/opendata/$f.aspx" -o "data/insurer/$f.json"; done
+git diff --stat data/insurer
+```

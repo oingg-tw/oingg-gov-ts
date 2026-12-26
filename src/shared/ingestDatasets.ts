@@ -127,7 +127,6 @@ const SNAPSHOT_WINDOW_DATASETS = new Set([
   monthlyTownshipPopulation,
   pension,
   monthlyFundExpense,
-  insurerFinancial,
   monthlyLaborFundSectorWeight,
   quarterlyInsurerDispute,
 ]);
