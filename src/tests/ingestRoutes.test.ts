@@ -64,6 +64,8 @@ vi.mock('@/domains/annualIncomeTax/service', () => ({ ingestAnnualIncomeTax: ing
 vi.mock('@/domains/landPrice/service', () => ({ ingestLandPrice: ingest }));
 vi.mock('@/domains/annualHouseholdFinance/service', () => ({ ingestAnnualHouseholdFinance: ingest }));
 vi.mock('@/domains/monthlyTradeValue/service', () => ({ ingestMonthlyTradeValue: ingest }));
+vi.mock('@/domains/medicalProductPermit/service', () => ({ ingestMedicalProductPermit: ingest }));
+vi.mock('@/domains/inventionPatent/service', () => ({ ingestInventionPatent: ingest }));
 vi.mock('@/domains/monthlyCreditCardSpending/service', () => ({ ingestMonthlyCreditCardSpending: ingest }));
 vi.mock('@/domains/monthlyFiveMajorBankNewLoan/service', () => ({ ingestMonthlyFiveMajorBankNewLoan: ingest }));
 vi.mock('@/domains/monthlyConstructionCostIndex/service', () => ({ ingestMonthlyConstructionCostIndex: ingest }));
@@ -103,6 +105,8 @@ import '@/domains/monthlyBuildingPermit/route';
 import '@/domains/monthlyBuildingSaleRegistration/route';
 import '@/domains/monthlyCreditCardSpending/route';
 import '@/domains/monthlyTradeValue/route';
+import '@/domains/medicalProductPermit/route';
+import '@/domains/inventionPatent/route';
 import '@/domains/annualHouseholdFinance/route';
 import '@/domains/pension/route';
 import '@/domains/annualLifeExpectancy/route';
@@ -211,6 +215,8 @@ const rebuildRoutes = [
   ['/land-price', 'Failed to fetch land prices from the Ministry of the Interior.', 'Ingested land prices', 'rows', 'Land price ingestion failed:'],
   ['/annual-household-finance', 'Failed to fetch household finances from DGBAS.', 'Ingested household finances', 'rows', 'Household finance ingestion failed:'],
   ['/monthly-trade-value', 'Failed to fetch trade values from the Ministry of Finance.', 'Ingested trade values', 'rows', 'Trade value ingestion failed:'],
+  ['/medical-product-permit', 'Failed to fetch medical product permits from the Food and Drug Administration.', 'Ingested medical product permits', 'permits', 'Medical product permit ingestion failed:'],
+  ['/invention-patent', 'Failed to fetch invention patents from the Intellectual Property Office.', 'Ingested invention patents', 'patents', 'Invention patent ingestion failed:'],
   ['/monthly-credit-card-spending', 'Failed to fetch credit card spending from NCCC.', 'Ingested credit card spending', 'rows', 'Credit card spending ingestion failed:'],
   ['/monthly-five-major-bank-new-loan', 'Failed to fetch new loans of the five major banks from CBC.', 'Ingested new loans of the five major banks', 'rows', 'Five major bank new loan ingestion failed:'],
   ['/monthly-construction-cost-index', 'Failed to fetch construction cost indices from DGBAS.', 'Ingested construction cost indices', 'rows', 'Construction cost index ingestion failed:'],

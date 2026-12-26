@@ -69,6 +69,8 @@ export const INGEST_GROUPS: Record<string, string[]> = {
     'land-price',
     'annual-household-finance',
     'business-cycle-reference-date',
+    'medical-product-permit',
+    'invention-patent',
   ],
 };
 

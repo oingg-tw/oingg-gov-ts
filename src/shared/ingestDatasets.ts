@@ -32,6 +32,8 @@ import { EXPORT_DATASET as monthlyNewLoan } from '@/domains/monthlyNewLoan/servi
 import { EXPORT_DATASET as monthlyPurchasingManagersIndex } from '@/domains/monthlyPurchasingManagersIndex/service';
 import { EXPORT_DATASET as monthlyStockMarketSummary } from '@/domains/monthlyStockMarketSummary/service';
 import { EXPORT_DATASET as monthlyTradeValue } from '@/domains/monthlyTradeValue/service';
+import { EXPORT_DATASET as medicalProductPermit } from '@/domains/medicalProductPermit/service';
+import { EXPORT_DATASET as inventionPatent } from '@/domains/inventionPatent/service';
 import { EXPORT_DATASET as bimonthlyBusinessSales } from '@/domains/bimonthlyBusinessSales/service';
 import { EXPORT_DATASET as monthlyEinvoiceSales } from '@/domains/monthlyEinvoiceSales/service';
 import { EXPORT_DATASET as monthlyWholesaleRetailFoodSales } from '@/domains/monthlyWholesaleRetailFoodSales/service';
@@ -96,6 +98,8 @@ export const DATASET_BY_JOB: Record<string, string> = {
   'monthly-purchasing-managers-index': monthlyPurchasingManagersIndex,
   'monthly-stock-market-summary': monthlyStockMarketSummary,
   'monthly-trade-value': monthlyTradeValue,
+  'medical-product-permit': medicalProductPermit,
+  'invention-patent': inventionPatent,
   'bimonthly-business-sales': bimonthlyBusinessSales,
   'monthly-einvoice-sales': monthlyEinvoiceSales,
   'monthly-wholesale-retail-food-sales': monthlyWholesaleRetailFoodSales,
