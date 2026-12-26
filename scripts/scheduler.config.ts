@@ -135,5 +135,8 @@ export const schedulerConfig = {
     { name: 'monthly-tax-revenue-weekly', path: '/api/ingest/monthly-tax-revenue', schedule: '48 3 * * 4' },
     { name: 'annual-income-tax-weekly', path: '/api/ingest/annual-income-tax', schedule: '50 3 * * 4' },
     { name: 'land-price-weekly', path: '/api/ingest/land-price', schedule: '52 3 * * 4' },
+    // 家庭收支、醫療費用（使用者 2026-12-26 問到，當天收）。
+    { name: 'annual-household-finance-weekly', path: '/api/ingest/annual-household-finance', schedule: '54 3 * * 4' },
+    { name: 'medical-fee-weekly', path: '/api/ingest/medical-fee', schedule: '55 3 * * 4' },
   ] satisfies SchedulerJobConfig[],
 };
