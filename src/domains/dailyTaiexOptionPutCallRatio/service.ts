@@ -1,4 +1,4 @@
-import { fetchTaifexCsv } from '@/adapters/taifex/client';
+import { assertTaifexFresh, fetchTaifexCsv } from '@/adapters/taifex/client';
 import { parseDailyTaiexOptionPutCallRatio } from '@/domains/dailyTaiexOptionPutCallRatio/parser';
 import { ingestSeries } from '@/shared/ingestSeries';
 
@@ -9,5 +9,6 @@ export const ingestDailyTaiexOptionPutCallRatio = () =>
   ingestSeries(EXPORT_DATASET, async () => {
     const { content, lastModified } = await fetchTaifexCsv('PutCallRatio');
     const rows = parseDailyTaiexOptionPutCallRatio(content);
+    await assertTaifexFresh(rows.map((p) => p.tradeDate));
     return { tables: [{ model: 'DailyTaiexOptionPutCallRatio', keys: ['tradeDate'], rows }], dates: rows.map((p) => p.tradeDate), sourceLastModified: lastModified };
   });

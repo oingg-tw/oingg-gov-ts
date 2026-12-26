@@ -36,6 +36,9 @@ interface RawRun {
 
 const runs = new AsyncLocalStorage<RawRun>();
 
+/** 這次是不是從銅層重跑：重跑的是舊檔，不能拿「資料夠不夠新」去判斷。 */
+export const isReplay = (): boolean => runs.getStore()?.replay !== undefined;
+
 export const runRawContext = <T>(dataset: string, replayRefs: string[] | undefined, fn: () => T, previous: string[] = []): T =>
   runs.run({ dataset, objects: [], previous, replay: replayRefs && { refs: replayRefs, loaded: new Map() } }, fn);
 
