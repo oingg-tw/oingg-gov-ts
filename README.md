@@ -176,8 +176,28 @@ pnpm scheduler:apply    # create missing jobs / update mismatched ones
 Both need a gcloud login. The script passes `--project=oingg-gov` itself, so the
 active project doesn't matter. `check` works with the gov-local-ops service account;
 `apply` needs a user account (see CLAUDE.md). Jobs found on Cloud Scheduler but not in the config are only warned
-about, never deleted. Rationale for the chosen time window and per-job
-frequency lives in the config file's header comment.
+about, never deleted.
+
+There are four jobs (2026-12-26; 56 before that, one per dataset). Each calls
+`POST /api/ingest-group/<job name>`, which runs its datasets one after another by calling
+each `/api/ingest/<dataset>` on the same instance (`src/shared/ingestGroupHandler.ts`):
+
+| Job | Taipei time | Datasets |
+|---|---|---|
+| `gov-fund-nav-daily` | every day 22:02 | fund NAVs and distributions; the source keeps two trading days |
+| `gov-macro-daily` | Mon–Sat 03:05 | 18 that change daily or are wanted the morning after release |
+| `gov-latest-only-weekly` | Tue 03:30 | 6 whose source keeps only the latest file or a few periods |
+| `gov-history-weekly` | Thu 03:30 | 28 whose source gives the whole history every time |
+
+- `src/shared/ingestGroups.ts` says which dataset is in which job. A new dataset only has to
+  be added to a group; two that read fixed files from this repo are listed there as
+  unscheduled.
+- If any dataset fails, the others still run and the job returns 502 with the list. A retry
+  skips datasets that succeeded in the last three hours, so it only fetches what is missing.
+  So does a manual `gcloud scheduler jobs run`.
+- After 25 minutes no new dataset is started; the next retry carries on.
+- To re-run one dataset that just succeeded, POST its own `/api/ingest/<dataset>` with a user
+  account (command in [data/README.md](data/README.md)).
 
 ## Alerting
 
@@ -189,8 +209,8 @@ table that looked clean throughout.
 
 A failed attempt shows up in two places: Cloud Run's 5xx request count, and Cloud
 Scheduler's own `AttemptFinished` log, which is `ERROR` for every attempt that did not
-get a 2xx. Every `/api/ingest/*` route is reachable only by Cloud Scheduler with an OIDC
-token, so any 5xx means a scheduled job failed — but a request turned away with a 4xx
+get a 2xx. Which dataset failed and why is in the program's own `[group-failed]` log. The
+ingest routes are reachable only with an OIDC token, so any 5xx means a scheduled job failed — but a request turned away with a 4xx
 never 5xxs: a 401 when the `x-task-secret` header and `TASK_SECRET` disagree, a 403 when
 `gov-scheduler-invoker` loses `run.invoker`, a 429 from the rate limiter (one
 `us-policy-rate` retry on 2026-10-21).
@@ -206,17 +226,19 @@ Two rules the user set for alert emails:
   confirm. Notes on why a threshold is what it is stay in this README. No secrets,
   tokens or personal email addresses go in the documentation.
 
-Four policies; the three that email use the project's email channel:
+Five policies; the four that email use the project's email channel:
 
 - `scripts/alert-policy-scheduler-attempt-failures.json` — `gov-ts scheduler job failed
   all 4 attempts`. It counts failed attempts per `job_id` in the `scheduler_attempts`
   log metric (any status but 200, no response included). It fires when more than 3 fall
-  within 60 minutes: the first attempt and all 3 retries, 10 minutes apart.
+  within 120 minutes: the first attempt and all 3 retries, 20 minutes apart.
   - The threshold is `maxRetryAttempts` in `scripts/scheduler.config.ts` and the window
     follows its backoff, so change them together.
-  - The window covers a run whose four attempts all time out, about 39 minutes from the
-    first `AttemptFinished` to the last. It was 30 minutes until 2026-12-26, when every
-    backend moved to retries 10 minutes apart.
+  - The window is 3 × 20 minutes plus four attempts of up to 15 minutes each. The daily
+    macro job takes one to five minutes. The next job is at least five hours away, so two runs never
+    mix.
+  - `gov-history-weekly` is left out: a missed week is filled in by the next one, so it
+    has the 14-day policy below instead.
   - It was a per-attempt log-match alert from 2026-11-09 until 2026-12-08.
 - `scripts/alert-policy-ingest-failures.json` — `gov-ts ingest 5xx (console only, no
   email)`, the Cloud Run 5xx count by revision and status code.
@@ -225,7 +247,13 @@ Four policies; the three that email use the project's email channel:
   - It stays as a record of every 5xx. That record is how a first attempt that keeps
     failing behind a successful retry still shows up.
   - Applied 2026-09-25; the email was removed on 2026-12-08.
-- `scripts/alert-policy-fund-daily-nav-absent.json` — `fund-daily-nav-daily` has had no
+- `scripts/alert-policy-dataset-stale.json` — `gov-ts dataset has no success in 14 days`,
+  from the `dataset_stale` log metric (`scripts/log-metric-dataset-stale.yaml`).
+  - Friday's `gov-macro-daily` run logs `[dataset-stale]` for every scheduled dataset whose
+    last success is more than 14 days old, which for a weekly one means two missed weeks.
+  - Friday, because Thursday's run and its retries are over by then, and once a week is
+    enough. A weekly job that never ran, or died halfway, is caught too.
+- `scripts/alert-policy-fund-daily-nav-absent.json` — `gov-fund-nav-daily` has had no
   HTTP 200 attempt in 25 hours. A 22:02 run that never ran, or failed all four attempts,
   alerts about an hour later.
   - nav.csv holds two trading days, so this is the one job where "it never ran" loses
@@ -264,16 +292,16 @@ Limits the API enforces on the documentation:
 
 Two gaps these do **not** cover:
 
-- **A job that returns 200 while writing stale data.** The source can serve last
+- **A dataset that returns 200 while writing stale data.** The source can serve last
   month's file with a 200; nothing 5xxs. `export.ingestion_runs.data_date` is where
   that shows, but it needs a query, not a Cloud Monitoring metric.
-- **A job other than fund-daily-nav that stopped being scheduled at all.** No requests
-  means nothing to alert on, so `pnpm scheduler:check`, which compares intent against
-  Cloud Scheduler, is the thing to run. Those sources can be re-run any time except:
+- **`gov-macro-daily` itself no longer scheduled.** The 14-day check runs inside it, so
+  nothing alerts; `pnpm scheduler:check`, which compares intent against Cloud Scheduler, is
+  the thing to run. The other jobs stopping is caught within about two weeks, and every
+  source can be re-run any time except:
   - fund-basic-info (the current month's snapshot) and fund-distribution (about the last
     month of record dates), where a stop of more than about a month loses data for good.
-    Weekly runs give each basic-info file about four tries, but a weekly job's gap is
-    longer than these alerts can look back.
+    Weekly runs give each basic-info file about four tries.
 
 ## Raw responses (bronze layer)
 
@@ -419,11 +447,8 @@ For contrast, the previous revision ran on Cloud Run's 512Mi default with no `NO
 per cold instance. So the fix cut the peak by ~100MB while carrying a heavier load, and
 headroom went from roughly a quarter to roughly six sevenths.
 
-The jobs run one a minute from 03:01 to 03:35, so they share a warm instance in sequence
-rather than in parallel. The small files are fetched every morning except Sunday, the slower
-sources weekly (Tuesday or Thursday) or monthly; the reasons are in
-`scripts/scheduler.config.ts`. Funds run at 22:02 and 22:03. A failed job retries every
-10 minutes, up to 3 times.
+The four jobs are hours or days apart and each fetches one dataset at a time, so datasets share
+a warm instance in sequence rather than in parallel (see Cloud Scheduler above).
 
 Most runs write nothing: the write is an upsert that touches only new keys and rows whose
 values changed (`src/shared/upsertRows.ts`). The heaviest of them is the weekly building
@@ -431,9 +456,9 @@ permits (132,000 rows a run from six requests), then the daily CPI (all 81 items
 48,000 rows); both are more than the ~30,000 rows of the 2026-09-25 test above. Their peak
 memory has not been measured.
 
-`concurrency` is still Cloud Run's default of 80. In practice it is nearly always 1 — jobs are
-minutes apart and each ingest route holds a per-dataset in-flight lock, though a retry can
-overlap another job — but that is circumstance, not a guarantee. Setting it to 1 explicitly would be the prerequisite for
+`concurrency` is still Cloud Run's default of 80. In practice it is nearly always 2 — one
+group request and the one dataset request it makes to itself, and each ingest route holds a
+per-dataset in-flight lock. Setting it to 1 explicitly would be the prerequisite for
 tuning the pg pool size, which is currently not worth doing (see
 `src/shared/createManyChunked.ts`).
 

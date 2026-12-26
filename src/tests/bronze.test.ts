@@ -5,6 +5,7 @@ import { withoutCloudflareParams } from '@/adapters/fed/client';
 import { currentRawObjects, fetchUpstream, inHostTurn, keepUpstream, rawObjectName, runRawContext, type UpstreamResponse } from '@/shared/bronze';
 import { bronzeRun } from '@/shared/bronzeRun';
 import { DATASET_BY_JOB, pickRunsToReplay } from '@/shared/ingestDatasets';
+import { INGEST_GROUPS, UNSCHEDULED } from '@/shared/ingestGroups';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
@@ -237,11 +238,14 @@ describe('bronze layer', () => {
 });
 
 describe('job and dataset mapping', () => {
-  it('covers every scheduled job with a distinct dataset', () => {
-    // scripts/ 不在 tsc 的 rootDir 裡，不能 import，直接讀檔取每支排程的端點（同 rateLimiter.test.ts）。
-    const jobs = [...readFileSync('scripts/scheduler.config.ts', 'utf-8').matchAll(/path: '\/api\/ingest\/([a-z0-9-]+)'/g)].map((match) => match[1]!);
-    expect(Object.keys(DATASET_BY_JOB).sort()).toEqual([...jobs].sort());
+  it('每個資料集剛好在一組排程裡（或列在不排程），每組剛好一支排程', () => {
+    const jobs = [...Object.values(INGEST_GROUPS).flat(), ...UNSCHEDULED];
+    expect([...jobs].sort()).toEqual(Object.keys(DATASET_BY_JOB).sort());
     expect(new Set(Object.values(DATASET_BY_JOB)).size).toBe(jobs.length);
+    // scripts/ 不在 tsc 的 rootDir 裡，不能 import，直接讀檔（同 rateLimiter.test.ts）。
+    const scheduled = [...readFileSync('scripts/scheduler.config.ts', 'utf-8').matchAll(/name: '([a-z-]+)', path: '\/api\/ingest-group\/([a-z-]+)'/g)];
+    expect(scheduled.map((m) => m[1])).toEqual(Object.keys(INGEST_GROUPS));
+    for (const m of scheduled) expect(m[1]).toBe(m[2]);
   });
 
   it('replays every run of a snapshot-window dataset but only the last run of the others', () => {
