@@ -34,11 +34,13 @@ export interface MonthlyBuildingPermitPoint {
 
 // 2026-12-23 用 2006-01～2026-10 的完整檔核對過：25 個地區、每列 3 × 12 欄；三個數字都是 "-" 是當月沒有，存 0；
 // 有件數有面積、造價是 "-" 是來源沒給（2006 年的「其他」整年、之後零星幾格），存 null。
+// 全國整列都是 "-" 是那個月還沒公布（來源會先把整年的月份列出來，2026-12-26 看到 11、12 月），整個月不收。
 // 全國、用途合計不存，拿來核對：各縣市加總要等於全國，各用途加總要等於合計，不等就丟錯。
 export const parseMonthlyBuildingPermit = (csv: string, permitType: PermitType): MonthlyBuildingPermitPoint[] => {
   const title = TITLES[permitType];
   const rows = parseMoiMonthlyRows(csv, [title, ...MEASURES.flatMap((m) => [m, ...USE_NAMES])]);
   const national = new Map<string, { expected: number[]; sum: number[] }>();
+  const unpublished = new Set<string>();
   const points: MonthlyBuildingPermitPoint[] = [];
 
   for (const { year, month, region, item, label, values } of rows) {
@@ -46,6 +48,7 @@ export const parseMonthlyBuildingPermit = (csv: string, permitType: PermitType):
     const numbers = values.map((v, i) => parseSourceNumber(v, ['-'], `內政部${title} ${label} 第 ${i + 2} 欄`));
     const key = `${year}-${month}`;
     if (region === MOI_NATIONAL_TOTAL) {
+      if (numbers.every((n) => n === null)) unpublished.add(key);
       national.set(key, { expected: numbers.map((n) => n ?? 0), sum: numbers.map(() => 0) });
       continue;
     }
@@ -82,5 +85,5 @@ export const parseMonthlyBuildingPermit = (csv: string, permitType: PermitType):
   for (const [key, { expected, sum }] of national) {
     if (expected.some((n, i) => n !== sum[i])) throw new Error(`內政部${title} ${key}：各縣市加起來不等於全國合計。`);
   }
-  return points;
+  return points.filter((p) => !unpublished.has(`${p.year}-${p.month}`));
 };

@@ -1905,3 +1905,54 @@ model DailyTaiexOptionPutCallRatio {
   @@map("daily_taiex_option_put_call_ratio")
   @@schema("public")
 }
+
+/// 藥品、醫療器材許可證，由 /api/ingest/medical-product-permit 觸發向食藥署抓取（data.gov.tw/dataset/9122、9576，GODL v1）。
+/// 一張證一列，含已註銷的；檔案每次都是全部的證。
+model MedicalProductPermit {
+  permitNo    String @id @map("permit_no") // 許可證字號原文，藥品和醫材不會重複
+  productType String @map("product_type") // drug | medical_device
+
+  applicantName      String?   @map("applicant_name")
+  applicantTaxId     String?   @map("applicant_tax_id") // 統編
+  isImported         Boolean   @map("is_imported") // 字號是「輸」true、「製」false
+  issueDate          DateTime? @map("issue_date") @db.Date
+  expiryDate         DateTime  @map("expiry_date") @db.Date
+  cancellationStatus String?   @map("cancellation_status") // null | cancelled 註銷 | revoked 廢止
+  cancellationDate   DateTime? @map("cancellation_date") @db.Date
+  cancellationReason String?   @map("cancellation_reason")
+  priorPermitNo      String?   @map("prior_permit_no") // 舊證字號，來源只給數字
+  productNameZh      String?   @map("product_name_zh")
+  productNameEn      String?   @map("product_name_en")
+  drugPermitKind     String?   @map("drug_permit_kind") // 製劑、原料藥、菌疫……；醫材是 null
+  dispensingClass    String?   @map("dispensing_class") // 藥品類別（處方藥、指示藥……）；醫材是 null
+  deviceClass        Int?      @map("device_class") // 醫療器材級數 1～3；藥品是 null
+  deviceCategory     String?   @map("device_category") // 醫器主類別一；藥品是 null
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("medical_product_permit")
+  @@schema("public")
+}
+
+/// 核准公告的發明專利，由 /api/ingest/invention-patent 觸發向智慧財產局抓取（data.gov.tw/dataset/30126，GODL v1）。一件一列。
+model InventionPatent {
+  publicationNo String @id @map("publication_no") // 公告號
+
+  patentNo              String?   @map("patent_no") // 證書號；早年有公告了但沒領證的，是 null
+  applicationNo         String    @map("application_no")
+  patentTitle           String?   @map("patent_title")
+  applicantNames        String[]  @map("applicant_names") // 照來源順序；自然人寫「個人」
+  applicantCountryCodes String[]  @map("applicant_country_codes") // 跟 applicant_names 同順序
+  ipcCodes              String[]  @map("ipc_codes") // 照來源順序，第一個是主要分類
+  applicationDate       DateTime  @map("application_date") @db.Date
+  earlyPublicationDate  DateTime? @map("early_publication_date") @db.Date
+  announcementDate      DateTime  @map("announcement_date") @db.Date
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([announcementDate])
+  @@map("invention_patent")
+  @@schema("public")
+}
