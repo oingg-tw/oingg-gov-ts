@@ -1,5 +1,5 @@
 {
-  "說明": "gov-ts 每支 export view（2026-12-21 加 v_fund_distributions、12-22 加利率健檢四支、12-23 加總經歷史七支和期交所、評議中心、勞退基金六支、營建房市四支、12-26 加外銷訂單分產品別兩支、12-26 期交所三支移交 oingg-taifex-ts、加信用卡消費三支、進出口按貨品分、TAIBIR 各一支、行業銷售三支、房市五支、人口一支、貸款六支、基金費用一支、保險四支、退休八支、平均餘命一支、稅五支、地價兩支，共 83 支） 的來源名稱、政府資料開放平臺登記，以及看到的登記錯誤。給數據中台盤點網站出處的資料集名稱和提供機關用（2026-12-21 請求）。平臺欄位取自 data.gov.tw 目錄匯出（https://data.gov.tw/datasets/export/csv，2026-12-21 下載）和 https://data.gov.tw/api/v2/rest/dataset/<id>；來源名稱取自 2026-12-21 實際回應。export.ingestion_runs 不是資料 view，不列。",
+  "說明": "gov-ts 每支 export view（2026-12-21 加 v_fund_distributions、12-22 加利率健檢四支、12-23 加總經歷史七支和期交所、評議中心、勞退基金六支、營建房市四支、12-26 加外銷訂單分產品別兩支、12-26 期交所三支移交 oingg-taifex-ts、加信用卡消費三支、進出口按貨品分、TAIBIR 各一支、行業銷售三支、房市五支、人口一支、貸款六支、基金費用一支、保險四支、退休八支、平均餘命一支、稅五支、地價兩支、家庭收支兩支、醫療費用兩支，共 87 支） 的來源名稱、政府資料開放平臺登記，以及看到的登記錯誤。給數據中台盤點網站出處的資料集名稱和提供機關用（2026-12-21 請求）。平臺欄位取自 data.gov.tw 目錄匯出（https://data.gov.tw/datasets/export/csv，2026-12-21 下載）和 https://data.gov.tw/api/v2/rest/dataset/<id>；來源名稱取自 2026-12-21 實際回應。export.ingestion_runs 不是資料 view，不列。",
   "查核日期": "2026-12-21",
   "欄位": {
     "export_view": "export 下的 view 名",
@@ -1381,6 +1381,70 @@
       "same_url_as_platform": true,
       "registration_issues": [],
       "notes": "公告地價 2013 年起、公告現值 2011 年起。"
+    },
+    {
+      "export_view": "v_annual_household_finances",
+      "source_agency": "行政院主計總處",
+      "source_url": "https://ws.dgbas.gov.tw/001/Upload/461/relfile/11525/…（每年換資料夾）",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "45126、76265、79207、54823、91925、98834、98835、93950",
+      "platform_title": "家庭收支調查-平均每戶可支配所得按家庭組織型態別分、家庭收支調查-平均每戶消費支出按家庭組織型態別分、家庭收支調查-平均每戶非消費支出按家庭組織型態別分、家庭收支調查-平均每戶儲蓄按家庭組織型態別分、家庭收支調查-戶數五等分位組之平均每戶可支配所得、家庭收支調查-戶數五等分位組之平均每戶消費支出、家庭收支調查-戶數五等分位組之平均每戶非消費支出、家庭收支調查-戶數五等分位組之平均每戶儲蓄",
+      "platform_publisher": "行政院主計總處",
+      "platform_links_to": {
+        "download": "ws.dgbas.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "1998 年起，家庭收支調查。"
+    },
+    {
+      "export_view": "v_annual_household_spending_shares",
+      "source_agency": "行政院主計總處",
+      "source_url": "https://ws.dgbas.gov.tw/001/Upload/461/relfile/11525/…（每年換資料夾）",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "6588",
+      "platform_title": "家庭收支調查-家庭消費支出結構按消費型態分",
+      "platform_publisher": "行政院主計總處",
+      "platform_links_to": {
+        "download": "ws.dgbas.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "1976 年起，家庭收支調查。"
+    },
+    {
+      "export_view": "v_hospital_self_pay_device_prices",
+      "source_agency": "衛生福利部中央健康保險署",
+      "source_url": "https://info.nhi.gov.tw/api/iode0000s01/Dataset?rId=A21030000I-E4200F-001",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "127336",
+      "platform_title": "民眾自付差額品項收費情形",
+      "platform_publisher": "衛生福利部中央健康保險署",
+      "platform_links_to": {
+        "download": "info.nhi.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "現況表，每天更新，沒有歷史。欄位「特約院所收費」平臺沒有寫定義。"
+    },
+    {
+      "export_view": "v_nhi_medical_service_fees",
+      "source_agency": "衛生福利部中央健康保險署",
+      "source_url": "https://info.nhi.gov.tw/api/iode0000s01/Dataset?rId=A21030000I-D20021-001",
+      "source_name": "檔案本身沒有表名",
+      "platform_dataset_id": "174450",
+      "platform_title": "醫療服務給付項目及支付標準(csv檔)",
+      "platform_publisher": "衛生福利部中央健康保險署",
+      "platform_links_to": {
+        "download": "info.nhi.gov.tw（同 source_url）",
+        "related": null
+      },
+      "same_url_as_platform": true,
+      "registration_issues": [],
+      "notes": "現行和已公告的下一版；2026-12-26 起累積。"
     }
   ],
   "歸屬邊界": {

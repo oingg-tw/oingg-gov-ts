@@ -9,8 +9,8 @@ and so are official statistics agencies abroad — except sources that have thei
 service: TWSE, TPEx, MOPS, TDCC custody and fund data, and TAIFEX (oingg-taifex-ts
 since 2026-12-26).
 
-55 ingest domains are live, all of them scheduled, drawing on 22 sources
-(CBC, DGBAS, NDC, SITCA, JCIC, the FSC Banking Bureau, the MOEA, the Financial Ombudsman Institution, the Ministry of Labor, the Ministry of the Interior, the National Credit Card Center, the Ministry of Finance, TDCC for short-term bill rates, the Taipei City Government for its housing price index, the FSC Insurance Bureau, the Taiwan Insurance Institute, plus BEA, the Federal Reserve, the
+57 ingest domains are live, all of them scheduled, drawing on 23 sources
+(CBC, DGBAS, NDC, SITCA, JCIC, the FSC Banking Bureau, the MOEA, the Financial Ombudsman Institution, the Ministry of Labor, the Ministry of the Interior, the National Credit Card Center, the Ministry of Finance, TDCC for short-term bill rates, the Taipei City Government for its housing price index, the FSC Insurance Bureau, the Taiwan Insurance Institute, the National Health Insurance Administration, plus BEA, the Federal Reserve, the
 US Treasury and the EIA for US series, the ECB for euro-area ones and the BIS for exchange rates; two US
 series came from FRED until 2026-12-21). Interactive docs at
 `/api-docs`. New domains get added one at a time, from whichever agency has
